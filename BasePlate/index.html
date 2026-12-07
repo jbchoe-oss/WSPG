@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base Plate 설계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 구조 엔지니어의 계산 도구 — 정확, 차분, 군더더기 없음
+   IDEA: 도면 한 장 + 계산서 한 장. 입력하면 도면과 판정이 즉시 바뀐다
+   PICTURE: 축척 맞춘 베이스플레이트 평면도(기둥·앵커·지압 응력 블록)
+   COLOUR/TYPE: 흰 바탕, 먹색, 도면 청색 한 가지, OK/NG만 녹/적 / Noto Sans KR
+   LAYOUT: 좌 입력, 우 결과(도면+판정). 600px 이하 제목→결과→입력 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14110f,#e8eaed);--mute:light-dark(#5f6368,#9aa0a6);--line:light-dark(#dadce0,#2c313a);--panel:light-dark(#f6f7f9,#161a21);--blue:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#0a7d3b,#4cd07d);--ng:light-dark(#c5221f,#ff6b63);--bear:light-dark(#1d4ed833,#7aa2ff40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 6px;font-weight:800;text-wrap:balance}
+header p{margin:0;color:var(--mute);max-width:70ch}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Base Plate 설계 검토</h1>
+<p id="sub">AISC Design Guide 1 (3rd Ed.) LRFD · AISC 360-22 J3 앵커볼트 강도 · 단위 kN, m, mm, MPa</p>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.res{position:sticky;top:12px;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.verdict{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.verdict b{font-size:44px;line-height:1;font-weight:800}
+.verdict span{color:var(--mute)}
+.ok{color:var(--ok)}.ng{color:var(--ng)}
+.fig{position:relative;height:340px;margin:12px 0}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%}
+form fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0 0 14px}
+legend{font-weight:700;padding:0 6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--mute)}
+input,select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:44px}
+input:focus,select:focus,button:focus{outline:2px solid var(--blue);outline-offset:1px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:8px}
+.chk input{width:22px;min-height:22px}
+.warn{margin:10px 0 0;padding:0 0 0 18px;color:var(--ng);font-size:14px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+</style>
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off">
+<fieldset><legend>General</legend><div class="row">
+<div><label for="mem">Member Name</label><input id="mem" type="text" value="BP01"></div>
+<div><label for="proj">Project (선택)</label><input id="proj" type="text" placeholder="프로젝트명"></div>
+<div style="grid-column:1/-1"><label for="code">설계 기준</label><select id="code"><option value="KDS">KDS — KDS 14 20 20 / 14 20 54:2021 / 14 31 (LRFD)</option><option value="AISC">AISC — DG1 3rd Ed. / AISC 360-22 J3 / ACI 318-19</option></select></div></div>
+<label class="chk" id="groutL"><input id="grout" type="checkbox" checked>그라우트 패드 위 앵커 (전단강도 ×0.8, KDS 14 20 54 4.4.1)</label>
+</fieldset>
+<fieldset><legend>하중 (Factored, LRFD)</legend><div class="row">
+<div><label for="Pu">Pu 축력 (kN, 압축 +)</label><input id="Pu" type="number" step="any" value="800"></div>
+<div><label for="Mu">Mux 강축 모멘트 (kN·m)</label><input id="Mu" type="number" step="any" value="100"></div>
+<div><label for="Muy">Muy 약축 모멘트 (kN·m)</label><input id="Muy" type="number" step="any" value="0"></div>
+<div><label for="Vu">Vux 전단 — d방향 (kN)</label><input id="Vu" type="number" step="any" value="60"></div>
+<div><label for="Vuy">Vuy 전단 — bf방향 (kN)</label><input id="Vuy" type="number" step="any" value="0"></div>
+</div>
+<label class="chk"><input id="fric" type="checkbox">마찰 저항 고려 (μ=0.55, φ=0.75, DG1 §4.5)</label>
+<p class="note" style="margin:8px 0 0">부호: Mux(+)는 +x쪽(도면 오른쪽) 압축, Muy(+)는 +y쪽(도면 위쪽) 압축.</p>
+</fieldset>
+
+<fieldset><legend>기둥 단면</legend><div class="row">
+<div><label for="shape">단면 형상</label><select id="shape"><option value="H">H형강 (H-Beam)</option><option value="C">채널 (Channel)</option><option value="L">앵글 (Angle)</option></select></div>
+<div><label for="sec">규격</label><select id="sec"></select></div>
+<div><label for="d" id="lbd">d 춤 (mm)</label><input id="d" type="number" step="any"></div>
+<div><label for="bf" id="lbbf">bf 플랜지 폭 (mm)</label><input id="bf" type="number" step="any"></div>
+<div><label for="tf" id="lbtf">tf 플랜지 두께 (mm)</label><input id="tf" type="number" step="any"></div>
+<div id="twBox"><label for="tw" id="lbtw">tw 웨브 두께 (mm)</label><input id="tw" type="number" step="any"></div>
+</div><p class="note" id="shnote" style="margin:8px 0 0"></p></fieldset>
+
+<fieldset><legend>베이스플레이트</legend><div class="row">
+<div><label for="N">N 길이 (d 방향, mm)</label><input id="N" type="number" step="any" value="500"></div>
+<div><label for="B">B 폭 (bf 방향, mm)</label><input id="B" type="number" step="any" value="500"></div>
+<div><label for="tp">tp 두께 (mm)</label><input id="tp" type="number" step="any" value="32"></div>
+<div><label for="pmat">강종</label><select id="pmat"></select></div>
+<div><label for="Fy">Fy (MPa)</label><input id="Fy" type="number" step="any"></div>
+<div><label for="grt">그라우트 두께 (mm)</label><input id="grt" type="number" step="any" value="30"></div>
+</div></fieldset>
+
+<fieldset><legend>콘크리트 / 페데스탈</legend><div class="row">
+<div><label for="fc">f'c (MPa)</label><input id="fc" type="number" step="any" value="27"></div>
+<div style="grid-column:1/-1"><label for="pmode">페데스탈 입력 방식</label><select id="pmode"><option value="none">페데스탈 없음 (기초판·매스 콘크리트)</option><option value="g">판 끝 → 페데스탈 끝 거리</option><option value="s">페데스탈 크기</option></select></div>
+<div class="pg"><label for="gN">판 끝→페데스탈 끝 (N방향, mm)</label><input id="gN" type="number" step="any" value="100"></div>
+<div class="pg"><label for="gB">판 끝→페데스탈 끝 (B방향, mm)</label><input id="gB" type="number" step="any" value="100"></div>
+<div class="ps"><label for="Lp">페데스탈 N방향 (mm)</label><input id="Lp" type="number" step="any" value="700"></div>
+<div class="ps"><label for="Bp">페데스탈 B방향 (mm)</label><input id="Bp" type="number" step="any" value="700"></div>
+</div><p class="note" id="pinfo" style="margin:8px 0 0"></p></fieldset>
+
+<fieldset><legend>앵커볼트</legend><div class="row">
+<div><label for="amat">재질</label><select id="amat"></select></div>
+<div><label for="Fu">Fu / futa (MPa)</label><input id="Fu" type="number" step="any"></div>
+<div><label for="Fya">fya 항복 (MPa)</label><input id="Fya" type="number" step="any"></div>
+<div><label for="da">직경 da (mm)</label><input id="da" type="number" step="any" value="30"></div>
+</div>
+<p class="note" style="margin:10px 0 4px">강도감소계수 φ</p><div class="row">
+<div><label for="phST">강재 인장</label><input id="phST" type="number" step="any" value="0.75"></div>
+<div><label for="phSV">강재 전단</label><input id="phSV" type="number" step="any" value="0.65"></div>
+<div><label for="phCT">콘크리트 인장</label><input id="phCT" type="number" step="any" value="0.70"></div>
+<div><label for="phCV">콘크리트 전단</label><input id="phCV" type="number" step="any" value="0.70"></div>
+</div></fieldset>
+
+<fieldset><legend>Anchor Layout</legend><div class="row">
+<div><label for="ntot">전체 개수 (2열 배치)</label><input id="ntot" type="number" min="2" step="2" value="4"></div>
+<div><label for="nv">전단 분담 개수</label><input id="nv" type="number" min="1" step="1" value="4"></div>
+<div><label for="ed">Position X: 앵커 중심 → 판 끝 (d방향, mm)</label><input id="ed" type="number" step="any" value="60"></div>
+<div><label for="eb">Position Y: 앵커 중심 → 판 끝 (bf방향, mm)</label><input id="eb" type="number" step="any" value="60"></div>
+<div><label for="nt">인장측 개수 (간이계산용)</label><input id="nt" type="number" min="1" step="1" value="2"></div>
+</div><p class="note" id="ainfo" style="margin:8px 0 0"></p></fieldset>
+
+<fieldset><legend>FEM 해석 옵션</legend><div class="row">
+<div><label for="mdiv">요소 분할 (짧은 변 기준 개수)</label><input id="mdiv" type="number" step="1" value="30"></div>
+<div><label for="mavg">판 설계 모멘트</label><select id="mavg"><option value="max">요소 중심값 최대 (보수적)</option><option value="avg">3×3 요소 평균</option></select></div>
+<div><label for="hs">콘크리트 스프링 hs (mm, 0=자동)</label><input id="hs" type="number" step="any" value="0"></div>
+<div><label for="La">앵커 유효길이 La (mm, 0=자동)</label><input id="La" type="number" step="any" value="0"></div>
+</div><p class="note" style="margin:8px 0 0">ks = Ec/hs (자동: hs = max(N, B)), 앵커 k = Es·Ase/La (자동: La = tp + 그라우트 + 8da). 판은 MITC4 Mindlin 요소, 콘크리트는 압축전용·앵커는 인장전용 스프링으로 접촉 반복계산합니다.</p></fieldset>
+
+<fieldset><legend>리브 플레이트 (Rib Plate)</legend>
+<label class="chk" style="margin-top:0"><input id="rib" type="checkbox">리브 플레이트 사용 (기둥 플랜지 외측, N방향, 양쪽 플랜지 대칭)</label>
+<div class="row" id="ribBox" style="margin-top:8px">
+<div><label for="nr">플랜지당 리브 수</label><input id="nr" type="number" min="1" step="1" value="2"></div>
+<div><label for="sr">리브 중심간격 (mm)</label><input id="sr" type="number" step="any" value="200"></div>
+<div><label for="hr">리브 높이 h (mm)</label><input id="hr" type="number" step="any" value="200"></div>
+<div><label for="trb">리브 두께 t (mm)</label><input id="trb" type="number" step="any" value="16"></div>
+<div><label for="Fyr">리브 Fy (MPa)</label><input id="Fyr" type="number" step="any" value="275"></div>
+<div><label for="wr">리브–기둥 필릿 (mm)</label><input id="wr" type="number" step="any" value="8"></div>
+<div><label for="wb">리브–베이스플레이트 필릿 (mm)</label><input id="wb" type="number" step="any" value="8"></div>
+<div><label for="Fexx">용접재 FEXX (MPa)</label><input id="Fexx" type="number" step="any" value="490"></div>
+</div>
+<label class="chk"><input id="ribB" type="checkbox">B방향 리브 사용 (플랜지 끝 → 판 끝, 리브 Fy·용접은 위 값 공용)</label>
+<div class="row" id="ribBBox" style="margin-top:8px">
+<label class="chk" style="grid-column:1/-1;margin:0"><input id="bFl" type="checkbox" checked>플랜지 연장선 (x = ±(d − tf)/2)</label>
+<label class="chk" style="grid-column:1/-1;margin:0"><input id="bWeb" type="checkbox">웹 중심선 (x = 0, 웹에 부착)</label>
+<div><label for="hB">B리브 높이 (mm)</label><input id="hB" type="number" step="any" value="200"></div>
+<div><label for="tB">B리브 두께 (mm)</label><input id="tB" type="number" step="any" value="16"></div>
+</div>
+<p class="note" style="margin:8px 0 0">리브 Fy와 용접 값은 N방향·B방향 리브가 같이 씁니다. 리브 사용을 끄면 B방향만 따로 쓸 수 있습니다.</p>
+</fieldset>
+
+<fieldset><legend>Anchor Chair (캡 플레이트)</legend>
+<label class="chk" style="margin-top:0"><input id="chair" type="checkbox">Anchor Chair 사용 (앵커마다 캡 플레이트 + 체어 리브 2개, 기둥 플랜지에 용접)</label>
+<div class="row" id="chairBox" style="margin-top:8px">
+<div><label for="tcap">캡 두께 (mm)</label><input id="tcap" type="number" step="any" value="32"></div>
+<div><label for="bcap">캡 폭 (N방향, mm)</label><input id="bcap" type="number" step="any" value="100"></div>
+<div><label for="gch">체어 리브 중심간격 g (mm)</label><input id="gch" type="number" step="any" value="110"></div>
+<div><label for="hch">체어 높이 (mm)</label><input id="hch" type="number" step="any" value="250"></div>
+<div><label for="tch">체어 리브 두께 (mm)</label><input id="tch" type="number" step="any" value="16"></div>
+<div><label for="wch">체어 리브–플랜지 필릿 (mm)</label><input id="wch" type="number" step="any" value="8"></div>
+</div></fieldset>
+
+<fieldset><legend>콘크리트 파괴 검토 (선설치 헤드 앵커)</legend><div class="row">
+<div><label for="hef">hef 유효묻힘깊이 (mm)</label><input id="hef" type="number" step="any" value="400"></div>
+<div><label for="ha">페데스탈 높이 ha (mm)</label><input id="ha" type="number" step="any" value="1200"></div>
+<div><label for="Abrg">헤드 지압면적 Abrg (mm², 빈칸=헤비 너트)</label><input id="Abrg" type="number" step="any" placeholder="자동"></div>
+</div>
+<label class="chk"><input id="crk" type="checkbox" checked>균열 콘크리트 (ψc,N = ψc,V = ψc,P = 1.0)</label>
+<label class="chk"><input id="supA" type="checkbox">보조철근 있음 — 조건 A (φ 0.70 → 0.75)</label>
+<label class="chk"><input id="arf" type="checkbox">앵커보강철근으로 Breakout 대체 (KDS 14 20 54 4.3.2(9), 4.4.2(9))</label>
+<div class="row" id="arfBox" style="margin-top:8px">
+<div><label for="rtn">인장 보강근 개수 (인장측 앵커군)</label><input id="rtn" type="number" step="1" value="8"></div>
+<div><label for="rtd">인장 보강근 직경 (mm)</label><input id="rtd" type="number" step="any" value="19"></div>
+<div><label for="rvn">전단 띠철근 다리 수</label><input id="rvn" type="number" step="1" value="4"></div>
+<div><label for="rvd">띠철근 직경 (mm)</label><input id="rvd" type="number" step="any" value="13"></div>
+<div><label for="fyr">철근 fy (MPa)</label><input id="fyr" type="number" step="any" value="400"></div>
+</div>
+<p class="note" style="margin:8px 0 0">전단 방향은 N방향(모멘트와 같은 축), 페데스탈 중앙에 판이 놓인 것으로 가정합니다.</p>
+</fieldset>
+</form>
+
+<section class="res" aria-live="polite">
+<div class="verdict"><b id="vd">–</b><span id="vs"></span></div>
+<div class="pvbar"><select id="pvSel" aria-label="표시 결과"><option value="p">지압응력 (MPa)</option><option value="T">앵커 인장 (kN)</option><option value="Mxx">Mxx (kN·m/m)</option><option value="Myy">Myy (kN·m/m)</option><option value="plan">평면도</option><option value="elev">입면도</option></select><span class="note" id="feminfo"></span></div>
+<div id="pv" class="pv"></div>
+<table><thead><tr><th>검토 항목</th><th class="n">요구 / 저항</th><th class="n">비율</th></tr></thead><tbody id="tb"></tbody></table>
+<ul class="warn" id="wn"></ul>
+</section>
+</div></main>
+
+<style>
+.rep{border-top:1px solid var(--line)}
+.rep h2{font-size:24px;margin:0 0 4px}
+.rep .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+button.sec{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px;background:light-dark(#e9ebef,#0a0c10);padding:14px 0;border-radius:12px}
+.pw{overflow:hidden;box-shadow:0 2px 10px #0003}
+.rpage{width:794px;height:1123px;background:#fff;color:#111;transform-origin:0 0;padding:38px 46px 30px;display:flex;flex-direction:column;font:11px/1.35 Arial,"Noto Sans KR",sans-serif;color-scheme:light}
+.rpage .hd{display:flex;justify-content:space-between;align-items:end;border-bottom:1.5px solid #000;padding-bottom:4px}
+.rpage .hd b{font-size:19px;letter-spacing:.5px}.rpage .hd span{text-align:right;font-size:9.5px;font-weight:700}
+.rpage .mb{text-align:center;font-weight:700;font-size:11.5px;padding:6px 0;border-bottom:1px solid #000;margin-bottom:10px}
+.rpage .bd{flex:1;overflow:hidden}
+.rpage .ftr{display:flex;justify-content:space-between;border-top:1px solid #000;padding-top:3px;font-size:9px;font-weight:700}
+.rpage h2.sq{font-size:14px;font-weight:400;margin:6px 0 6px;display:flex;align-items:center;gap:40px}.rpage h2.sq::before{content:"";width:14px;height:14px;background:#000}
+.rpage h3{font-size:12.5px;margin:10px 0 4px}.rpage h4{font-size:11.5px;font-weight:400;margin:6px 0 4px 6px}
+.rpage table.rt{width:auto;min-width:600px;margin:0 0 6px 22px;border-collapse:collapse;font-size:10.5px}
+.rpage table.rt th{background:#e6e6e6;font-weight:400;border:1px solid #333;padding:3px 6px;text-align:center;color:#111}
+.rpage table.rt td{border:1px solid #333;padding:3px 6px;text-align:center;color:#111}
+.rpage table.rt td.l{text-align:left}.rpage table.w5 td:first-child{width:250px}
+.rpage .rb{color:#1530d8}.rpage .rr{color:#d01010;font-weight:700}
+.rpage .cap{text-align:center;font-size:10px;margin:2px 0;color:#333}.rpage .cap.l{text-align:left;font-style:italic;margin-left:22px;color:#666}
+.rpage .ft{margin:0 0 6px 28px;color:#666;font-style:italic;font-size:10.5px}
+.rpage .two{display:flex;gap:10px;align-items:center}.rpage .two table.rt{min-width:470px}
+.rpage .dw{display:flex;justify-content:space-around;align-items:start;margin:4px 0}
+.rpage .cc{display:flex;justify-content:center}
+.rpage .li{margin:2px 0 6px 28px;padding-left:14px}
+.rpage pre.ap{background:none;border:0;padding:0;margin:0;font:9.6px/1.38 Consolas,"Noto Sans KR",monospace;white-space:pre-wrap;color:#111}
+.pvbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 6px}.pvbar select{width:auto}
+.pv svg{width:100%;height:auto;max-height:420px;background:#fff;border-radius:8px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;color:var(--mute);border-radius:8px 8px 0 0;padding:0 14px;min-height:40px;font-weight:600}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-bottom-color:var(--panel)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:13.5px;line-height:1.6;white-space:pre}
+.note{color:var(--mute);font-size:14px;max-width:80ch}
+</style>
+<section class="band rep"><div class="wrap">
+<div class="top"><div><h2>계산서 (FEM)</h2><span class="note">A4 계산서 미리보기 — 입력이 바뀌면 자동으로 다시 계산됩니다.</span></div><div class="btns"><button type="button" id="pdf">PDF 저장</button><button type="button" id="cp" class="sec">텍스트 복사</button></div></div>
+<p class="note" id="pdfmsg" aria-live="polite"></p>
+<div id="pages"></div>
+<pre id="rp" hidden></pre>
+<details class="note" style="margin-top:16px"><summary>간이계산(DG1) 범위와 가정</summary><p>B방향 리브는 n영역(플랜지 끝 바깥)을 리브 간 고정보/캔틸레버로 받고, 기둥면 고정 캔틸레버로 휨·전단·용접을 검토합니다. 리브–베이스플레이트 용접은 리브 반력을 하중 전달길이(압축: 지압길이, 인장: min(리브길이, 2ed))에 균등 분포시켜 검토합니다. Anchor Chair는 캡을 체어 리브 사이 고정보(P(g−t)/8, 볼트 구멍 순폭)로, 체어 리브는 편심 P/2를 받는 브래킷으로 검토하며 이때 베이스플레이트 인장측 휨은 0으로 봅니다.<br>리브 플레이트: 하한계 정리에 따라 DG1 경로와 리브 경로(리브 간 고정보 s²/12, 외측 캔틸레버, 인장측 앵커 Pab²/L²) 중 작은 판두께를 채택하고, 리브는 플랜지면 고정 캔틸레버로 휨·전단·양면 필릿용접(φ0.75·0.6FEXX)을 검토합니다. <br>범위: 기둥 축력+강축 모멘트+전단, 판 두께(압축측 지압·인장측 앵커), 콘크리트 지압, 앵커 강재 인장·전단·조합(KDS: 14 20 54 상호작용 ≤1.2 / AISC: J3.7). 콘크리트 파괴(인장 Breakout·Pullout·Side-face Blowout, 전단 Breakout·Pryout)와 상호작용을 포함합니다. 용접, 약축 모멘트, 내진 추가요구는 미포함. λ=1(보수적). KDS에는 주각 판두께 산정식이 따로 없어 DG1과 같은 캔틸레버 방법을 φb=0.9로 적용합니다.</p></details>
+</div></section>
+
+<script src="fem.js"></script>
+<script src="design.js"></script>
+<script src="report.js"></script>
+<script>
+{
+const DB={H:[["H-200x200x8x12",200,200,12,8],["H-250x250x9x14",250,250,14,9],["H-300x300x10x15",300,300,15,10],["H-350x350x12x19",350,350,19,12],["H-400x400x13x21",400,400,21,13],["H-300x150x6.5x9",300,150,9,6.5],["H-400x200x8x13",400,200,13,8],["H-450x200x9x14",450,200,14,9],["H-500x200x10x16",500,200,16,10],["H-600x200x11x17",600,200,17,11],["W14x90",356,369,18,11.2],["W12x65",307,305,15.4,9.9],["직접 입력",0,0,0,0]],
+C:[["C-100x50x5x7.5",100,50,7.5,5],["C-125x65x6x8",125,65,8,6],["C-150x75x6.5x10",150,75,10,6.5],["C-180x75x7x10.5",180,75,10.5,7],["C-200x80x7.5x11",200,80,11,7.5],["C-200x90x8x13.5",200,90,13.5,8],["C-250x90x9x13",250,90,13,9],["C-300x90x9x13",300,90,13,9],["C-380x100x10.5x16",380,100,16,10.5],["직접 입력",0,0,0,0]],
+L:[["L-65x65x6",65,65,6,6],["L-75x75x9",75,75,9,9],["L-90x90x10",90,90,10,10],["L-100x100x10",100,100,10,10],["L-130x130x12",130,130,12,12],["L-150x150x12",150,150,12,12],["L-200x200x20",200,200,20,20],["L-100x75x7",100,75,7,7],["L-150x100x12",150,100,12,12],["직접 입력",0,0,0,0]]};
+let SEC=DB.H;
+const PM=[["SS275 (t≤40: 265)",265],["SS275 (t≤16: 275)",275],["SM355 (t≤40: 345)",345],["ASTM A36",250],["ASTM A572 Gr.50",345],["직접 입력",0]];
+const AM=[["ASTM F1554 Gr.36",400,248],["ASTM F1554 Gr.55",517,380],["ASTM F1554 Gr.105",862,724],["SS275",410,275],["SM355",490,355],["KS B 1016 4.6",400,240],["직접 입력",0,0]];
+const PITCH={12:1.75,16:2,20:2.5,22:2.5,24:3,27:3,30:3.5,33:3.5,36:4,39:4,42:4.5,45:4.5,48:5,52:5,56:5.5,60:5.5,64:6};
+const $=id=>document.getElementById(id);
+const fill=(el,a)=>el.innerHTML=a.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+fill($('sec'),SEC);fill($('pmat'),PM);
+const fillSec=()=>{SEC=DB[$('shape').value];fill($('sec'),SEC)};
+const LBL={H:['d 춤 (mm)','bf 플랜지 폭 (mm)','tf 플랜지 두께 (mm)','tw 웨브 두께 (mm)','H형강: 웨브가 N방향, 플랜지가 판 중심 기준 ±d/2.'],C:['d 춤 (mm)','bf 플랜지 폭 (mm)','tf 플랜지 두께 (mm)','tw 웨브 두께 (mm)','채널: 웨브가 −y쪽(도면 아래쪽), 플랜지가 +y로 열린 배치. 외곽 박스(d×bf) 중심을 판 중심에 둡니다. B방향 리브는 플랜지 연장선만 가능.'],L:['A 다리 길이 — N방향 (mm)','B 다리 길이 — B방향 (mm)','t 두께 (mm)','','앵글: 세로 다리를 인장측(왼쪽, x = −A/2), 가로 다리를 −y쪽(도면 아래쪽)에 둔 배치. 외곽 박스 중심을 판 중심에 둡니다. 리브·체어는 다리가 있는 인장측에만 붙고, B방향 리브는 지원하지 않습니다.']};
+const setLbl=()=>{const l=LBL[$('shape').value];$('lbd').textContent=l[0];$('lbbf').textContent=l[1];$('lbtf').textContent=l[2];$('lbtw').textContent=l[3];$('twBox').style.display=$('shape').value==='L'?'none':'';$('shnote').textContent=l[4]};
+setLbl();fill($('amat'),AM);
+$('sec').value=2;$('pmat').value=0;$('amat').value=0;
+const setSec=()=>{const s=SEC[$('sec').value];if(s[1]){$('d').value=s[1];$('bf').value=s[2];$('tf').value=s[3];$('tw').value=s[4]}};
+const setP=()=>{const p=PM[$('pmat').value];if(p[1])$('Fy').value=p[1]};
+const setA=()=>{const a=AM[$('amat').value];if(a[1]){$('Fu').value=a[1];$('Fya').value=a[2]}};
+setSec();setP();setA();
+
+//CALC-START
+function calc(i){
+ const r={w:[],s:[]};const L=t=>r.s.push(t);const f1=v=>(+v).toFixed(1),f2=v=>(+v).toFixed(2),f3=v=>(+v).toFixed(3),f0=v=>Math.round(v).toLocaleString('en-US');
+ const {N,B,tp,Fy,d,bf,tf,fc,Lp,Bp,Fu,da,nt,ntot,nv,ed,eb,fric}=i;
+ const P=i.Pu*1e3,M=Math.abs(i.Mu)*1e6,V=Math.abs(i.Vu)*1e3;
+ const pB=0.65,pP=0.9,pA=0.75;
+ const f=N/2-ed; r.f=f;
+ L(i.code==='KDS'?'1. 지압강도 (KDS 14 20 20 4.1.4 지압, φ=0.65)':'1. 지압강도 (AISC J8, DG1 §3.1.1)');
+ const A1=B*N,A2=Math.max(Lp*Bp,A1),rt=Math.min(Math.sqrt(A2/A1),2);
+ const fpmax=pB*0.85*fc*rt,qmax=fpmax*B;
+ L(`   A1 = ${N}×${B} = ${f0(A1)} mm²,  A2 = ${f0(A2)} mm²,  √(A2/A1) = ${f3(Math.sqrt(A2/A1))} → ${f3(rt)} (≤2)`);
+ L(`   fp(max) = φc·0.85·f'c·√(A2/A1) = 0.65×0.85×${fc}×${f3(rt)} = ${f2(fpmax)} MPa`);
+ L(`   qmax = fp(max)·B = ${f1(qmax)} N/mm`);
+ let Y=0,fp=0,Tu=0,Trod=0,mode='';
+ L('');L('2. 편심 및 응력 분포 (DG1 §3.3)');
+ if(P>0){
+  const e=M/P,ec=N/2-P/(2*qmax);
+  L(`   e = Mu/Pu = ${f1(e)} mm,  e(crit) = N/2 − Pu/(2qmax) = ${f1(ec)} mm`);
+  if(M===0){Y=N;fp=P/(B*N);mode='중심 축력';L(`   중심 축력: Y = N = ${N} mm, fp = Pu/(B·N) = ${f2(fp)} MPa`)}
+  else if(e<=ec){Y=N-2*e;fp=P/(Y*B);mode='소편심 (앵커 인장 없음)';L(`   e ≤ e(crit) → 소편심: Y = N − 2e = ${f1(Y)} mm, fp = Pu/(Y·B) = ${f2(fp)} MPa`)}
+  else{
+   const k=f+N/2,disc=k*k-2*P*(e+f)/qmax;mode='대편심 (앵커 인장 발생)';
+   L(`   e > e(crit) → 대편심,  f = N/2 − 앵커연단 = ${f1(f)} mm`);
+   L(`   (f+N/2)² = ${f0(k*k)} ,  2Pu(e+f)/qmax = ${f0(2*P*(e+f)/qmax)}`);
+   if(disc<0){r.fail='(f+N/2)² < 2Pu(e+f)/qmax → 판 치수 또는 지압면적 부족. N 또는 B를 키우세요.';L('   ✗ '+r.fail);r.Y=0;return r}
+   Y=k-Math.sqrt(disc);fp=fpmax;Tu=qmax*Y-P;
+   L(`   Y = (f+N/2) − √[(f+N/2)² − 2Pu(e+f)/qmax] = ${f1(Y)} mm`);
+   L(`   Tu = qmax·Y − Pu = ${f1(Tu/1e3)} kN`);
+  }
+  Trod=Tu/nt;
+ }else{
+  mode=M>0?'인발 + 모멘트 (근사: 앵커만 저항)':'순인발';
+  const up=-P;Tu=up/2+(M>0?M/(2*f):0);Trod=Tu/nt;
+  L(`   Pu ≤ 0 (인발): 지압 없음. 인장측 앵커군 Tu = |Pu|/2 + Mu/(2f) = ${f1(Tu/1e3)} kN (근사)`);
+  if(M===0){Trod=up/ntot;Tu=up;L(`   순인발: 앵커 1개당 = |Pu|/n = ${f1(Trod/1e3)} kN`)}
+ }
+ r.Y=Y;r.fp=fp;r.fpmax=fpmax;r.Tu=Tu;r.mode=mode;
+ r.bear=P>0?fp/fpmax:0;
+ if(P>0&&Y>N)r.w.push('지압 길이 Y가 N을 초과합니다.');
+ let tc=0;
+ L('');L(i.code==='KDS'?'3. 베이스플레이트 두께 (KDS 14 31 10 휨 φb=0.9, 산정식은 DG1 / 강구조 접합부 설계매뉴얼 방법)':'3. 베이스플레이트 두께 (DG1 §3.1.2, §3.3)');
+ const sh=i.shape||'H',SN={H:'H형강',C:'채널',L:'앵글'}[sh];
+ let m=(N-0.95*d)/2,n=(B-0.8*bf)/2,np=0,lint=0;
+ if(sh==='H')np=Math.sqrt(d*bf)/4;
+ if(sh==='L'){n=(B-0.95*bf)/2;lint=Math.min(d,bf)-tf;m=Math.max(m,lint)}
+ const nn=(P>0&&M===0)?Math.max(n,np):n;
+ if(sh==='L')L(`   앵글: m = max[(N − 0.95A)/2, min(A,B) − t] = max(${f1((N-0.95*d)/2)}, ${f1(lint)}) = ${f1(m)} mm (다리 사이 열린 모서리부 포함),  n = (B − 0.95B_L)/2 = ${f1(n)} mm`);
+ else L(`   ${SN}: m = (N − 0.95d)/2 = ${f1(m)} mm,  n = (B − 0.8bf)/2 = ${f1(n)} mm${sh==='H'?`,  λn' = √(d·bf)/4 = ${f1(np)} mm`:''}`);
+ if(sh==='L')r.w.push('앵글: 세로 다리를 인장측(왼쪽)에 둔 배치로 계산했습니다. 모멘트 방향이 반대면 배치를 확인하세요.');
+ const Mc=l=>P>0?(Y>=l?fp*l*l/2:fp*Y*(l-Y/2)):0;
+ let Mm_=Mc(m),Mn_=Mc(nn);
+ if(P>0)L(`   압축측 DG1: m영역 Mpl = ${f0(Mm_)}, n영역 Mpl = ${f0(Mn_)} N·mm/mm  (Y ≥ l: fp·l²/2, Y < l: fp·Y·(l − Y/2))`);
+ const x=f-d/2+tf/2;let tt=0;
+ if(Tu>0){
+  if(x>0){tt=Math.sqrt(4*Tu*x/(B*pP*Fy));L(`   인장측 DG1: x = f − d/2 + tf/2 = ${f1(x)} mm → tp = √(4·Tu·x/(B·φb·Fy)) = ${f1(tt)} mm`)}
+  else{L(`   인장측: x = ${f1(x)} mm ≤ 0 → 앵커가 플랜지 안쪽, 판 휨 무시`);r.w.push('앵커가 기둥 플랜지 안쪽에 있습니다. 배치를 확인하세요.')}
+ }
+ r.rib=[];r.ys=null;r.xsB=null;r.chair=null;
+ const E=205000,Fe=i.Fexx,pW=0.75*0.6*Fe*0.707;
+ const per0=Math.max(1,Math.round(ntot/2)),yr0=B/2-eb,ya0=[...Array(per0)].map((_,k)=>per0===1?0:-yr0+k*(B-2*eb)/(per0-1));
+ const member=(tag,hr,trb,Fr,R,Mx,src,wr,wb,Lq)=>{
+  if(!(R>0)){L('     리브에 걸리는 하중 없음 → 검토 생략');return}
+  const Z=trb*hr*hr/4,S=trb*hr*hr/6,lim=0.56*Math.sqrt(E/Fr),bt=hr/trb,cmp=bt<=lim;
+  const pMn=0.9*Fr*(cmp?Z:S),pVn=0.9*0.6*Fr*hr*trb;
+  L(`     지배 하중: ${src||'없음'} → V = ${f1(R/1e3)} kN, M = ${f2(Mx/1e6)} kN·m`);
+  L(`     h/t = ${f1(bt)} ${cmp?'≤':'>'} 0.56√(E/Fy) = ${f1(lim)} → ${cmp?'Z 사용':'국부좌굴 우려: S 사용 (두께 증가 권장)'};  φMn = ${f2(pMn/1e6)} kN·m, φVn = 0.9·0.6·Fy·h·t = ${f1(pVn/1e3)} kN`);
+  if(!cmp)r.w.push(`${tag} h/t = ${f1(bt)}가 한계 ${f1(lim)}를 초과합니다.`);
+  const fv=R/(2*hr),fb=Mx/(2*hr*hr/6),fr=Math.hypot(fv,fb),pR=pW*wr;
+  L(`     ${tag}–기둥 양면 필릿 ${wr} mm: fv = V/(2h) = ${f1(fv)}, fb = M/(2h²/6) = ${f1(fb)} → f = ${f1(fr)} N/mm ≤ φRnw = 0.75·0.6·${Fe}·0.707·${wr} = ${f1(pR)} N/mm`);
+  const q=Lq>0?R/(2*Lq):0,pRb=pW*wb;
+  L(`     ${tag}–베이스플레이트 양면 필릿 ${wb} mm: 하중 전달길이 ${f0(Lq)} mm → q = V/(2L) = ${f1(q)} N/mm ≤ ${f1(pRb)} N/mm`);
+  r.rib.push([`${tag} 휨`,`${(Mx/1e6).toFixed(1)} / ${(pMn/1e6).toFixed(1)} kN·m`,Mx/pMn],[`${tag} 전단`,`${(R/1e3).toFixed(1)} / ${(pVn/1e3).toFixed(1)} kN`,R/pVn],[`${tag}–기둥 용접`,`${fr.toFixed(0)} / ${pR.toFixed(0)} N/mm`,fr/pR],[`${tag}–판 용접`,`${q.toFixed(0)} / ${pRb.toFixed(0)} N/mm`,q/pRb]);
+ };
+ // ---- N-direction ribs
+ if(i.rib&&i.nr>=1){
+  const nr=Math.round(i.nr),sr=i.sr,trb=i.trb,hr=i.hr,Lr=(N-d)/2;
+  const ys=[...Array(nr)].map((_,j)=>(j-(nr-1)/2)*(nr>1?sr:0));
+  const ymax=Math.max(...ys.map(Math.abs)),co=B/2-ymax-trb/2,sc=nr>1?sr-trb:0;
+  L('');L(`3-1. N방향 리브 (기둥 플랜지 외측, 플랜지당 ${nr}개, PL ${hr}×${trb}, 길이 ${f1(Lr)} mm)`);
+  L(`   리브 위치 y = ${ys.map(v=>f0(v)).join(', ')} mm (웹 중심 기준), 리브 순간격 ${f0(sc)} mm, 외측 내민길이 ${f1(co)} mm`);
+  if(!i.chair){const cl=Math.min(...ya0.flatMap(y=>ys.map(v=>Math.abs(v-y)-trb/2)));if(cl<0.75*da+5)r.w.push(`앵커와 N방향 리브가 너무 가깝거나 겹칩니다 (순간격 ${f0(cl)} mm).`)}
+  if(ymax+trb/2>B/2)r.w.push('N방향 리브가 베이스플레이트 폭을 벗어납니다.');
+  L('   하한계 정리: 영역별로 [DG1 캔틸레버]와 [리브 간 고정보/리브 캔틸레버] 중 유리한 하중경로 채택');
+  if(P>0&&sh==='L')L('   앵글: 압축측에는 기둥 다리가 없어 리브를 붙이지 않음 → m영역은 DG1 경로 유지');
+  if(P>0&&sh!=='L'){
+   const Mi=nr>1?fp*sc*sc/12:0,Mo=fp*co*co/2,Mr=Math.max(Math.min(Mi,Mm_),Math.min(Mo,Mm_));
+   L(`   m영역: 리브 사이 fp·s²/12 = ${f0(Mi)}, 외측 fp·c²/2 = ${f0(Mo)}, DG1 ${f0(Mm_)} → M = ${f0(Mr)} N·mm/mm`);
+   Mm_=Mr;
+  }
+  const share=ys.map(()=>0);
+  if(Tu>0&&Trod>0&&!i.chair){
+   const xf=f-d/2,be=Math.min(2*ed,ed+Math.max(xf,0));let Mm=0;
+   for(const y of ya0){
+    const Lf=ys.filter(v=>v<y-1e-6),Rt=ys.filter(v=>v>y+1e-6),on=ys.findIndex(v=>Math.abs(v-y)<=1e-6);
+    if(on>=0){share[on]+=Trod;continue}
+    let Mk;
+    if(Lf.length&&Rt.length){const yl=Math.max(...Lf),yR=Math.min(...Rt),Lb=yR-yl-trb,a=y-yl-trb/2,b=yR-y-trb/2;Mk=Math.max(Trod*a*b*b,Trod*a*a*b)/(Lb*Lb);
+     share[ys.indexOf(yl)]+=Trod*(yR-y)/(yR-yl);share[ys.indexOf(yR)]+=Trod*(y-yl)/(yR-yl)}
+    else{const yn=Lf.length?Math.max(...Lf):Math.min(...Rt);Mk=Trod*(Math.abs(y-yn)-trb/2);share[ys.indexOf(yn)]+=Trod}
+    Mm=Math.max(Mm,Mk)}
+   const trt=Math.sqrt(4*Mm/(pP*Fy*be));
+   L(`   인장측: 앵커를 리브 간 고정보(Pab²/L²)/리브 캔틸레버로, be = min(2ed, ed+x) = ${f0(be)} mm → Mmax = ${f0(Mm)} N·mm, tp = ${f1(trt)} mm`);
+   if(trt<tt){L(`   → 리브 경로 채택: tp(인장) = ${f1(trt)} mm (DG1 ${f1(tt)} mm)`);tt=trt}else L(`   → DG1 경로 유지: tp(인장) = ${f1(tt)} mm`);
+  }
+  L(`   [N방향 리브 부재] 플랜지면 고정 캔틸레버, ${hr}×${trb} (판 유효폭 무시, 보수적)`);
+  let Rm=0,Mx=0,src='',Lq=0;
+  if(P>0&&sh!=='L'){const Yb=Math.min(Y,Lr);
+   ys.forEach((y,j)=>{const lo=j>0?(ys[j-1]+y)/2:-B/2,hi=j<nr-1?(ys[j+1]+y)/2:B/2,w=hi-lo,R=fp*w*Yb,Mq=R*(Lr-Yb/2);if(Mq>Mx){Mx=Mq;Rm=R;Lq=Yb;src=`압축측 지압 (분담폭 ${f0(w)} mm, 지압길이 ${f0(Yb)} mm)`}})}
+  const xf2=f-d/2;share.forEach(Rk=>{const Mq=Rk*xf2;if(Mq>Mx){Mx=Mq;Rm=Rk;Lq=Math.min(Lr,2*ed);src=`인장측 앵커 반력 (팔길이 ${f0(xf2)} mm)`}});
+  member('N리브',hr,trb,i.Fyr,Rm,Mx,src,i.wr,i.wb,Lq);
+  r.ys=ys;
+ }
+ // ---- B-direction ribs
+ const bWeb=i.bWeb&&sh==='H';
+ if(i.ribB&&sh==='L')r.w.push('앵글 단면에는 B방향 리브를 적용하지 않았습니다.');
+ if(i.ribB&&i.bWeb&&sh==='C')r.w.push('채널은 웹 중심선 B리브를 지원하지 않아 플랜지 연장선 리브만 반영했습니다.');
+ if(i.ribB&&sh!=='L'&&(i.bFl||bWeb)){
+  const tB=i.tB,hB=i.hB,tw=i.tw,xs=[];if(i.bFl)xs.push(-(d/2-tf/2),d/2-tf/2);if(bWeb)xs.push(0);xs.sort((a,b)=>a-b);
+  L('');L(`3-2. B방향 리브 (${[i.bFl?'플랜지 연장선':'',bWeb?'웹 중심선':''].filter(Boolean).join(' + ')}, PL ${hB}×${tB})`);
+  L(`   리브 위치 x = ${xs.map(v=>f0(v)).join(', ')} mm, 길이: 플랜지 연장 ${f1((B-bf)/2)} mm / 웹 리브 ${f1((B-tw)/2)} mm (한쪽)`);
+  if(P>0){
+   const segs=[];for(let k=0;k<xs.length-1;k++)segs.push(['고정보',xs[k+1]-xs[k]-tB]);
+   const endL=d/2-Math.max(...xs)-tB/2;if(endL>5)segs.push(['캔틸레버',endL]);
+   const ovn=Math.max(0,d/2-(N/2-Y)),MB=ovn>0?fp*Math.max(...segs.map(([t,s])=>t==='고정보'?s*s/12:s*s/2),0):0,Mnew=Math.min(Mn_,MB);
+   if(ovn<=0)L(`   지압구간(x ≥ ${f0(N/2-Y)})이 기둥 춤 범위(|x| ≤ ${f0(d/2)})에 닿지 않음 → n영역 지압 없음, 판 끝 모서리부는 m영역 캔틸레버가 부담`);
+   L(`   n영역: ${segs.map(([t,s])=>`${t} ${f0(s)} mm`).join(', ')} → fp·max(s²/12, c²/2) = ${f0(MB)}, DG1 ${f0(Mn_)} → M = ${f0(Mnew)} N·mm/mm`);
+   Mn_=Mnew;
+   L(`   [B방향 리브 부재] 기둥면 고정 캔틸레버, ${hB}×${tB}`);
+   let Rm=0,Mx=0,src='',Lq=0;
+   xs.forEach((xj,k)=>{const lo=k>0?(xs[k-1]+xj)/2:-d/2,hi=k<xs.length-1?(xs[k+1]+xj)/2:d/2,ov=Math.max(0,Math.min(hi,N/2)-Math.max(lo,N/2-Y));
+    const Lb=xj===0?(B-tw)/2:(B-bf)/2,R=fp*ov*Lb,Mq=R*Lb/2;if(Mq>Mx){Mx=Mq;Rm=R;Lq=Lb;src=`압축측 지압 (x=${f0(xj)}, 지압폭 ${f0(ov)} mm, 길이 ${f0(Lb)} mm)`}});
+   member('B리브',hB,tB,i.Fyr,Rm,Mx,src,i.wr,i.wb,Lq);
+  }else L('   압축 지압 없음 → B방향 리브 검토 생략');
+  r.xsB=xs;
+ }
+ if(P>0){tc=Math.sqrt(4*Math.max(Mm_,Mn_)/(pP*Fy));L(`   압축측 tp(req) = √(4·max(${f0(Mm_)}, ${f0(Mn_)})/(φb·Fy)) = ${f1(tc)} mm`)}
+ // ---- Anchor chair
+ if(i.chair){
+  const g=i.gch,b=i.bcap,t=i.tcap,hc=i.hch,tc2=i.tch,Fc=Fy,e=f-d/2,dh=da+6;
+  L('');L(`3-3. Anchor Chair (캡 PL ${b}×${t}, 체어 리브 2-PL ${hc}×${tc2}, 리브 중심간격 g = ${g} mm)`);
+  L('   앵커 인장은 캡 플레이트 → 체어 리브 → 기둥 플랜지로 전달 (베이스플레이트 인장측 휨 없음)');
+  if(Tu>0&&Trod>0){
+   if(tt>0)L(`   베이스플레이트 인장측 tp(req) ${f1(tt)} → 0 (체어가 부담)`);tt=0;
+   const Mcap=Trod*(g-tc2)/8,bn=b-dh,treqc=Math.sqrt(4*Mcap/(pP*Fc*bn));
+   L(`   캡: 리브 간 고정보 중앙 집중하중 M = P·(g − t)/8 = ${f2(Trod/1e3)}×${f0(g-tc2)}/8 = ${f2(Mcap/1e6)} kN·m, 순폭 b − dh = ${f0(bn)} mm`);
+   L(`     tcap(req) = √(4M/(φb·Fy·bn)) = ${f1(treqc)} mm  (tcap = ${t} mm)`);
+   const Pr=Trod/2,Ar=hc*tc2,Zr=tc2*hc*hc/4,Mr=Pr*e,pMn=0.9*Fc*Zr,pVn=0.9*0.6*Fc*Ar;
+   L(`   체어 리브(1개): V = P/2 = ${f1(Pr/1e3)} kN, 편심 e = f − d/2 = ${f0(e)} mm → M = ${f2(Mr/1e6)} kN·m`);
+   L(`     φMn = 0.9·Fy·t·h²/4 = ${f2(pMn/1e6)} kN·m, φVn = 0.9·0.6·Fy·h·t = ${f1(pVn/1e3)} kN`);
+   const fv=Pr/(2*hc),fb=Mr/(2*hc*hc/6),fr=Math.hypot(fv,fb),pR=pW*i.wch;
+   L(`     체어 리브–기둥 플랜지 양면 필릿 ${i.wch} mm: f = √(fv² + fb²) = ${f1(fr)} N/mm ≤ ${f1(pR)} N/mm`);
+   const wc=e+b/2,lim=0.56*Math.sqrt(E/Fc);if(wc/tc2>lim)r.w.push(`체어 리브 폭/두께 ${f1(wc/tc2)} > ${f1(lim)}: 국부좌굴 검토 필요.`);
+   if(g-tc2<da+2*0.9*da)r.w.push(`체어 리브 순간격 ${f0(g-tc2)} mm가 너트 체결 여유(≈2.8da)보다 작습니다.`);
+   r.chair=[['캡 플레이트 두께',`${treqc.toFixed(1)} / ${t} mm`,treqc/t],['체어 리브 휨',`${(Mr/1e6).toFixed(1)} / ${(pMn/1e6).toFixed(1)} kN·m`,Mr/pMn],['체어 리브 전단',`${(Pr/1e3).toFixed(1)} / ${(pVn/1e3).toFixed(1)} kN`,Pr/pVn],['체어 용접',`${fr.toFixed(0)} / ${pR.toFixed(0)} N/mm`,fr/pR]];
+   r.w.push(`Anchor Chair: 앵커 길이를 체어 높이(${hc} mm)만큼 늘리고, 캡–리브 용접은 도면에서 확인하세요.`);
+  }else L('   앵커 인장 없음 → 체어 검토 생략');
+ }
+ const treq=Math.max(tc,tt);r.treq=treq;r.tc=tc;r.tt=tt;
+ L(`   tp(req) = ${f1(treq)} mm  ${treq<=tp?'≤':'>'}  tp = ${tp} mm  → ${treq<=tp?'OK':'NG'}`);
+ const kds=i.code==='KDS';
+ L('');L(kds?'4. 앵커 강재강도 (KDS 14 20 54:2021 4.3.1, 4.4.1, 4.6)':'4. 앵커볼트 강도 (AISC 360-22 J3.6, J3.7)');
+ const Ab=Math.PI*da*da/4;
+ let Vf=0;if(fric&&P>0)Vf=Math.min(V,0.75*0.55*P);
+ const Va=Math.max(V-Vf,0),Vrod=Va/nv;
+ if(fric&&P>0)L(`   마찰 저항 φ·μ·Pu = 0.75×0.55×${f1(P/1e3)} = ${f1(0.75*0.55*P/1e3)} kN → 앵커 분담 전단 ${f1(Va/1e3)} kN`);
+ let pRt,pRv;
+ if(kds){
+  const p=PITCH[Math.round(da)]||(da*0.115),Ase=Math.PI/4*(da-0.9382*p)**2;
+  const futa=Math.min(Fu,1.9*i.Fya,860);
+  const Nsa=Ase*futa,Vsa=0.6*Ase*futa*(i.grout?0.8:1);
+  pRt=0.75*Nsa;pRv=0.65*Vsa;
+  L(`   Ase = π/4·(da − 0.9382p)² = π/4·(${da} − 0.9382×${p})² = ${f1(Ase)} mm²  (p = 나사 피치)`);
+  L(`   futa = min(fu, 1.9fya, 860) = min(${Fu}, ${f1(1.9*i.Fya)}, 860) = ${f1(futa)} MPa`);
+  L(`   인장: Nsa = Ase·futa = ${f2(Nsa/1e3)} kN,  φ = 0.75 (연성강재) → φNsa = ${f2(pRt/1e3)} kN`);
+  L(`   전단: Vsa = 0.6·Ase·futa${i.grout?' × 0.8(그라우트 패드)':''} = ${f2(Vsa/1e3)} kN,  φ = 0.65 → φVsa = ${f2(pRv/1e3)} kN`);
+  L(`   Nua = ${f2(Trod/1e3)} kN/개,  Vua = ${f2(Vrod/1e3)} kN/개`);
+ }else{
+  const Fnt=0.75*Fu,Fnv=0.45*Fu,frv=Vrod/Ab;
+  pRv=pA*Fnv*Ab;
+  const Fntp=Math.max(0,Math.min(1.3*Fnt-Fnt/(pA*Fnv)*frv,Fnt));
+  pRt=pA*Fntp*Ab;
+  L(`   Ab = π·${da}²/4 = ${f1(Ab)} mm²,  Fnt = 0.75Fu = ${f1(Fnt)} MPa,  Fnv = 0.45Fu = ${f1(Fnv)} MPa (나사부 포함)`);
+  L(`   전단: Vu/앵커 = ${f1(Va/1e3)}/${nv} = ${f2(Vrod/1e3)} kN,  φRnv = 0.75×${f1(Fnv)}×${f1(Ab)} = ${f2(pRv/1e3)} kN`);
+  L(`   조합: F'nt = 1.3Fnt − Fnt/(φFnv)·frv = ${f1(Fntp)} MPa (≤ Fnt),  φRnt = ${f2(pRt/1e3)} kN`);
+  L(`   인장: Tu/앵커 = ${f2(Trod/1e3)} kN  →  비율 ${f3(pRt>0?Trod/pRt:9)}`);
+ }
+ r.ri=0;r.cc=[];
+ {const C=kds?'KDS 14 20 54:2021':'ACI 318-19',sq=Math.sqrt(fc),lam=1;
+  const phiC=i.supA?0.75:0.70,crk=i.crk,hef=i.hef,ha=i.ha;
+  L('');L(`5. 콘크리트 파괴 검토 (${C}, 선설치 헤드 앵커, λa=1.0, φ=${phiC} 조건 ${i.supA?'A':'B'})`);
+  const per=Math.max(1,Math.round(ntot/2)),xr=N/2-ed,yr=B/2-eb,sB=per>1?(B-2*eb)/(per-1):0;
+  const cN=(Lp-N)/2+ed,cB=(Bp-B)/2+eb;
+  L(`   앵커 배치: 2열 × ${per}개, 열간격 ${f0(N-2*ed)} mm, 열내 간격 ${f0(sB)} mm, 연단거리 ca(N) = ${f0(cN)} mm, ca(B) = ${f0(cB)} mm`);
+  const F=1.5*da+3,Ab0=Math.PI*da*da/4,Abrg=i.Abrg>0?i.Abrg:0.866*F*F-Ab0;
+  L(`   Abrg = ${i.Abrg>0?'입력값':`헤비 헥스 너트 0.866F² − Ab (F = 1.5da+3 = ${f1(F)})`} = ${f0(Abrg)} mm²`);
+  const Nbf=h=>(h>=280&&h<=635)?3.9*lam*sq*h**(5/3):10*lam*sq*h**1.5;
+  const grp=(x1,x2,y1,y2)=>{const e=[x1+Lp/2,Lp/2-x2,y1+Bp/2,Bp/2-y2];const smax=Math.max(x2-x1,y2-y1);let h=hef;const inf=e.filter(c=>c<1.5*hef);let adj='';
+    if(inf.length>=3){h=Math.min(hef,Math.max(Math.max(...inf)/1.5,smax/3));adj=` (3면 이상 연단 근접 → hef' = max(ca,max/1.5, s/3) = ${f1(h)} mm)`}
+    const w=Math.min(x2+1.5*h,Lp/2)-Math.max(x1-1.5*h,-Lp/2),t=Math.min(y2+1.5*h,Bp/2)-Math.max(y1-1.5*h,-Bp/2);
+    const ANc=w*t,ANco=9*h*h,cmin=Math.min(...e),ped=cmin>=1.5*h?1:0.7+0.3*cmin/(1.5*h),pc=crk?1:1.25,Nb=Nbf(h);
+    return {h,adj,ANc,ANco,cmin,ped,pc,Nb,N:ANc/ANco*ped*pc*Nb}};
+  const tens=[],shr=[];
+  const allUp=P<=0&&M===0;
+  if(Trod>0){
+   const g=allUp?grp(-xr,xr,-yr,yr):grp(-xr,-xr,-yr,yr);const nG=allUp?ntot:nt,Nua=Trod*nG;
+   L(`   [인장 Breakout] 대상: ${allUp?'전체 앵커':'인장측 1열'} ${nG}개, Nua,g = ${f1(Nua/1e3)} kN${g.adj}`);
+   L(`     Nb = ${g.h>=280&&g.h<=635?"3.9λa√fck·hef^(5/3)":"kc·λa√fck·hef^1.5 (kc=10)"} = ${f1(g.Nb/1e3)} kN`);
+   L(`     ANc = ${f0(g.ANc)} mm², ANco = 9hef² = ${f0(g.ANco)} mm², ψed,N = ${f3(g.ped)} (ca,min ${f0(g.cmin)}), ψc,N = ${g.pc}, ψec,N = ψcp,N = 1.0`);
+   L(`     Ncbg = ${f1(g.N/1e3)} kN, φNcbg = ${f1(phiC*g.N/1e3)} kN`);
+   if(i.arf){const As=Math.PI*i.rtd**2/4,Nr=0.75*i.rtn*As*i.fyr;
+    L(`     앵커보강철근 대체: φNrb = 0.75×${i.rtn}×${f1(As)}×${i.fyr} = ${f1(Nr/1e3)} kN (앵커 0.5hef 이내 배치, 파괴면 양측 정착길이 확보 필요)`);
+    tens.push(['인장 앵커보강철근',Nua,Nr])}
+   else tens.push(['인장 Breakout (군)',Nua,phiC*g.N]);
+   const Np=8*Abrg*fc,pcP=crk?1:1.4,pNp=0.70*pcP*Np;
+   L(`   [Pullout] Np = 8·Abrg·fck = ${f1(Np/1e3)} kN, ψc,P = ${pcP}, φ = 0.70 → φNpn = ${f1(pNp/1e3)} kN (앵커 1개 ${f1(Trod/1e3)} kN)`);
+   tens.push(['Pullout (1개)',Trod,pNp]);
+   const ca1=Math.min(cN,cB),ca2=Math.max(cN,cB);
+   if(ca1<0.4*hef){let Nsb=13*ca1*Math.sqrt(Abrg)*lam*sq;const k=Math.min(Math.max(ca2/ca1,1),3);if(ca2<3*ca1)Nsb*=(1+k)/4;
+    L(`   [Side-face Blowout] ca1 = ${f0(ca1)} < 0.4hef = ${f0(0.4*hef)} → Nsb = 13ca1√Abrg·λa√fck${ca2<3*ca1?' × (1+ca2/ca1)/4':''} = ${f1(Nsb/1e3)} kN, φNsb = ${f1(phiC*Nsb/1e3)} kN`);
+    tens.push(['Side-face Blowout (1개)',Trod,phiC*Nsb])}
+   else L(`   [Side-face Blowout] ca1 = ${f0(ca1)} ≥ 0.4hef → 검토 불필요`);
+  }else L('   인장 앵커 없음 → 인장 콘크리트 파괴 검토 생략');
+  if(Va>0){
+   const le=Math.min(hef,8*da);
+   const sv=(c1raw,tag)=>{let c1=c1raw,adj='';const c2=cB;
+     if(c2<1.5*c1&&ha<1.5*c1){const c1p=Math.max(c2/1.5,ha/1.5,sB/3);if(c1p<c1){c1=c1p;adj=` (좁은 부재 → ca1' = ${f1(c1)})`}}
+     const Vb=Math.min(0.6*(le/da)**0.2*Math.sqrt(da)*lam*sq*c1**1.5,3.7*lam*sq*c1**1.5);
+     const w=Math.min(yr+1.5*c1,Bp/2)-Math.max(-yr-1.5*c1,-Bp/2),AVc=w*Math.min(1.5*c1,ha),AVco=4.5*c1*c1;
+     const ped=c2>=1.5*c1?1:0.7+0.3*c2/(1.5*c1),pc=crk?1:1.4,ph=Math.max(Math.sqrt(1.5*c1/ha),1);
+     const Vn=AVc/AVco*ped*pc*ph*Vb;
+     L(`   [전단 Breakout — ${tag}] ca1 = ${f0(c1raw)} mm${adj}, le = ${f0(le)} mm`);
+     L(`     Vb = min(0.6(le/da)^0.2·√da·λa√fck·ca1^1.5, 3.7λa√fck·ca1^1.5) = ${f1(Vb/1e3)} kN`);
+     L(`     AVc = ${f0(AVc)}, AVco = 4.5ca1² = ${f0(AVco)}, ψed,V = ${f3(ped)}, ψc,V = ${pc}, ψh,V = ${f3(ph)} → Vcbg = ${f1(Vn/1e3)} kN, φVcbg = ${f1(phiC*Vn/1e3)} kN`);
+     return phiC*Vn};
+   L(`   전단은 N방향, 대형 구멍을 고려해 앞열·뒷열이 각각 전단 전체(${f1(Va/1e3)} kN)를 받는 두 경우를 검토`);
+   const v1=sv(cN,'앞열'),v2=sv(cN+N-2*ed,'뒷열'),vmin=Math.min(v1,v2);
+   if(i.arf){const As=Math.PI*i.rvd**2/4,Vr=0.75*i.rvn*As*i.fyr;
+    L(`     앵커보강철근 대체: φVrs = 0.75×${i.rvn}×${f1(As)}×${i.fyr} = ${f1(Vr/1e3)} kN (띠철근/헤어핀이 앵커를 감싸고 파괴면 양측 정착)`);
+    shr.push(['전단 앵커보강철근',Va,Vr])}
+   else shr.push(['전단 Breakout',Va,vmin]);
+   const ga=grp(-xr,xr,-yr,yr),kcp=hef<65?1:2,pVcp=phiC*kcp*ga.N;
+   L(`   [Pryout] Ncpg(전체 ${ntot}개) = ${f1(ga.N/1e3)} kN${ga.adj}, kcp = ${kcp} → φVcpg = ${f1(pVcp/1e3)} kN`);
+   shr.push(['Pryout (군)',Va,pVcp]);
+  }else L('   앵커 분담 전단 없음 → 전단 콘크리트 파괴 검토 생략');
+  r.cc=tens.concat(shr).map(([a,d,c])=>[a,d,c,c>0?d/c:9]);
+  L('');L(`6. 인장-전단 상호작용 (${kds?'KDS 14 20 54 4.6':'ACI 318-19 17.8'})`);
+  const steelT=pRt>0?Trod/pRt:(Trod>0?9:0),steelV=Vrod/pRv;
+  const a=Math.max(steelT,...tens.map(x=>x[2]>0?x[1]/x[2]:9)),b=Math.max(steelV,...shr.map(x=>x[1]/x[2]));
+  L(`   Nua/φNn(지배) = ${f3(a)},  Vua/φVn(지배) = ${f3(b)}`);
+  if(a<=0.2)L('   Nua/φNn ≤ 0.2 → 전단강도 단독 검토');
+  else if(b<=0.2)L('   Vua/φVn ≤ 0.2 → 인장강도 단독 검토');
+  else{r.ri=(a+b)/1.2;L(`   ${f3(a)} + ${f3(b)} = ${f3(a+b)} ${a+b<=1.2?'≤':'>'} 1.2  → 비율 ${f3(r.ri)}  ${r.ri<=1?'OK':'NG'}`)}
+ }
+ r.Trod=Trod;r.pRt=pRt;r.Vrod=Vrod;r.pRv=pRv;r.Vf=Vf;
+ r.rt=pRt>0?Trod/pRt:(Trod>0?9:0);r.rv=Vrod/pRv;
+ if(N>Lp||B>Bp)r.w.push('베이스플레이트가 페데스탈보다 큽니다.');
+ if(ed<1.5*da||eb<1.5*da)r.w.push(`앵커 연단거리(${Math.min(ed,eb)} mm)가 1.5da(${f1(1.5*da)} mm)보다 작습니다. 판 연단거리를 확인하세요.`);
+ if(nt>ntot/1)r.w.push('인장측 앵커 수가 전체보다 많습니다.');
+ if(nv>ntot)r.w.push('전단 분담 앵커 수가 전체보다 많습니다.');
+ if(r.cc.some(x=>x[3]>1)&&!i.arf)r.w.push('콘크리트 파괴가 NG입니다. 페데스탈 확대·hef 증가 또는 앵커보강철근(옵션) 적용을 검토하세요.');
+ if(i.arf)r.w.push('앵커보강철근: 정착길이(KDS 14 20 52)와 배치(앵커에서 0.5hef 이내)는 도면에서 확인하세요.');
+ return r;
+}
+//CALC-END
+
+const keys=['Muy','Vuy','grt','phST','phSV','phCT','phCV','mdiv','hs','La','tw','wb','hB','tB','tcap','bcap','gch','hch','tch','wch','gN','gB','nr','sr','hr','trb','Fyr','wr','Fexx','hef','ha','Abrg','rtn','rtd','rvn','rvd','fyr','Fya','Pu','Mu','Vu','d','bf','tf','N','B','tp','Fy','fc','Lp','Bp','Fu','da','nt','ntot','nv','ed','eb'];
+const read=()=>{const o={};for(const k of keys)o[k]=parseFloat($(k).value)||0;o.fric=$('fric').checked;o.grout=$('grout').checked;o.crk=$('crk').checked;o.supA=$('supA').checked;o.arf=$('arf').checked;o.rib=$('rib').checked;o.shape=$('shape').value;if(o.shape==='L')o.tw=o.tf;o.ribB=$('ribB').checked;o.bFl=$('bFl').checked;o.bWeb=$('bWeb').checked;o.chair=$('chair').checked;o.pmode=$('pmode').value;if(o.pmode==='g'){o.Lp=o.N+2*o.gN;o.Bp=o.B+2*o.gB}o.code=$('code').value;o.Mux=o.Mu;o.Vux=o.Vu;o.Vu=Math.hypot(o.Vu,o.Vuy);if(o.pmode==='none'){o.Lp=o.N+2e5;o.Bp=o.B+2e5}o.mavg=$('mavg').value;o.mem=$('mem').value;o.proj=$('proj').value;return o};
+const pct=v=>Math.min(v,1)*100;
+const cls=v=>v<=1?'ok':'ng';
+function draw(i,r){
+ const s=$('sv'),W=s.clientWidth||400,H=s.clientHeight||340;
+ const pad=34,sc=Math.min((W-2*pad)/Math.max(i.Lp,i.N),(H-2*pad)/Math.max(i.Bp,i.B));
+ const cx=W/2,cy=H/2,X=v=>cx+v*sc,Yc=v=>cy+v*sc;
+ const N=i.N,B=i.B,d=i.d,bf=i.bf,tf=i.tf,tw=i.tw||Math.max(tf*0.6,6),sh=i.shape;
+ let g=`<rect x="${X(-i.Lp/2)}" y="${Yc(-i.Bp/2)}" width="${i.Lp*sc}" height="${i.Bp*sc}" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/>`;
+ g+=`<rect x="${X(-N/2)}" y="${Yc(-B/2)}" width="${N*sc}" height="${B*sc}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(r.Y>0)g+=`<rect x="${X(N/2-Math.min(r.Y,N))}" y="${Yc(-B/2)}" width="${Math.min(r.Y,N)*sc}" height="${B*sc}" fill="var(--bear)"/>`;
+ const col=sh==='C'?[[-d/2,-bf/2,d,tw],[-d/2,-bf/2,tf,bf],[d/2-tf,-bf/2,tf,bf]]:sh==='L'?[[-d/2,-bf/2,d,tf],[-d/2,-bf/2,tf,bf]]:[[-d/2,-bf/2,tf,bf],[d/2-tf,-bf/2,tf,bf],[-d/2,-tw/2,d,tw]];
+ g+=`<g fill="var(--blue)" opacity=".9">${col.map(([x,y,w,h])=>`<rect x="${X(x)}" y="${Yc(y)}" width="${w*sc}" height="${h*sc}"/>`).join('')}</g>`;
+ if(r.ys){const tr=i.trb;for(const y of r.ys)for(const sg of (sh==='L'?[-1]:[-1,1])){const xa=sg<0?-N/2:d/2,xb=sg<0?-d/2:N/2;g+=`<rect x="${X(xa)}" y="${Yc(y-tr/2)}" width="${(xb-xa)*sc}" height="${Math.max(tr*sc,2)}" fill="var(--ink)" opacity=".75"/>`}}
+ if(r.xsB){const tB=i.tB;for(const xb of r.xsB)for(const sg of [-1,1]){const y0=xb===0?i.tw/2:bf/2,ya=sg<0?-B/2:y0,yb=sg<0?-y0:B/2;g+=`<rect x="${X(xb-tB/2)}" y="${Yc(ya)}" width="${Math.max(tB*sc,2)}" height="${(yb-ya)*sc}" fill="var(--ink)" opacity=".75"/>`}}
+ const per=Math.max(1,Math.round(i.ntot/2)),xs=[-(N/2-i.ed),N/2-i.ed];
+ if(i.chair)for(const x of xs.filter(v=>sh!=='L'||v<0))for(let k=0;k<per;k++){const y=per===1?0:-(B/2-i.eb)+k*(B-2*i.eb)/(per-1),x0=Math.sign(x)*d/2,x1=x+Math.sign(x)*i.bcap/2;g+=`<rect x="${X(Math.min(x0,x1))}" y="${Yc(y-i.gch/2-i.tch/2)}" width="${Math.abs(x1-x0)*sc}" height="${(i.gch+i.tch)*sc}" fill="none" stroke="var(--blue)" stroke-width="1.2" stroke-dasharray="3 2"/>`}
+ for(const x of xs)for(let k=0;k<per;k++){const y=per===1?0:-(B/2-i.eb)+k*(B-2*i.eb)/(per-1);const ten=r.Tu>0&&x<0;g+=`<circle cx="${X(x)}" cy="${Yc(y)}" r="${Math.max(i.da/2*sc,3)}" fill="${ten?'var(--ng)':'var(--bg)'}" stroke="var(--ink)" stroke-width="1.3"/>`}
+ const t=(x,y,a,txt,anc='middle')=>`<text x="${x}" y="${y}" font-size="12" fill="var(--mute)" text-anchor="${anc}"${a?` transform="rotate(-90 ${x} ${y})"`:''}>${txt}</text>`;
+ g+=t(cx,Yc(B/2)+18,0,`N = ${N}`);{const ya=Yc(B/2)-6,x0=X(N/2-i.ed),x1=X(N/2);g+=`<path d="M${x0} ${ya}H${x1}" stroke="var(--blue)" stroke-width="1"/>`;g+=`<text x="${(x0+x1)/2}" y="${ya-4}" font-size="11" fill="var(--blue)" text-anchor="middle">${i.ed}</text>`;if(i.Lp>N){const xp=X(i.Lp/2);g+=`<text x="${(x1+xp)/2}" y="${cy+4}" font-size="11" fill="var(--mute)" text-anchor="middle">${(i.Lp-N)/2}</text>`}}g+=t(X(-N/2)-12,cy,1,`B = ${B}`);
+ if(r.Y>0)g+=t(X(N/2-Math.min(r.Y,N)/2),Yc(-B/2)-8,0,`지압 Y = ${r.Y.toFixed(0)}`);
+ if(r.Tu>0)g+=t(X(-N/2),Yc(-B/2)-8,0,'인장측','start');
+ g+=`<text x="${W-6}" y="${H-6}" font-size="11" fill="var(--mute)" text-anchor="end">Mu → 압축측 오른쪽</text>`;
+ s.innerHTML=g;
+}
+let last,tmr;
+const pvRender=()=>{if(!last||!last.R)return;const {i,R}=last,v=$('pvSel').value,o={W:440,H:450};let h;
+ if(v==='T')h=REPORT.anchors(i,R,o);else if(v==='plan')h=REPORT.plan(i,R,{W:440,H:400});else if(v==='elev')h=REPORT.elev(i,R,{W:440,H:380});
+ else h=REPORT.contour(i,R,v,{...o,scale:v==='p'?1:1e-3,mark:true,unit:v==='p'?'MPa':'kN·m/m'});$('pv').innerHTML=h};
+const fitPages=()=>{const c=$('pages'),W=Math.min(c.clientWidth-16,794),s=W/794;for(const w of c.querySelectorAll('.pw')){w.style.width=794*s+'px';w.style.height=1123*s+'px';w.firstElementChild.style.transform=`scale(${s})`}};
+function run(){
+ const i=read(),r=calc(i);
+ try{localStorage.setItem('bp1',JSON.stringify({sh:i.shape,x:[i.crk,i.supA,i.arf,i.rib,i.pmode,i.ribB,i.bFl,i.bWeb,i.chair],v:Object.fromEntries(keys.concat(['mem','proj']).map(k=>[k,$(k).value])),f:i.fric,g:i.grout,c:i.code,m:i.mavg,sel:[$('sec').value,$('pmat').value,$('amat').value]}))}catch(e){}
+ $('arfBox').style.display=i.arf?'grid':'none';$('ribBox').style.display=(i.rib||i.ribB)?'grid':'none';$('ribBBox').style.display=i.ribB?'grid':'none';$('chairBox').style.display=i.chair?'grid':'none';for(const id of ['nr','sr','hr','trb'])$(id).parentElement.style.display=i.rib?'':'none';
+ for(const e of document.querySelectorAll('.pg'))e.style.display=i.pmode==='g'?'':'none';for(const e of document.querySelectorAll('.ps'))e.style.display=i.pmode==='s'?'':'none';
+ $('pinfo').textContent=i.pmode==='none'?'페데스탈 없음: 콘크리트 연단 영향 없음, √(A2/A1) = 2 적용':`페데스탈 ${i.Lp} × ${i.Bp} mm · 판 끝→페데스탈 끝 ${(i.Lp-i.N)/2} / ${(i.Bp-i.B)/2} mm`;
+ $('ainfo').textContent=i.pmode==='none'?'':`앵커 중심 → 페데스탈(콘크리트) 끝 연단거리: N방향 ${(i.Lp-i.N)/2+i.ed} mm, B방향 ${(i.Bp-i.B)/2+i.eb} mm`;
+ $('sub').textContent=(i.code==='KDS'?'KDS 14 20 20 · KDS 14 31 10 · KDS 14 20 54:2021':'AISC 360-22 · ACI 318-19 Ch.17')+' · FEM 판 해석(MITC4) · 단위 kN, m, mm, MPa';
+ $('groutL').style.display=i.code==='KDS'?'flex':'none';
+ let R,D;
+ try{R=FEM.solve(i,{div:Math.max(10,Math.min(60,i.mdiv||30))});D=FEM.design(i,R)}catch(e){$('vd').textContent='–';$('vs').textContent='FEM 해석 오류: '+e.message;return}
+ last={i,r,R,D};
+ const rows=D.rows.concat(r.chair||[]);
+ const tb=$('tb'),wn=$('wn');
+ tb.innerHTML=rows.map(([a,b,c])=>`<tr><td>${a}<div class="bar"><i style="width:${pct(c)}%;background:var(--${cls(c)})"></i></div></td><td class="n">${b}</td><td class="n ${cls(c)}">${c.toFixed(2)}</td></tr>`).join('');
+ const gv=rows.reduce((b,x)=>x[2]>b[2]?x:b,rows[0]);
+ $('vd').textContent=gv[2]<=1?'OK':'NG';$('vd').className=cls(gv[2]);
+ $('vs').textContent=`최대 비율 ${gv[2].toFixed(2)} · ${gv[0]}`;
+ $('feminfo').textContent=`FEM ${R.nEl}요소 · 반복 ${R.it}회 · ${R.ms} ms`;
+ const ws=[...new Set(D.w.concat(r.w.filter(x=>/Chair|체어|보강철근|앵글|채널|겹칩|벗어|페데스탈/.test(x))))];
+ wn.innerHTML=ws.map(x=>`<li>${x}</li>`).join('');
+ pvRender();
+ const sec=SEC[$('sec').value][0],secName=sec==='직접 입력'?`${i.shape} ${i.d}x${i.bf}x${i.tw}/${i.tf}`:sec;
+ const now=new Date(),pad=n=>String(n).padStart(2,'0'),date=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+ const meta={member:i.mem||'BP01',project:i.proj,date,secName,pmat:PM[$('pmat').value][0].split(' (')[0],amat:AM[$('amat').value][0],gov:[gv[0],gv[2]]};
+ const hs=(()=>{const k=r.s.findIndex(l=>/^4\. 앵커/.test(l));return k>0?r.s.slice(0,k):r.s})();
+ $('pages').innerHTML=REPORT.build(i,R,D,{...r,s:hs},meta).split('<div class="rpage">').filter(Boolean).map(x=>'<div class="pw"><div class="rpage">'+x+'</div>').join('');
+ fitPages();
+ const head=[`BASE PLATE DESIGN (FEM) — ${meta.member}${i.proj?' / '+i.proj:''}`,`기둥 ${secName} / PL ${i.N}×${i.B}×${i.tp} (Fy ${i.Fy}) / fck ${i.fc} MPa`,`앵커 ${R.anc.length}-M${i.da}, hef ${i.hef} / 하중 Pu ${i.Pu} kN, Mux ${i.Mux}, Muy ${i.Muy} kN·m, Vux ${i.Vux}, Vuy ${i.Vuy} kN`,''];
+ const tail=['','결과 요약',...rows.map(([a,b,c])=>`   ${String(a).padEnd(36,' ')} ${b.padStart(30,' ')}   ${c.toFixed(3)}  ${c<=1?'OK':'NG'}`)];
+ $('rp').textContent=head.concat(D.L,['','─── DG1 간이 계산 ───'],hs,tail).join('\n');
+}
+const sched=()=>{clearTimeout(tmr);tmr=setTimeout(run,220)};
+// tabs
+{const TAB=[['gen','General·하중',['General','하중']],['sec','Section',['기둥 단면']],['plate','Plate',['베이스플레이트','콘크리트 / 페데스탈']],['rib','Rib',['리브 플레이트','Anchor Chair']],['anchor','Anchor',['앵커볼트','콘크리트 파괴']],['layout','Layout',['Anchor Layout']],['fem','FEM',['FEM 해석']]];
+ const f=$('f'),bar=document.createElement('div');bar.className='tabs';bar.setAttribute('role','tablist');
+ for(const fs of f.querySelectorAll('fieldset')){const lg=fs.querySelector('legend').textContent;const t=TAB.find(x=>x[2].some(k=>lg.startsWith(k)));fs.dataset.tab=t?t[0]:'gen'}
+ const show=k=>{for(const fs of f.querySelectorAll('fieldset'))fs.style.display=fs.dataset.tab===k?'':'none';for(const b of bar.children)b.setAttribute('aria-selected',b.dataset.k===k);try{localStorage.setItem('bptab',k)}catch(e){}};
+ for(const [k,lab] of TAB){const b=document.createElement('button');b.type='button';b.textContent=lab;b.dataset.k=k;b.setAttribute('role','tab');b.onclick=()=>show(k);bar.appendChild(b)}
+ f.prepend(bar);let k0='gen';try{k0=localStorage.getItem('bptab')||'gen'}catch(e){}show(k0)}
+
+try{const o=JSON.parse(localStorage.getItem('bp1')||'null');if(o){if(o.sh){$('shape').value=o.sh;fillSec();setLbl()}$('sec').value=o.sel[0];$('pmat').value=o.sel[1];$('amat').value=o.sel[2];for(const k in o.v)if($(k))$(k).value=o.v[k];$('fric').checked=!!o.f;if(o.m)$('mavg').value=o.m;if(o.c)$('code').value=o.c;if('g' in o)$('grout').checked=o.g;if(!$('Fya').value)setA();if(o.x){$('crk').checked=o.x[0];$('supA').checked=o.x[1];$('arf').checked=o.x[2];if(o.x[3]!=null)$('rib').checked=o.x[3];if(o.x[4])$('pmode').value=o.x[4];if(o.x.length>5){$('ribB').checked=o.x[5];$('bFl').checked=o.x[6];$('bWeb').checked=o.x[7];$('chair').checked=o.x[8]}}if(!$('tw').value)setSec()}}catch(e){}
+$('sec').addEventListener('change',()=>{setSec();run()});
+$('shape').addEventListener('change',()=>{fillSec();$('sec').value=0;setSec();setLbl();run()});
+$('pmat').addEventListener('change',()=>{setP();run()});
+$('amat').addEventListener('change',()=>{setA();run()});
+$('f').addEventListener('input',sched);$('f').addEventListener('change',sched);$('pvSel').addEventListener('change',pvRender);
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rp').textContent);$('cp').textContent='복사됨'}catch(e){$('cp').textContent='복사 실패'}setTimeout(()=>$('cp').textContent='텍스트 복사',1800)});
+let dl=null;try{claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('라이브러리 로드 실패'));document.head.appendChild(s)});
+$('pdf').addEventListener('click',async()=>{const btn=$('pdf'),msg=$('pdfmsg');
+ if(!dl){msg.textContent='이 화면에서는 파일 저장을 지원하지 않습니다. claude.ai에서 아티팩트를 열어 다시 시도하세요.';return}
+ btn.disabled=true;btn.textContent='PDF 생성 중…';
+ try{if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),pgs=[...document.querySelectorAll('#pages .rpage')];
+  for(let k=0;k<pgs.length;k++){msg.textContent=`페이지 ${k+1} / ${pgs.length} 변환 중…`;const el=pgs[k],tf=el.style.transform;el.style.transform='none';
+   const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',width:794,height:1123,windowWidth:1200});el.style.transform=tf;
+   if(k)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297)}
+  const name=(($('mem').value||'BP01').replace(/[^\w가-힣 .-]/g,'')||'BP01')+'_BasePlate_Report.pdf';
+  msg.textContent='저장 확인 창에서 승인해 주세요.';
+  await dl.save({filename:name,data:doc.output('blob')});msg.textContent=`${name} 저장 완료`}
+ catch(e){msg.textContent=e&&e.code==='declined'?'저장이 취소되었습니다.':'PDF 저장 실패: '+(e.message||e.code||e)}
+ finally{btn.disabled=false;btn.textContent='PDF 저장'}});
+
+const ro=new ResizeObserver(fitPages);ro.observe($('pages'));
+run();
+}
+</script>
+</body>
+</html>
