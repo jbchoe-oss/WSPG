@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PEDAS 베이스플레이트 설계 계산기 (CASE 1/2/3)</title>
 <style>
- :root{--bg:#0f1720;--panel:#16212e;--panel2:#1d2a3a;--line:#2b3a4e;--txt:#e7eef7;--mut:#9fb3c8;--acc:#36a3ff;--ok:#2ec47d;--ng:#ff5d6c;--warn:#ffb020}
+ :root{--bg:#0f1720;--panel:#16212e;--panel2:#1d2a3a;--line:#2b3a4e;--txt:#e7eef7;--mut:#9fb3c8;--acc:#36a3ff;--ok:#2ec47d;--ng:#ff5d6c;--warn:#ffb020;--steel:#5b7da3;--conc:#39485c;--bolt:#ffb020;--press:#36a3ff;--ten:#ff5d6c}
  *{box-sizing:border-box}
  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,"Segoe UI",Roboto,"Malgun Gothic",sans-serif}
- header{padding:18px 22px;background:linear-gradient(90deg,#102234,#16212e);border-bottom:1px solid var(--line)}
+ header{padding:16px 22px;background:linear-gradient(90deg,#102234,#16212e);border-bottom:1px solid var(--line)}
  header h1{margin:0;font-size:19px}
  header p{margin:4px 0 0;color:var(--mut);font-size:12.5px}
  .badge{display:inline-block;background:#143b2a;color:var(--ok);border:1px solid #1f6b4a;border-radius:20px;padding:2px 10px;font-size:11.5px;margin-top:8px}
- .wrap{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
- @media(max-width:960px){.wrap{grid-template-columns:1fr}}
- .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin-bottom:14px}
- .panel h2{margin:0 0 10px;font-size:14px;color:var(--acc);letter-spacing:.3px}
- .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+ .wrap{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px;max-width:1600px;margin:0 auto}
+ @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+ .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:14px}
+ .panel h2{margin:0 0 10px;font-size:13.5px;color:var(--acc);letter-spacing:.3px}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
  .fld{display:flex;flex-direction:column;gap:3px}
  .fld.full{grid-column:1/-1}
- label{font-size:11.5px;color:var(--mut)}
- input,select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:7px 8px;font-size:13px;width:100%}
+ label{font-size:11px;color:var(--mut)}
+ input,select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:6px 8px;font-size:13px;width:100%}
  input:focus,select:focus{outline:none;border-color:var(--acc)}
  .seg{display:flex;gap:6px}
- .seg button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:7px;padding:7px;cursor:pointer;font-size:12.5px}
+ .seg button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:7px;padding:6px;cursor:pointer;font-size:12px}
  .seg button.on{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:600}
  table{width:100%;border-collapse:collapse;font-size:12.5px}
  th,td{border:1px solid var(--line);padding:5px 6px;text-align:center}
@@ -34,9 +34,9 @@
  .btn.sm{padding:5px 9px;font-size:12px}
  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
- .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+ .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
  .kpi .l{font-size:11px;color:var(--mut)}
- .kpi .v{font-size:20px;font-weight:700;margin-top:2px}
+ .kpi .v{font-size:19px;font-weight:700;margin-top:2px}
  .pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:600}
  .pill.ok{background:#143b2a;color:var(--ok)} .pill.ng{background:#3b1420;color:var(--ng)}
  .case1{color:#7fd1ff}.case2{color:var(--warn)}.case3{color:var(--ng)}
@@ -44,23 +44,32 @@
  .res td.ng{color:var(--ng);font-weight:600}.res td.ok{color:var(--ok)}
  details{margin-top:8px}summary{cursor:pointer;color:var(--acc);font-size:12.5px}
  .note{font-size:11.5px;color:var(--mut);margin-top:6px;border-left:2px solid var(--line);padding-left:8px}
- svg text{fill:var(--txt);font-size:11px}
  .foot{color:var(--mut);font-size:11px;text-align:center;padding:14px}
  code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:12px}
+ .views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ @media(max-width:700px){.views{grid-template-columns:1fr}}
+ .viewbox{background:#0b1119;border:1px solid var(--line);border-radius:10px;padding:6px}
+ .viewbox .vt{font-size:11.5px;color:var(--mut);text-align:center;padding:3px 0 1px}
+ svg{display:block;width:100%;height:auto}
+ .dim{stroke:#6f8196;stroke-width:1}
+ .dimtxt{fill:#c7d4e4;font-size:10.5px}
+ .lbl{fill:#e7eef7;font-size:11px;font-weight:600}
+ .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:6px;justify-content:center}
+ .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 </style>
 </head>
 <body>
 <header>
  <h1>PEDAS 베이스플레이트 설계 계산기 — CASE 1 / 2 / 3</h1>
- <p>강재 베이스플레이트 + 앵커볼트 설계 (AISC ASD/LRFD) · 콘크리트 지압 · 앵커 인장/전단/조합 · 플레이트 두께 · 오프라인·로그인 불필요</p>
- <span class="badge">✓ PEDAS_ANB / ColumnBase 엔진에서 역설계한 알고리즘 그대로 구현</span>
+ <p>강재 베이스플레이트 + 앵커볼트 설계 (AISC ASD/LRFD) · 치수도를 보며 입력 · 오프라인·로그인 불필요</p>
+ <span class="badge">✓ PEDAS_ANB / ColumnBase 엔진 역설계 · 그래픽 입력 화면</span>
 </header>
 
 <div class="wrap">
  <!-- ============ INPUT ============ -->
  <div>
   <div class="panel">
-   <h2>설계 기준</h2>
+   <h2>① 설계 기준 · 재료</h2>
    <div class="fld full"><label>설계법</label>
     <div class="seg" id="segMethod">
      <button data-m="ASD" class="on">ASD (허용응력)</button>
@@ -69,27 +78,27 @@
    </div>
    <div class="grid" style="margin-top:8px">
     <div class="fld"><label>콘크리트 f'c (MPa)</label><input id="fc" type="number" value="27"></div>
+    <div class="fld"><label>플레이트 Fy (MPa)</label><input id="fy" type="number" value="245"></div>
     <div class="fld"><label>Es (MPa)</label><input id="Es" type="number" value="200000"></div>
     <div class="fld"><label>Ec (MPa)</label><input id="Ec" type="number" value="23500"></div>
-    <div class="fld"><label>플레이트 Fy (MPa)</label><input id="fy" type="number" value="245"></div>
    </div>
   </div>
 
   <div class="panel">
-   <h2>베이스플레이트 / 기둥 / 페데스탈</h2>
+   <h2>② 플레이트 · 기둥 · 페데스탈</h2>
    <div class="grid">
-    <div class="fld"><label>플레이트 길이 X방향 Lx (mm)</label><input id="Lx" type="number" value="500"></div>
-    <div class="fld"><label>플레이트 길이 Y방향 Ly (mm)</label><input id="Ly" type="number" value="500"></div>
+    <div class="fld"><label>플레이트 Lx (mm) ⟷</label><input id="Lx" type="number" value="500"></div>
+    <div class="fld"><label>플레이트 Ly (mm) ↕</label><input id="Ly" type="number" value="500"></div>
     <div class="fld"><label>플레이트 두께 t (mm)</label><input id="t" type="number" value="32"></div>
-    <div class="fld"><label>기둥 폭 B (mm)</label><input id="colB" type="number" value="300"></div>
-    <div class="fld"><label>기둥 높이 H (mm)</label><input id="colH" type="number" value="300"></div>
+    <div class="fld"><label>기둥 폭 B (mm) ⟷</label><input id="colB" type="number" value="300"></div>
+    <div class="fld"><label>기둥 높이 H (mm) ↕</label><input id="colH" type="number" value="300"></div>
     <div class="fld"><label>페데스탈 dx (mm)</label><input id="dx" type="number" value="700"></div>
     <div class="fld"><label>페데스탈 dy (mm)</label><input id="dy" type="number" value="700"></div>
    </div>
   </div>
 
   <div class="panel">
-   <h2>앵커볼트</h2>
+   <h2>③ 앵커볼트</h2>
    <div class="grid">
     <div class="fld"><label>배치</label>
      <select id="layout"><option value="rect">직사각 (행×열)</option><option value="circ">원형 (BCD)</option></select>
@@ -120,8 +129,8 @@
     <div class="fld" id="aaWrap" style="display:none"><label>Aa 직접 (mm²)</label><input id="aa" type="number" value="245"></div>
    </div>
    <div id="rectCfg" class="grid" style="margin-top:8px">
-    <div class="fld"><label>X방향 열수 (nx)</label><input id="nx" type="number" value="2"></div>
-    <div class="fld"><label>Y방향 행수 (ny)</label><input id="ny" type="number" value="2"></div>
+    <div class="fld"><label>X방향 열수 nx</label><input id="nx" type="number" value="2"></div>
+    <div class="fld"><label>Y방향 행수 ny</label><input id="ny" type="number" value="2"></div>
     <div class="fld"><label>X방향 게이지 gx (mm)</label><input id="gx" type="number" value="360"></div>
     <div class="fld"><label>Y방향 게이지 gy (mm)</label><input id="gy" type="number" value="360"></div>
    </div>
@@ -133,7 +142,7 @@
   </div>
 
   <div class="panel">
-   <h2>반력 (하중조합별)</h2>
+   <h2>④ 반력 (하중조합별)</h2>
    <div class="row" style="margin-bottom:8px">
     <label>검토방향</label>
     <div class="seg" id="segDir" style="flex:1">
@@ -146,13 +155,35 @@
    </table>
    <div class="row" style="margin-top:8px">
     <button class="btn ghost sm" id="addLc">+ 행 추가</button>
-    <button class="btn" id="run" style="margin-left:auto">계산</button>
+    <button class="btn" id="run" style="margin-left:auto">계산 실행</button>
    </div>
   </div>
  </div>
 
  <!-- ============ OUTPUT ============ -->
  <div>
+  <!-- GRAPHIC -->
+  <div class="panel">
+   <h2>설계 도면 (입력 실시간 반영)</h2>
+   <div class="views">
+    <div class="viewbox">
+     <div class="vt">평면도 (Plan) — 플레이트 · 페데스탈 · 앵커</div>
+     <svg id="svgPlan" viewBox="0 0 320 300"></svg>
+    </div>
+    <div class="viewbox">
+     <div class="vt">단면도 (Elevation) — 지압분포 · 앵커인장 <span id="elevDir" class="muted"></span></div>
+     <svg id="svgElev" viewBox="0 0 320 340"></svg>
+    </div>
+   </div>
+   <div class="legend">
+    <span><i style="background:#5b7da3"></i>강재 플레이트/기둥</span>
+    <span><i style="background:#39485c"></i>콘크리트 페데스탈</span>
+    <span><i style="background:#ffb020"></i>앵커볼트</span>
+    <span><i style="background:#36a3ff"></i>지압 fp</span>
+    <span><i style="background:#ff5d6c"></i>앵커 인장 T</span>
+   </div>
+  </div>
+
   <div class="panel">
    <h2>지배 하중조합 요약</h2>
    <div class="kpis" id="kpis">
@@ -161,11 +192,11 @@
     <div class="kpi"><div class="l">앵커인장 T / Tn</div><div class="v" id="kTen">—</div></div>
     <div class="kpi"><div class="l">필요두께 treq / t</div><div class="v" id="kThk">—</div></div>
    </div>
-   <div id="verdict" class="muted">입력 후 [계산]을 누르세요.</div>
+   <div id="verdict" class="muted">입력 후 [계산 실행]을 누르세요.</div>
   </div>
 
   <div class="panel">
-   <h2>하중조합별 결과</h2>
+   <h2>하중조합별 결과 <span class="muted" style="font-weight:400">— 행 클릭 시 단면도에 반영</span></h2>
    <div style="overflow:auto">
    <table class="res" id="resTable">
     <thead><tr>
@@ -181,21 +212,6 @@
    <div class="note" id="noteBox"></div>
   </div>
 
-  <div class="panel">
-   <h2>볼트 배치 / CASE 개념</h2>
-   <div class="row" style="align-items:flex-start;gap:18px">
-    <svg id="boltSvg" width="260" height="260" viewBox="0 0 260 260" style="background:var(--panel2);border-radius:8px"></svg>
-    <div style="flex:1;min-width:240px">
-     <div class="muted" style="margin-bottom:6px">편심 e = M/P 와 kern = D/6 비교로 CASE 결정:</div>
-     <table>
-      <tr><td class="case1">CASE 1</td><td>전압축 (e ≤ D/6)</td><td>fp = P/A + M/S, 앵커인장 없음</td></tr>
-      <tr><td class="case2">CASE 2</td><td>부분압축 (e > D/6)</td><td>지압길이 Y 3차방정식, 앵커인장 T</td></tr>
-      <tr><td class="case3">CASE 3</td><td>전인장 (P&lt;0 또는 전볼트 인장)</td><td>T = |P| + M/((A1+A2)/1000)</td></tr>
-     </table>
-    </div>
-   </div>
-  </div>
-
   <details class="panel">
    <summary>설계식 / 상수 (역설계 출처)</summary>
    <div class="muted" style="margin-top:8px;line-height:1.7">
@@ -206,7 +222,7 @@
     <b>콘크리트 지압</b>: fp ≤ min(0.85f'c·√(A2/A1), 1.7f'c) × (φ 또는 /Ω) &nbsp;[φ=0.65 / Ω=2.31]<br>
     <b>앵커 인장</b>: Tn = 0.75Fu·ΣAa × (φ 또는 /Ω) &nbsp;[φ=0.75 / Ω=2.0]<br>
     <b>앵커 전단</b>: Vn = 0.40Fu·ΣAa × (φ 또는 /Ω)<br>
-    <b>플레이트 두께</b>: treq = √(4·max(Mplc,Mplt)/(φ·fy)), Mplc = i²·fp·(3Y−i)/(6Y), i=(D−0.8d)/2 또는 (D−0.95d)/2<br>
+    <b>플레이트 두께</b>: treq = √(4·max(Mplc,Mplt)/(φ·fy)), Mplc = i²·fp·(3Y−i)/(6Y), i=(D−0.8d)/2<br>
     [φ=0.9 / Ω=1.67]
    </div>
   </details>
@@ -216,41 +232,32 @@
 
 <script>
 const $=id=>document.getElementById(id);
-let METHOD='ASD', DIR='X';
+let METHOD='ASD', DIR='X', lastRows=null, selIdx=0;
 function r3(x){return Math.round(x*1000)/1000;}
 
-// --- segmented controls ---
 $('segMethod').addEventListener('click',e=>{if(e.target.dataset.m){METHOD=e.target.dataset.m;[...$('segMethod').children].forEach(b=>b.classList.toggle('on',b===e.target));}});
-$('segDir').addEventListener('click',e=>{if(e.target.dataset.d){DIR=e.target.dataset.d;[...$('segDir').children].forEach(b=>b.classList.toggle('on',b===e.target));drawBolts();}});
-$('layout').addEventListener('change',()=>{const c=$('layout').value==='circ';$('circCfg').style.display=c?'grid':'none';$('rectCfg').style.display=c?'none':'grid';drawBolts();});
+$('segDir').addEventListener('click',e=>{if(e.target.dataset.d){DIR=e.target.dataset.d;[...$('segDir').children].forEach(b=>b.classList.toggle('on',b===e.target));redraw();}});
+$('layout').addEventListener('change',()=>{const c=$('layout').value==='circ';$('circCfg').style.display=c?'grid':'none';$('rectCfg').style.display=c?'none':'grid';redraw();});
 $('grade').addEventListener('change',()=>{$('futaWrap').style.display=$('grade').value==='custom'?'flex':'none';});
 $('bolt').addEventListener('change',()=>{$('aaWrap').style.display=$('bolt').value==='custom'?'flex':'none';});
-['nx','ny','gx','gy','cN','bcd','ang','Lx','Ly'].forEach(id=>$(id).addEventListener('input',drawBolts));
+['nx','ny','gx','gy','cN','bcd','ang','Lx','Ly','colB','colH','dx','dy'].forEach(id=>$(id).addEventListener('input',redraw));
 
 function futa(){const g=$('grade').value;return g==='custom'?(+$('futa').value):(parseFloat(g));}
 function aa(){const b=$('bolt').value;return b==='custom'?(+$('aa').value):(parseFloat(b));}
 
-// --- bolt positions (mm, from plate centroid) ---
 function boltPositions(){
  const out=[];
  if($('layout').value==='circ'){
-  const N=+$('cN').value,bcd=+$('bcd').value,a0=+$('ang').value;
-  const step=360/N;
+  const N=+$('cN').value,bcd=+$('bcd').value,a0=+$('ang').value,step=360/N;
   for(let i=0;i<N;i++){const a=a0+step*i;
-    const x=r3(Math.sin(a*Math.PI/180)*bcd/2), y=r3(Math.cos(a*Math.PI/180)*bcd/2);
-    out.push({idx:i+1,x,y});}
+    out.push({idx:i+1,x:r3(Math.sin(a*Math.PI/180)*bcd/2),y:r3(Math.cos(a*Math.PI/180)*bcd/2)});}
  } else {
-  const nx=+$('nx').value,ny=+$('ny').value,gx=+$('gx').value,gy=+$('gy').value;
-  let k=1;
+  const nx=+$('nx').value,ny=+$('ny').value,gx=+$('gx').value,gy=+$('gy').value;let k=1;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-    const x = nx>1? -gx/2+gx*i/(nx-1):0;
-    const y = ny>1? -gy/2+gy*j/(ny-1):0;
-    out.push({idx:k++,x:r3(x),y:r3(y)});}
+    out.push({idx:k++,x:r3(nx>1?-gx/2+gx*i/(nx-1):0),y:r3(ny>1?-gy/2+gy*j/(ny-1):0)});}
  }
  return out;
 }
-
-// --- bolt-group elastic forces ---
 function boltForces(bolts,r,dir){
  const n=bolts.length;
  const sx2=bolts.reduce((s,b)=>s+Math.pow(r3(b.x/1000),2),0);
@@ -270,13 +277,10 @@ function getY(k1,k2,k3,D,W){
  if(Math.round(v[0]*10)===Math.round(v[1]*10)&&Math.round(v[1]*10)===Math.round(v[2]*10))return y;
  return start;
 }
-// effective tension lever A1 (centroid of tension bolts' direction-coord), mimics GetA for uniform bolts
 function leverA1(bf,dir){
- const t=bf.filter(b=>b.val<0);
- if(!t.length)return 0;
- const coord=b=>dir==='Y'?b.y:b.x; // X-dir uses x (MY), Y-dir uses y (MX)
- const m=t.reduce((s,b)=>s+Math.abs(coord(b)),0)/t.length;
- return r3(m);
+ const t=bf.filter(b=>b.val<0);if(!t.length)return 0;
+ const coord=b=>dir==='Y'?b.y:b.x;
+ return r3(t.reduce((s,b)=>s+Math.abs(coord(b)),0)/t.length);
 }
 function caseSolve(r,bf,p,dir){
  const D=p.D,W=p.W;
@@ -296,7 +300,7 @@ function caseSolve(r,bf,p,dir){
    else{T=r.FZ*1000*((-D/2+Y/3+e)/(D/2-Y/3+A1))/1000;fp=2*(r.FZ+T)*1000/(Math.min(Y,D)*W);}
   }
  }
- return {kase,Y,T,fp,Nt,e,kern:D/6};
+ return {kase,Y,T,fp,Nt,e,kern:D/6,M,D,W};
 }
 function bearingCheck(fp,fc,A1a,A2a){
  const B=METHOD==='LRFD'?0.65:2.31;let Pp,cap;
@@ -314,53 +318,138 @@ function shearCheck(V,Fu,Aa,Nv){
  const Vn=METHOD==='LRFD'?phi*fnv*(Aa*Nv)/1000:fnv*(Aa*Nv)/1000/phi;
  return{V:Math.abs(V),Vn,ratio:Vn>0?Math.abs(V)/Vn:0,ok:Math.abs(V)<=Vn+1e-9};
 }
-// plate thickness
 function thickness(sol,bf,p,dir){
  const D=dir==='X'?p.Lx:p.Ly, d=dir==='X'?p.colB:p.colH;
  const bt=METHOD==='LRFD'?0.9:1.67;
- const i=(D-0.8*d)/2; // conservative (0.8d); 0.95d side is less critical
+ const i=(D-0.8*d)/2;
  let Y=Math.min(Math.abs(sol.Y)||D,D), fp=Math.abs(sol.fp);
  let Mplc=(Y===0)?0:r3(i*i*fp*(3*Y-i)/(6*Y)/1e6*1000);
- let u=0;
- const t=bf.filter(b=>b.val<0);
- if(t.length){
-  const coord=b=>dir==='Y'?b.y:b.x;
-  const num=t.reduce((s,b)=>s+coord(b)*b.val,0), den=t.reduce((s,b)=>s+b.val,0);
-  u=Math.abs(num/den)-d/2;
- }
+ let u=0;const t=bf.filter(b=>b.val<0);
+ if(t.length){const coord=b=>dir==='Y'?b.y:b.x;
+  const num=t.reduce((s,b)=>s+coord(b)*b.val,0),den=t.reduce((s,b)=>s+b.val,0);u=Math.abs(num/den)-d/2;}
  const Mplt=r3(Math.abs(sol.T)*Math.max(u,0)/1000);
  const Mmax=Math.max(Mplc,Mplt);
  const treq=METHOD==='LRFD'?Math.sqrt(4*Mmax*1e6/1000/(bt*p.fy)):Math.sqrt(4*Mmax*1e6/1000*bt/p.fy);
  return {treq:r3(treq||0),Mplc:r3(Mplc),Mplt,ok:p.t>=(treq||0)};
 }
 
-// --- LC table ---
+/* ======================= DRAWING ======================= */
+function dimLine(x1,y1,x2,y2,txt,off,vert){
+ // simple dimension line with ticks + centered label
+ let s=`<line class="dim" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+ const tick=3;
+ if(vert){s+=`<line class="dim" x1="${x1-tick}" y1="${y1}" x2="${x1+tick}" y2="${y1}"/><line class="dim" x1="${x2-tick}" y1="${y2}" x2="${x2+tick}" y2="${y2}"/>`;
+  s+=`<text class="dimtxt" x="${x1+(off||6)}" y="${(y1+y2)/2}" dominant-baseline="middle" transform="rotate(-90 ${x1+(off||6)} ${(y1+y2)/2})" text-anchor="middle">${txt}</text>`;}
+ else{s+=`<line class="dim" x1="${x1}" y1="${y1-tick}" x2="${x1}" y2="${y1+tick}"/><line class="dim" x1="${x2}" y1="${y2-tick}" x2="${x2}" y2="${y2+tick}"/>`;
+  s+=`<text class="dimtxt" x="${(x1+x2)/2}" y="${y1-(off||4)}" text-anchor="middle">${txt}</text>`;}
+ return s;
+}
+function drawPlan(){
+ const Lx=+$('Lx').value,Ly=+$('Ly').value,dx=+$('dx').value,dy=+$('dy').value,cB=+$('colB').value,cH=+$('colH').value;
+ const bolts=boltPositions();
+ const span=Math.max(Lx,Ly,dx,dy)*1.18;
+ const S=300, cx=160, cy=150, sc=250/span;
+ const R=(w,h,fill,stroke,dash)=>`<rect x="${cx-w*sc/2}" y="${cy-h*sc/2}" width="${w*sc}" height="${h*sc}" fill="${fill}" stroke="${stroke}" ${dash?'stroke-dasharray="4 3"':''}/>`;
+ let s='';
+ s+=R(dx,dy,'#39485c','#4a5d75');               // pedestal
+ s+=R(Lx,Ly,'rgba(91,125,163,0.35)','#5b7da3');  // plate
+ s+=R(cB,cH,'rgba(91,125,163,0.8)','#7fa3cc');    // column
+ // bolts
+ bolts.forEach(b=>{const px=cx+b.x*sc,py=cy-b.y*sc;
+   s+=`<circle cx="${px}" cy="${py}" r="4.5" fill="#ffb020" stroke="#8a5e00"/>`;
+   s+=`<text class="dimtxt" x="${px}" y="${py+2.8}" text-anchor="middle" style="font-size:8px;fill:#201400">${b.idx}</text>`;});
+ // dimension lines
+ const topY=cy-Ly*sc/2-14, leftX=cx-Lx*sc/2-16;
+ s+=dimLine(cx-Lx*sc/2,topY,cx+Lx*sc/2,topY,'Lx='+Lx,4,false);
+ s+=dimLine(leftX,cy-Ly*sc/2,leftX,cy+Ly*sc/2,'Ly='+Ly,-10,true);
+ // pedestal dim (bottom)
+ const botY=cy+Ly*sc/2+16;
+ s+=dimLine(cx-dx*sc/2,botY,cx+dx*sc/2,botY,'dx='+dx,-4,false);
+ // direction compass
+ s+=`<g transform="translate(26,278)"><line class="dim" x1="0" y1="0" x2="26" y2="0" stroke="#36a3ff"/><polygon points="26,0 20,-3 20,3" fill="#36a3ff"/><text class="lbl" x="30" y="3">X</text>`+
+    `<line class="dim" x1="0" y1="0" x2="0" y2="-26" stroke="#36a3ff"/><polygon points="0,-26 -3,-20 3,-20" fill="#36a3ff"/><text class="lbl" x="-2" y="-30">Y</text></g>`;
+ $('svgPlan').innerHTML=s;
+}
+function drawElev(sol){
+ const Lx=+$('Lx').value,Ly=+$('Ly').value,dx=+$('dx').value,dy=+$('dy').value,cB=+$('colB').value,cH=+$('colH').value,t=+$('t').value;
+ const D=DIR==='X'?Lx:(DIR==='Y'?Ly:Math.max(Lx,Ly));
+ const W=DIR==='X'?Ly:Lx;
+ const dEl=DIR==='X'?dx:dy, colD=DIR==='X'?cB:cH;
+ $('elevDir').textContent='(검토방향 '+DIR+', D='+D+'mm)';
+ const span=Math.max(D,dEl)*1.15;
+ const cx=160, sc=250/span;
+ const baseY=190;                 // top of pedestal / bottom of plate line
+ const pedH=70, plateH=Math.max(8,t*sc*0.4);
+ let s='';
+ // pedestal
+ s+=`<rect x="${cx-dEl*sc/2}" y="${baseY}" width="${dEl*sc}" height="${pedH}" fill="#39485c" stroke="#4a5d75"/>`;
+ // base plate
+ s+=`<rect x="${cx-D*sc/2}" y="${baseY-plateH}" width="${D*sc}" height="${plateH}" fill="#5b7da3" stroke="#7fa3cc"/>`;
+ // column stub
+ s+=`<rect x="${cx-colD*sc/2}" y="${baseY-plateH-46}" width="${colD*sc}" height="46" fill="rgba(91,125,163,0.8)" stroke="#7fa3cc"/>`;
+ // dimension D
+ s+=dimLine(cx-D*sc/2,baseY-plateH-58,cx+D*sc/2,baseY-plateH-58,'D='+D,4,false);
+ // pressure / tension visualization
+ if(sol){
+  const kase=sol.kase;
+  const left=cx-D*sc/2, right=cx+D*sc/2;
+  const pBase=baseY+pedH+4;       // draw pressure below pedestal base
+  const pmax=42;                  // px height for max pressure
+  if(kase===1){
+   // trapezoid full width: compute edge stresses fmax,fmin from fp? use fp as avg peak; approx linear P/A±M/S
+   // We only have fp (peak). draw trapezoid peak at compression (right) side
+   const f2=0; const poly=`${left},${pBase} ${right},${pBase} ${right},${pBase+pmax} ${left},${pBase+pmax*0.35}`;
+   s+=`<polygon points="${poly}" fill="rgba(54,163,255,0.5)" stroke="#36a3ff"/>`;
+   s+=`<text class="dimtxt" x="${right-4}" y="${pBase+pmax+11}" text-anchor="end" fill="#7fd1ff">fp,max=${sol.fp.toFixed(2)} MPa</text>`;
+   s+=`<text class="lbl" x="${left+4}" y="${pBase-4}" fill="#7fd1ff">CASE 1 · 전압축</text>`;
+  } else if(kase===2){
+   const Y=Math.min(sol.Y,D); const Ypx=Y*sc;
+   // compression at right edge over length Y (triangular, zero at interior end)
+   const xr=right, xi=right-Ypx;
+   s+=`<polygon points="${xr},${pBase} ${xr},${pBase+pmax} ${xi},${pBase}" fill="rgba(54,163,255,0.55)" stroke="#36a3ff"/>`;
+   s+=`<text class="dimtxt" x="${xr-2}" y="${pBase+pmax+11}" text-anchor="end" fill="#7fd1ff">fp=${sol.fp.toFixed(2)}</text>`;
+   s+=dimLine(xi,pBase+pmax+16,xr,pBase+pmax+16,'Y='+Y.toFixed(0),-4,false);
+   // tension anchor at left side (arrow up into plate)
+   const tx=left+ (D*sc*0.12);
+   s+=`<line x1="${tx}" y1="${baseY-plateH}" x2="${tx}" y2="${baseY+pedH}" stroke="#ff5d6c" stroke-width="2"/>`;
+   s+=`<polygon points="${tx},${baseY-plateH-8} ${tx-4},${baseY-plateH} ${tx+4},${baseY-plateH}" fill="#ff5d6c"/>`;
+   s+=`<text class="dimtxt" x="${tx-6}" y="${baseY+20}" text-anchor="end" fill="#ff8a95">T=${Math.abs(sol.T).toFixed(0)} kN</text>`;
+   s+=`<text class="lbl" x="${left+4}" y="${pBase-4}" fill="#ffb020">CASE 2 · 부분압축</text>`;
+  } else {
+   // CASE 3 uplift: all anchors tension (arrows up), no bearing
+   const bolts=boltPositions();
+   [-1,1].forEach(side=>{const tx=cx+side*D*sc*0.28;
+     s+=`<line x1="${tx}" y1="${baseY-plateH-6}" x2="${tx}" y2="${baseY+pedH}" stroke="#ff5d6c" stroke-width="2"/>`;
+     s+=`<polygon points="${tx},${baseY-plateH-14} ${tx-4},${baseY-plateH-6} ${tx+4},${baseY-plateH-6}" fill="#ff5d6c"/>`;});
+   s+=`<text class="dimtxt" x="${cx}" y="${baseY+pedH+16}" text-anchor="middle" fill="#ff8a95">T=${Math.abs(sol.T).toFixed(0)} kN (전인장/부상)</text>`;
+   s+=`<text class="lbl" x="${left}" y="${baseY-plateH-74}" fill="#ff5d6c">CASE 3 · 전인장</text>`;
+  }
+  // eccentricity marker
+  if(sol.e!==undefined && sol.kase!==3 && isFinite(sol.e)){
+   const ex=cx+Math.min(sol.e*sc, D*sc/2*0.95);
+   s+=`<line x1="${cx}" y1="${baseY-plateH-30}" x2="${ex}" y2="${baseY-plateH-30}" stroke="#ffb020" stroke-dasharray="2 2"/>`;
+   s+=`<text class="dimtxt" x="${(cx+ex)/2}" y="${baseY-plateH-33}" text-anchor="middle" fill="#ffd27f">e=${sol.e.toFixed(0)} (kern=${(D/6).toFixed(0)})</text>`;
+  }
+ } else {
+  s+=`<text class="dimtxt" x="${cx}" y="${baseY+pedH+24}" text-anchor="middle">[계산 실행] 시 지압분포·앵커인장 표시</text>`;
+ }
+ $('svgElev').innerHTML=s;
+}
+function redraw(){drawPlan();const sol=(lastRows&&lastRows[selIdx])?lastRows[selIdx].sol:null;drawElev(sol);}
+
+/* ======================= LC TABLE ======================= */
 const defLC=[['1',500,0,40,30,0],['2',400,0,120,40,0],['3',-50,0,60,20,0]];
 function addRow(v){const tb=$('lcTable').querySelector('tbody');const tr=document.createElement('tr');
  tr.innerHTML=`<td><input value="${v?v[0]:''}" style="width:40px"></td>`+
- [1,2,3,4,5].map(i=>`<td><input type="number" value="${v?v[i]:0}" style="width:64px"></td>`).join('')+
+ [1,2,3,4,5].map(i=>`<td><input type="number" value="${v?v[i]:0}" style="width:60px"></td>`).join('')+
  `<td><button class="btn ghost sm del">×</button></td>`;
  tb.appendChild(tr);tr.querySelector('.del').onclick=()=>tr.remove();}
 defLC.forEach(addRow);$('addLc').onclick=()=>addRow();
-
 function readLCs(){return [...$('lcTable').querySelectorAll('tbody tr')].map(tr=>{
  const c=[...tr.querySelectorAll('input')];
  return {LC:c[0].value||'-',FZ:+c[1].value,MX:+c[2].value,MY:+c[3].value,FX:+c[4].value,FY:+c[5].value};});}
 
-// --- draw bolt layout ---
-function drawBolts(){
- const sv=$('boltSvg');const Lx=+$('Lx').value,Ly=+$('Ly').value;const bolts=boltPositions();
- const S=240,cx=130,cy=130;const sc=Math.min(200/Math.max(Lx,1),200/Math.max(Ly,1));
- let s=`<rect x="${cx-Lx*sc/2}" y="${cy-Ly*sc/2}" width="${Lx*sc}" height="${Ly*sc}" fill="none" stroke="#2b3a4e"/>`;
- // direction arrow
- s+=`<line x1="20" y1="245" x2="50" y2="245" stroke="#36a3ff"/><text x="54" y="249">X</text>`;
- s+=`<line x1="20" y1="245" x2="20" y2="215" stroke="#36a3ff"/><text x="14" y="212">Y</text>`;
- bolts.forEach(b=>{const px=cx+b.x*sc,py=cy-b.y*sc;s+=`<circle cx="${px}" cy="${py}" r="4" fill="#36a3ff"/>`;});
- sv.innerHTML=s;
-}
-drawBolts();
-
-// --- run ---
+/* ======================= RUN ======================= */
 $('run').onclick=()=>{
  const p={Lx:+$('Lx').value,Ly:+$('Ly').value,t:+$('t').value,fc:+$('fc').value,Es:+$('Es').value,Ec:+$('Ec').value,
   fy:+$('fy').value,colB:+$('colB').value,colH:+$('colH').value,dx:+$('dx').value,dy:+$('dy').value};
@@ -370,8 +459,8 @@ $('run').onclick=()=>{
  const bolts=boltPositions();
  const lcs=readLCs();
  const tb=$('resTable').querySelector('tbody');tb.innerHTML='';
- let gov=null,govRatio=-1;
- const rows=lcs.map(r=>{
+ let govI=-1,govRatio=-1;
+ const rows=lcs.map((r,idx)=>{
   const bf=boltForces(bolts,r,DIR);
   const A1=leverA1(bf,DIR);
   const sol=caseSolve(r,bf,{D,W,fc:p.fc,Es:p.Es,Ec:p.Ec,Aa,A1},DIR);
@@ -383,13 +472,14 @@ $('run').onclick=()=>{
   const th=thickness(sol,bf,{...p,Aa},DIR);
   const maxR=Math.max(bc.ratio,isFinite(tc.ratio)?tc.ratio:99,sc.ratio,th.treq/Math.max(p.t,1e-9));
   const ok=bc.ok&&tc.ok&&sc.ok&&th.ok;
-  if(maxR>govRatio){govRatio=maxR;gov={r,sol,bc,tc,sc,th,ok};}
+  if(maxR>govRatio){govRatio=maxR;govI=idx;}
   return {r,sol,bc,tc,sc,th,V,ok,maxR};
  });
- rows.forEach(o=>{
+ lastRows=rows; selIdx=govI<0?0:govI;
+ rows.forEach((o,idx)=>{
   const cC=o.sol.kase===1?'case1':o.sol.kase===2?'case2':'case3';
   const cell=(v,ok)=>`<td class="${ok?'ok':'ng'}">${v}</td>`;
-  const tr=document.createElement('tr');
+  const tr=document.createElement('tr');tr.style.cursor='pointer';
   tr.innerHTML=`<td>${o.r.LC}</td><td class="${cC}">CASE ${o.sol.kase}</td>`+
    `<td>${o.sol.e.toFixed(1)}</td><td>${o.sol.kern.toFixed(1)}</td><td>${o.sol.Nt}</td>`+
    `<td>${o.sol.kase===2?o.sol.Y.toFixed(1):'—'}</td>`+
@@ -398,8 +488,11 @@ $('run').onclick=()=>{
    `<td>${o.sc.V.toFixed(1)}</td><td>${o.sc.Vn.toFixed(1)}</td>`+cell(o.sc.ratio.toFixed(2),o.sc.ok)+
    `<td>${o.th.treq.toFixed(1)}</td>`+
    `<td><span class="pill ${o.ok?'ok':'ng'}">${o.ok?'OK':'NG'}</span></td>`;
+  if(idx===selIdx)tr.style.background='rgba(54,163,255,0.12)';
+  tr.onclick=()=>{selIdx=idx;[...tb.children].forEach((x,i)=>x.style.background=i===idx?'rgba(54,163,255,0.12)':'');drawElev(rows[idx].sol);};
   tb.appendChild(tr);
  });
+ const gov=rows[selIdx];
  if(gov){
   $('kCase').innerHTML=`<span class="${gov.sol.kase===1?'case1':gov.sol.kase===2?'case2':'case3'}">CASE ${gov.sol.kase}</span>`;
   $('kBear').textContent=`${gov.sol.fp.toFixed(2)} / ${gov.bc.allow.toFixed(2)}`;
@@ -408,9 +501,10 @@ $('run').onclick=()=>{
   $('verdict').innerHTML=`지배 LC: <b>${gov.r.LC}</b> · 검토방향 <b>${DIR}</b> · 설계법 <b>${METHOD}</b> → `+
    `<span class="pill ${gov.ok?'ok':'ng'}">${gov.ok?'전체 OK':'NG (재검토 필요)'}</span>`;
  }
- $('noteBox').innerHTML=`A1(유효 인장 레버암)·A2(지압면적)은 배치로부터 자동 산출. 지압허용 = min(0.85f'c√(A2/A1), 1.7f'c)${METHOD==='LRFD'?'×0.65':'÷2.31'}. `+
-  `treq는 0.8d 캔틸레버 기준(보수적). 플레이트 두께 t=${p.t}mm 와 비교.`;
+ $('noteBox').innerHTML=`A1(유효 인장 레버암)·A2(지압면적)은 배치로부터 자동 산출. 지압허용 = min(0.85f'c√(A2/A1), 1.7f'c)${METHOD==='LRFD'?'×0.65':'÷2.31'}. treq는 0.8d 캔틸레버 기준(보수적).`;
+ drawElev(gov?gov.sol:null);
 };
+drawPlan();drawElev(null);
 $('run').click();
 </script>
 </body>
