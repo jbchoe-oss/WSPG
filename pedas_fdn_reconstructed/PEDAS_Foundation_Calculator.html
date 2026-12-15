@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEDAS 기초 물량 산출기 (복원판)</title>
+<style>
+  :root{--bg:#0f1420;--panel:#171e2e;--line:#2a3348;--txt:#e7ecf5;--mut:#9aa7bd;--acc:#4da3ff;--ok:#3ecf8e;--warn:#ffb454;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  header{padding:16px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{margin:0;font-size:18px}
+  header p{margin:4px 0 0;color:var(--mut);font-size:12px}
+  .wrap{display:grid;grid-template-columns:420px 1fr;gap:0;min-height:calc(100vh - 62px)}
+  .panel{padding:18px 22px;border-right:1px solid var(--line);overflow:auto}
+  .out{padding:18px 22px;overflow:auto}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);margin:20px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  h2:first-child{margin-top:0}
+  label{display:block;margin:10px 0 3px;color:var(--mut);font-size:12px}
+  input,select{width:100%;padding:8px 10px;background:#0c1118;border:1px solid var(--line);border-radius:6px;color:var(--txt);font-size:14px}
+  input:focus,select:focus{outline:none;border-color:var(--acc)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .chk{display:flex;align-items:center;gap:8px;margin:10px 0}
+  .chk input{width:auto}
+  .ped{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;background:#0c1118}
+  .ped h3{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .ped h3 button{background:none;border:none;color:#ff6b6b;cursor:pointer;font-size:12px}
+  button.act{background:var(--acc);color:#06101f;border:none;padding:9px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px}
+  button.sec{background:#22304a;color:var(--txt);border:1px solid var(--line);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+  table{width:100%;border-collapse:collapse;margin:8px 0 18px}
+  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--acc);font-size:12px;border-bottom:1px solid var(--acc)}
+  tfoot td{font-weight:700;color:var(--ok);border-top:2px solid var(--line)}
+  .big{font-size:15px}
+  .muted{color:var(--mut)}
+  .unit{color:var(--mut);font-size:11px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:#0c1118;border:1px solid var(--line);border-radius:8px;padding:12px}
+  .kpi .v{font-size:22px;font-weight:700;color:var(--ok);margin-top:4px}
+  .kpi .l{color:var(--mut);font-size:12px}
+  .note{background:#1a1407;border:1px solid #4a3a12;color:var(--warn);padding:10px 12px;border-radius:8px;font-size:12px;margin:10px 0;line-height:1.5}
+  details{margin:10px 0}summary{cursor:pointer;color:var(--acc);font-size:12px}
+  code{background:#0c1118;padding:1px 5px;border-radius:4px;color:#ffd98a;font-size:12px}
+  .foot{color:var(--mut);font-size:11px;padding:14px 22px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>PEDAS 기초 물량 산출기 <span class="muted" style="font-weight:400;font-size:13px">· 복원판 (reverse‑engineered)</span></h1>
+  <p>BM_Claculator.dll (v1.0.0.0) 역설계 기반 · 콘크리트 / 거푸집 / 그라우트 / 버림 물량 · 로그인·인터넷 불필요</p>
+</header>
+<div class="wrap">
+  <!-- INPUT -->
+  <div class="panel">
+    <h2>① 기초판 (Footing)</h2>
+    <label>형상 (Shape)</label>
+    <select id="fShape" onchange="syncFootingLabels()">
+      <option value="REC">사각 (Rectangle)</option>
+      <option value="OCT">팔각 (Octagon)</option>
+      <option value="RNG">원형 (Ring / 원형)</option>
+    </select>
+    <div class="row">
+      <div><label id="fLenL">길이 L (m)</label><input id="fLen" type="number" step="any" value="3.0"></div>
+      <div><label id="fWidL">폭 W (m)</label><input id="fWid" type="number" step="any" value="3.0"></div>
+    </div>
+    <div class="row">
+      <div><label>두께 Thickness (m)</label><input id="fThk" type="number" step="any" value="0.6"></div>
+      <div><label>그라우트 두께 (m)</label><input id="fGrt" type="number" step="any" value="0.05"></div>
+    </div>
+    <div class="chk"><input type="checkbox" id="fIncG" checked><label style="margin:0">거푸집에 그라우트부 포함 (IncludeGrout)</label></div>
+
+    <h2>② 버림/기초보조 (Sub‑base)</h2>
+    <div class="chk"><input type="checkbox" id="fIncS" checked><label style="margin:0">버림 포함 (IncludeSubBase)</label></div>
+    <label>버림 여유폭 SubBaseEdge (m, 한쪽)</label><input id="fSbe" type="number" step="any" value="0.1">
+    <div class="row3">
+      <div><label>잡석 (m)</label><input id="fCst" type="number" step="any" value="0.1"></div>
+      <div><label>버림CON (m)</label><input id="fLct" type="number" step="any" value="0.05"></div>
+      <div><label>고름 (m)</label><input id="fSct" type="number" step="any" value="0.0"></div>
+    </div>
+
+    <h2>③ 주각 / 베이스 (Pedestal)</h2>
+    <div id="pedList"></div>
+    <button class="sec" onclick="addPedestal()">+ 주각 추가</button>
+
+    <h2>④ 그라우트 종류</h2>
+    <select id="groutType">
+      <option value="0">없음 (NON)</option>
+      <option value="1" selected>모르타르 (MORTAR)</option>
+      <option value="2">에폭시 (EPOXY)</option>
+    </select>
+
+    <div style="margin:22px 0 8px"><button class="act" onclick="calc()">물량 계산</button></div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="out" id="out">
+    <div class="card"><div class="muted">왼쪽에서 값을 입력하고 <b>물량 계산</b>을 누르세요.</div></div>
+  </div>
+</div>
+<div class="foot" id="constfoot"></div>
+
+<script>
+/* =========================================================================
+   PEDAS BM_Claculator.dll  —  faithful reverse-engineered port
+   Source: BMCalculator namespace, assembly BM_Claculator v1.0.0.0
+   All arithmetic uses System.Decimal with Math.Round(x,3,ToEven) == R()
+   ========================================================================= */
+
+// ---- FormulaCollection constants (from .cctor) ----
+const OCT_M3 = 2*(Math.SQRT2 - 1);   // 0.8284271247461903  (팔각 면적계수: A = 2(√2−1)·W²)
+const OCT_M2 = 8*(Math.SQRT2 - 1);   // 3.3137084989847607  (팔각 둘레계수: P = 8(√2−1)·W)
+const RNG    = Math.PI;              // 3.141592653589793   (원형 보정계수 = π)
+const DP     = 3;                    // DECIMAL_PLACES
+
+// System.Decimal Math.Round(x, 3) -> MidpointRounding.ToEven (banker's rounding)
+function R(x){
+  const f = 1000, n = x*f, fl = Math.floor(n), d = n - fl, eps = 1e-9;
+  let r;
+  if (Math.abs(d-0.5) < eps) r = (fl % 2 === 0) ? fl : fl+1;   // half to even
+  else r = Math.round(n);
+  return r/f;
+}
+
+/* ---------------- FOOTING ----------------
+   fields: Length(L), Width(W), Thickness(Th), GroutThickness(GT),
+           CrushStoneThickness(CST), LeanConcreteThickness(LCT),
+           ScreedThickness(SCT), SubBaseEdge(SBE), IncludeGrout, IncludeSubBase
+   Ring: L = 외경(outer dia), W = 내경(inner dia)  →  ring area = π/4·(L²−W²)
+*/
+function Footing(f){ Object.assign(this,f); }
+Footing.prototype.concrete = function(){
+  const {shape,L,W,Th,GT}=this;
+  if(shape==='REC') return R(L*W*(Th-GT));
+  if(shape==='OCT') return R(W*W*(Th-GT)*OCT_M3);
+  if(shape==='RNG'){ // NOTE: ring footing concrete is NOT rounded in PEDAS
+    const a=(L*L - W*W)/4;
+    let th=Th;
+    if(this.ringPed && this.ringPed.HP1===0) th = Th - this.ringPed.GT;
+    return a*RNG*th;
+  }
+};
+Footing.prototype.groutFW = function(){
+  const {shape,L,W,GT}=this;
+  if(shape==='REC') return R((L+W)*2*GT);
+  if(shape==='OCT') return R(W*OCT_M2*GT);
+  if(shape==='RNG'){
+    if(this.ringPed && this.ringPed.HP1===0) return R((L+W)*RNG*this.ringPed.GT);
+    return R((L+W)*RNG*GT);
+  }
+};
+Footing.prototype.subBaseFW = function(){
+  const {shape,L,W,SBE,CST,LCT,SCT,incS}=this;
+  if(shape==='REC'){
+    const l0=W+SBE*2, l1=L+SBE*2;
+    return R((l0+l1)*2*CST + (l0+l1)*2*LCT + (l0+l1)*2*SCT);
+  }
+  if(shape==='OCT'){
+    const l0=W+SBE*2, a=l0*l0;
+    const s = a*CST*OCT_M2 + a*LCT*OCT_M2 + a*SCT*OCT_M2;
+    return R(incS ? s : 0);
+  }
+  if(shape==='RNG'){ // PEDAS 원형 버림 거푸집(원형): 아래 식 그대로(특이식)
+    const l0 = W + (SBE*2)*W + SBE*2;
+    const l1 = L + (SBE*2)*L + SBE*2;
+    const l2 = (l0-l1)/4;
+    const s = l2*CST*OCT_M2 + l2*LCT*OCT_M2 + l2*SCT*OCT_M2;
+    return R(incS ? s : 0);
+  }
+};
+Footing.prototype.formwork = function(){
+  const {shape,L,W,Th,GT,incG,incS}=this;
+  const g = incG ? this.groutFW() : 0;
+  const s = incS ? this.subBaseFW() : 0;
+  if(shape==='REC') return R(g + (L+W)*2*(Th-GT) + s);
+  if(shape==='OCT') return R(g + (W*OCT_M2*Th - GT) + s);   // PEDAS 특이점: −GT (아래 주석)
+  if(shape==='RNG') return R((L+W)*RNG*(Th-GT));            // PEDAS 특이점: grout/버림 무시
+};
+Footing.prototype.grout = function(gt){
+  if(gt===0) return 0;                       // GroutType.NON
+  const {shape,L,W,GT}=this;
+  if(shape==='REC'){ const t=W*L, b=(W-2*GT)*(L-2*GT); return R((t+b)/2*GT); }
+  if(shape==='OCT'){ const t=W*W*OCT_M3, i=W-2*GT, b=i*i*OCT_M3; return R((t+b)/2*GT); }
+  if(shape==='RNG'){ const a=((L*L-W*W)/4)*RNG; return R(a*GT); }
+};
+Footing.prototype.crush = function(){
+  const {shape,L,W,SBE,CST}=this;
+  if(shape==='REC') return (W+2*SBE)*(L+2*SBE)*CST;
+  if(shape==='OCT') return (W+2*SBE)*(W+2*SBE)*CST*OCT_M3;
+  if(shape==='RNG'){ const o=L+SBE*2, i=W-SBE*2; return ((o*o-i*i)/4)*RNG*CST; }
+};
+Footing.prototype.lean = function(){
+  const {shape,L,W,SBE,LCT}=this;
+  if(shape==='REC') return (W+2*SBE)*(L+2*SBE)*LCT;
+  if(shape==='OCT') return (W+2*SBE)*(W+2*SBE)*LCT*OCT_M3;
+  if(shape==='RNG'){ const o=L+SBE*2, i=W-SBE*2; return ((o*o-i*i)/4)*RNG*LCT; }
+};
+Footing.prototype.screed = function(){
+  const {shape,L,W,SBE,SCT}=this;
+  if(shape==='REC') return (W+2*SBE)*(L+2*SBE)*SCT;
+  if(shape==='OCT') return (W+2*SBE)*(W+2*SBE)*SCT*OCT_M3;
+  if(shape==='RNG'){ const o=L+SBE*2, i=W-SBE*2; return ((o*o-i*i)/4)*RNG*SCT; }
+};
+
+/* ---------------- PEDESTAL ----------------
+   fields: Length(L), Width(W), Thickness(Th), GroutThickness(GT), HP, HS, IncludeGrout
+   Pocket adds: pocketWidth/Length/Height/Grout
+   Ring adds: HS, HGR, HP1   (Ring: L=외경, W=내경)
+*/
+function Pedestal(p){ Object.assign(this,p); }
+Pedestal.prototype.concrete = function(){
+  const {shape,L,W,Th,GT}=this;
+  if(shape==='OCT') return R(W*W*(Th-GT)*OCT_M3);
+  if(shape==='REC') return R(L*W*(Th-GT));
+  if(shape==='POC'){
+    const base = L*W*(Th-GT);
+    const pocket = (this.pW+this.pG)*(this.pL+this.pG)*this.pH;
+    return R(base - pocket);
+  }
+  if(shape==='RNG'){
+    if(this.HP1 < 0) return 0;
+    return R(this._hpa() + this._hs());
+  }
+};
+Pedestal.prototype._hpa = function(){ // ring upper part (HP−HS)
+  const h = this.HP - this.HS;
+  if(h < 0) return 0;
+  const a=((this.L*this.L - this.W*this.W)/4);
+  return R(a*RNG*h);
+};
+Pedestal.prototype._hs = function(){ // ring lower part
+  if(this.HS < 0) return 0;
+  const h = this.HP - this.GT;
+  const a=((this.L*this.L - this.W*this.W)/4);
+  return R(a*RNG*h);
+};
+Pedestal.prototype.groutFW = function(){
+  const {shape,L,W,GT}=this;
+  if(shape==='OCT') return R(W*OCT_M2*GT);
+  if(shape==='REC') return R((L+W)*2*GT);
+  if(shape==='RNG') return R((L+W)*RNG*GT);
+  if(shape==='POC'){
+    let v=(L+W)*2*GT;
+    v += ((this.pL+this.pG)+(this.pW+this.pG))*2*GT;
+    return R(v);
+  }
+};
+Pedestal.prototype.formwork = function(){
+  const {shape,L,W,Th,GT,incG}=this;
+  const g = incG ? this.groutFW() : 0;
+  if(shape==='OCT') return R(g + (W*OCT_M2)*(Th-GT));
+  if(shape==='REC') return R(g + (L+W)*2*(Th-GT));
+  if(shape==='RNG') return R(g + (L+W)*RNG*Th);
+  if(shape==='POC'){
+    let v=(L+W)*2*Th;
+    v += ((this.pL+this.pG)+(this.pW+this.pG))*2*this.pH;
+    return R(g + v);
+  }
+};
+Pedestal.prototype.grout = function(gt){
+  if(gt===0) return 0;
+  const {shape,L,W,GT}=this;
+  if(shape==='OCT'){ const t=W*W*OCT_M3, i=W-2*GT, b=i*i*OCT_M3; return R((t+b)/2*GT); }
+  if(shape==='REC'||shape==='POC'){ const t=W*L, b=(W-2*GT)*(L-2*GT); return R((t+b)/2*GT); }
+  if(shape==='RNG'){ const a=((L*L-W*W)/4)*RNG; return R(a*GT); }
+};
+
+/* ---------------- Foundation.TotalCalculator ---------------- */
+function totalCalc(footing, pedestals, groutType){
+  const res = {
+    concrete:{footing:0, pedestals:[], pedTotal:0, total:0},
+    formwork:{footing:0, pedestals:[], pedTotal:0, total:0},
+    grout:{footing:0, pedestals:[], total:0},
+    subbase:{crush:0, lean:0, screed:0, total:0}
+  };
+  res.concrete.footing = footing.concrete();
+  res.formwork.footing = footing.formwork();
+  res.grout.footing    = footing.grout(groutType);
+  pedestals.forEach(p=>{
+    const c=p.concrete(), f=p.formwork(), g=p.grout(groutType);
+    res.concrete.pedestals.push(c); res.concrete.pedTotal += c;
+    res.formwork.pedestals.push(f); res.formwork.pedTotal += f;
+    res.grout.pedestals.push(g);    res.grout.total += g;
+  });
+  res.concrete.pedTotal=R(res.concrete.pedTotal);
+  res.formwork.pedTotal=R(res.formwork.pedTotal);
+  res.grout.total = R(res.grout.total + res.grout.footing);
+  res.concrete.total = R(res.concrete.footing + res.concrete.pedTotal);
+  res.formwork.total = R(res.formwork.footing + res.formwork.pedTotal);
+  res.subbase.crush  = footing.crush();
+  res.subbase.lean   = footing.lean();
+  res.subbase.screed = footing.screed();
+  res.subbase.total  = res.subbase.crush + res.subbase.lean + res.subbase.screed;
+  return res;
+}
+
+/* ====================== UI ====================== */
+let pedCount=0;
+function addPedestal(preset){
+  pedCount++;
+  const id=pedCount;
+  const d=document.createElement('div');
+  d.className='ped'; d.id='ped'+id;
+  d.innerHTML=`
+   <h3>주각 #${id} <button onclick="this.closest('.ped').remove()">삭제</button></h3>
+   <label>형상</label>
+   <select class="pShape" onchange="pedFields(${id})">
+     <option value="OCT">팔각 (Octagon)</option>
+     <option value="REC" selected>사각 (Rectangle)</option>
+     <option value="RNG">원형 (Ring)</option>
+     <option value="POC">포켓 (Pocket)</option>
+   </select>
+   <div class="row">
+     <div><label class="pLenL">길이 L (m)</label><input class="pLen" type="number" step="any" value="0.8"></div>
+     <div><label class="pWidL">폭 W (m)</label><input class="pWid" type="number" step="any" value="0.8"></div>
+   </div>
+   <div class="row">
+     <div><label>두께/높이 Th (m)</label><input class="pThk" type="number" step="any" value="0.5"></div>
+     <div><label>그라우트 두께 (m)</label><input class="pGrt" type="number" step="any" value="0.05"></div>
+   </div>
+   <div class="row">
+     <div><label>HP (m)</label><input class="pHP" type="number" step="any" value="0.5"></div>
+     <div><label>HS (m)</label><input class="pHS" type="number" step="any" value="0"></div>
+   </div>
+   <div class="chk"><input type="checkbox" class="pIncG" checked><label style="margin:0">거푸집 그라우트부 포함</label></div>
+   <div class="pocketBox" style="display:none">
+     <label>포켓 (Width / Length / Height / Grout) (m)</label>
+     <div class="row"><input class="pocW" type="number" step="any" value="0.3" placeholder="W">
+       <input class="pocL" type="number" step="any" value="0.3" placeholder="L"></div>
+     <div class="row"><input class="pocH" type="number" step="any" value="0.3" placeholder="H">
+       <input class="pocG" type="number" step="any" value="0.02" placeholder="Grout"></div>
+   </div>
+   <div class="ringBox" style="display:none">
+     <label>원형 추가 (HGR / HP1) (m)</label>
+     <div class="row"><input class="pHGR" type="number" step="any" value="0" placeholder="HGR">
+       <input class="pHP1" type="number" step="any" value="0" placeholder="HP1"></div>
+   </div>`;
+  document.getElementById('pedList').appendChild(d);
+  pedFields(id);
+}
+function pedFields(id){
+  const d=document.getElementById('ped'+id);
+  const sh=d.querySelector('.pShape').value;
+  d.querySelector('.pocketBox').style.display = sh==='POC'?'block':'none';
+  d.querySelector('.ringBox').style.display   = sh==='RNG'?'block':'none';
+  const ring = sh==='RNG';
+  d.querySelector('.pLenL').textContent = ring?'외경 L (m)':'길이 L (m)';
+  d.querySelector('.pWidL').textContent = ring?'내경 W (m)':'폭 W (m)';
+}
+function syncFootingLabels(){
+  const ring=document.getElementById('fShape').value==='RNG';
+  document.getElementById('fLenL').textContent = ring?'외경 L (m)':'길이 L (m)';
+  document.getElementById('fWidL').textContent = ring?'내경 W (m)':'폭 W (m)';
+}
+const num=id=>parseFloat(document.getElementById(id).value)||0;
+
+function calc(){
+  const footing=new Footing({
+    shape:document.getElementById('fShape').value,
+    L:num('fLen'),W:num('fWid'),Th:num('fThk'),GT:num('fGrt'),
+    CST:num('fCst'),LCT:num('fLct'),SCT:num('fSct'),SBE:num('fSbe'),
+    incG:document.getElementById('fIncG').checked,
+    incS:document.getElementById('fIncS').checked
+  });
+  const peds=[];
+  document.querySelectorAll('.ped').forEach(d=>{
+    const g=c=>parseFloat(d.querySelector(c).value)||0;
+    peds.push(new Pedestal({
+      shape:d.querySelector('.pShape').value,
+      L:g('.pLen'),W:g('.pWid'),Th:g('.pThk'),GT:g('.pGrt'),
+      HP:g('.pHP'),HS:g('.pHS'),
+      incG:d.querySelector('.pIncG').checked,
+      pW:g('.pocW'),pL:g('.pocL'),pH:g('.pocH'),pG:g('.pocG'),
+      HGR:d.querySelector('.pHGR')?g('.pHGR'):0,
+      HP1:d.querySelector('.pHP1')?g('.pHP1'):0
+    }));
+  });
+  if(footing.shape==='RNG' && peds.length) footing.ringPed=peds.find(p=>p.shape==='RNG')||null;
+  const gt=parseInt(document.getElementById('groutType').value);
+  const r=totalCalc(footing,peds,gt);
+  render(r,peds);
+}
+
+const fmt=x=>x.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
+function render(r,peds){
+  const pedRows = (arr)=>arr.map((v,i)=>`<tr><td>주각 #${i+1}</td><td>${fmt(v)}</td></tr>`).join('');
+  document.getElementById('out').innerHTML=`
+  <div class="card">
+    <div class="grid4">
+      <div class="kpi"><div class="l">콘크리트 Concrete</div><div class="v">${fmt(r.concrete.total)}</div><div class="unit">m³</div></div>
+      <div class="kpi"><div class="l">거푸집 Formwork</div><div class="v">${fmt(r.formwork.total)}</div><div class="unit">m²</div></div>
+      <div class="kpi"><div class="l">그라우트 Grout</div><div class="v">${fmt(r.grout.total)}</div><div class="unit">m³</div></div>
+      <div class="kpi"><div class="l">버림 Sub‑base</div><div class="v">${fmt(r.subbase.total)}</div><div class="unit">m³</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">콘크리트 물량 (m³)</h2>
+    <table><thead><tr><th>구분</th><th>물량</th></tr></thead>
+      <tbody><tr><td>기초판 Footing</td><td>${fmt(r.concrete.footing)}</td></tr>${pedRows(r.concrete.pedestals)}
+      <tr><td class="muted">주각 합계</td><td class="muted">${fmt(r.concrete.pedTotal)}</td></tr></tbody>
+      <tfoot><tr><td>합계</td><td>${fmt(r.concrete.total)}</td></tr></tfoot></table>
+
+    <h2>거푸집 물량 (m²)</h2>
+    <table><thead><tr><th>구분</th><th>물량</th></tr></thead>
+      <tbody><tr><td>기초판 Footing</td><td>${fmt(r.formwork.footing)}</td></tr>${pedRows(r.formwork.pedestals)}
+      <tr><td class="muted">주각 합계</td><td class="muted">${fmt(r.formwork.pedTotal)}</td></tr></tbody>
+      <tfoot><tr><td>합계</td><td>${fmt(r.formwork.total)}</td></tr></tfoot></table>
+
+    <h2>그라우트 물량 (m³)</h2>
+    <table><thead><tr><th>구분</th><th>물량</th></tr></thead>
+      <tbody><tr><td>기초판 Footing</td><td>${fmt(r.grout.footing)}</td></tr>${pedRows(r.grout.pedestals)}</tbody>
+      <tfoot><tr><td>합계</td><td>${fmt(r.grout.total)}</td></tr></tfoot></table>
+
+    <h2>버림/기초보조 물량 (m³)</h2>
+    <table><thead><tr><th>구분</th><th>물량</th></tr></thead>
+      <tbody>
+        <tr><td>잡석 Crushed stone</td><td>${fmt(r.subbase.crush)}</td></tr>
+        <tr><td>버림콘크리트 Lean</td><td>${fmt(r.subbase.lean)}</td></tr>
+        <tr><td>고름/스크리드 Screed</td><td>${fmt(r.subbase.screed)}</td></tr></tbody>
+      <tfoot><tr><td>합계</td><td>${fmt(r.subbase.total)}</td></tr></tfoot></table>
+  </div>
+
+  <div class="note">
+    <b>복원 충실도(PEDAS 그대로 재현한 특이점):</b><br>
+    • 팔각 기초 거푸집은 측면적을 <code>W·8(√2−1)·Th − GT</code> 로 계산합니다(원본이 <code>(Th−GT)</code>가 아니라 <code>Th</code>에 곱하고 GT를 따로 뺌).<br>
+    • 원형 기초 거푸집은 그라우트·버림 거푸집을 무시하고 측면적 <code>(L+W)·π·(Th−GT)</code> 만 반환합니다.<br>
+    • 원형 기초 콘크리트는 반올림하지 않습니다(사각·팔각은 3자리 반올림).<br>
+    • 잡석/버림/고름 물량은 반올림하지 않습니다.<br>
+    이 동작들은 원본 DLL의 CIL과 1:1로 일치시킨 것입니다. 사용 중 원본과 다르면 알려주세요.
+  </div>`;
+}
+
+document.getElementById('constfoot').innerHTML =
+ `상수(원본 .cctor): OCT_M3=2(√2−1)=${OCT_M3.toFixed(10)} · OCT_M2=8(√2−1)=${OCT_M2.toFixed(10)} · RNG=π=${RNG.toFixed(10)} · 반올림=3자리(ToEven)`;
+
+// seed one pedestal
+addPedestal();
+syncFootingLabels();
+</script>
+</body>
+</html>
