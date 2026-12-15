@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEDAS 베이스플레이트 설계 계산기 (CASE 1/2/3)</title>
+<style>
+ :root{--bg:#0f1720;--panel:#16212e;--panel2:#1d2a3a;--line:#2b3a4e;--txt:#e7eef7;--mut:#9fb3c8;--acc:#36a3ff;--ok:#2ec47d;--ng:#ff5d6c;--warn:#ffb020}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,"Segoe UI",Roboto,"Malgun Gothic",sans-serif}
+ header{padding:18px 22px;background:linear-gradient(90deg,#102234,#16212e);border-bottom:1px solid var(--line)}
+ header h1{margin:0;font-size:19px}
+ header p{margin:4px 0 0;color:var(--mut);font-size:12.5px}
+ .badge{display:inline-block;background:#143b2a;color:var(--ok);border:1px solid #1f6b4a;border-radius:20px;padding:2px 10px;font-size:11.5px;margin-top:8px}
+ .wrap{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+ @media(max-width:960px){.wrap{grid-template-columns:1fr}}
+ .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin-bottom:14px}
+ .panel h2{margin:0 0 10px;font-size:14px;color:var(--acc);letter-spacing:.3px}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+ .fld{display:flex;flex-direction:column;gap:3px}
+ .fld.full{grid-column:1/-1}
+ label{font-size:11.5px;color:var(--mut)}
+ input,select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:7px 8px;font-size:13px;width:100%}
+ input:focus,select:focus{outline:none;border-color:var(--acc)}
+ .seg{display:flex;gap:6px}
+ .seg button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:7px;padding:7px;cursor:pointer;font-size:12.5px}
+ .seg button.on{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:600}
+ table{width:100%;border-collapse:collapse;font-size:12.5px}
+ th,td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+ th{background:var(--panel2);color:var(--mut);font-weight:600}
+ td input{padding:4px;text-align:center;border-radius:5px}
+ .btn{background:var(--acc);color:#04121f;border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:13px}
+ .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mut)}
+ .btn.sm{padding:5px 9px;font-size:12px}
+ .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+ .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+ .kpi .l{font-size:11px;color:var(--mut)}
+ .kpi .v{font-size:20px;font-weight:700;margin-top:2px}
+ .pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:600}
+ .pill.ok{background:#143b2a;color:var(--ok)} .pill.ng{background:#3b1420;color:var(--ng)}
+ .case1{color:#7fd1ff}.case2{color:var(--warn)}.case3{color:var(--ng)}
+ .muted{color:var(--mut);font-size:12px}
+ .res td.ng{color:var(--ng);font-weight:600}.res td.ok{color:var(--ok)}
+ details{margin-top:8px}summary{cursor:pointer;color:var(--acc);font-size:12.5px}
+ .note{font-size:11.5px;color:var(--mut);margin-top:6px;border-left:2px solid var(--line);padding-left:8px}
+ svg text{fill:var(--txt);font-size:11px}
+ .foot{color:var(--mut);font-size:11px;text-align:center;padding:14px}
+ code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <h1>PEDAS 베이스플레이트 설계 계산기 — CASE 1 / 2 / 3</h1>
+ <p>강재 베이스플레이트 + 앵커볼트 설계 (AISC ASD/LRFD) · 콘크리트 지압 · 앵커 인장/전단/조합 · 플레이트 두께 · 오프라인·로그인 불필요</p>
+ <span class="badge">✓ PEDAS_ANB / ColumnBase 엔진에서 역설계한 알고리즘 그대로 구현</span>
+</header>
+
+<div class="wrap">
+ <!-- ============ INPUT ============ -->
+ <div>
+  <div class="panel">
+   <h2>설계 기준</h2>
+   <div class="fld full"><label>설계법</label>
+    <div class="seg" id="segMethod">
+     <button data-m="ASD" class="on">ASD (허용응력)</button>
+     <button data-m="LRFD">LRFD (강도)</button>
+    </div>
+   </div>
+   <div class="grid" style="margin-top:8px">
+    <div class="fld"><label>콘크리트 f'c (MPa)</label><input id="fc" type="number" value="27"></div>
+    <div class="fld"><label>Es (MPa)</label><input id="Es" type="number" value="200000"></div>
+    <div class="fld"><label>Ec (MPa)</label><input id="Ec" type="number" value="23500"></div>
+    <div class="fld"><label>플레이트 Fy (MPa)</label><input id="fy" type="number" value="245"></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>베이스플레이트 / 기둥 / 페데스탈</h2>
+   <div class="grid">
+    <div class="fld"><label>플레이트 길이 X방향 Lx (mm)</label><input id="Lx" type="number" value="500"></div>
+    <div class="fld"><label>플레이트 길이 Y방향 Ly (mm)</label><input id="Ly" type="number" value="500"></div>
+    <div class="fld"><label>플레이트 두께 t (mm)</label><input id="t" type="number" value="32"></div>
+    <div class="fld"><label>기둥 폭 B (mm)</label><input id="colB" type="number" value="300"></div>
+    <div class="fld"><label>기둥 높이 H (mm)</label><input id="colH" type="number" value="300"></div>
+    <div class="fld"><label>페데스탈 dx (mm)</label><input id="dx" type="number" value="700"></div>
+    <div class="fld"><label>페데스탈 dy (mm)</label><input id="dy" type="number" value="700"></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>앵커볼트</h2>
+   <div class="grid">
+    <div class="fld"><label>배치</label>
+     <select id="layout"><option value="rect">직사각 (행×열)</option><option value="circ">원형 (BCD)</option></select>
+    </div>
+    <div class="fld"><label>볼트 등급 Fu (MPa)</label>
+     <select id="grade">
+      <option value="400">F1554 Gr.36 (Fu=400)</option>
+      <option value="517">F1554 Gr.55 (Fu=517)</option>
+      <option value="862">F1554 Gr.105 (Fu=862)</option>
+      <option value="400b">KS SS400 (Fu=400)</option>
+      <option value="custom">직접입력</option>
+     </select>
+    </div>
+    <div class="fld" id="futaWrap" style="display:none"><label>Fu 직접 (MPa)</label><input id="futa" type="number" value="400"></div>
+    <div class="fld"><label>볼트 규격</label>
+     <select id="bolt">
+      <option value="157">M16 (Aa=157)</option>
+      <option value="245" selected>M20 (Aa=245)</option>
+      <option value="353">M24 (Aa=353)</option>
+      <option value="459">M27 (Aa=459)</option>
+      <option value="561">M30 (Aa=561)</option>
+      <option value="817">M36 (Aa=817)</option>
+      <option value="1120">M42 (Aa=1120)</option>
+      <option value="1470">M48 (Aa=1470)</option>
+      <option value="custom">직접입력</option>
+     </select>
+    </div>
+    <div class="fld" id="aaWrap" style="display:none"><label>Aa 직접 (mm²)</label><input id="aa" type="number" value="245"></div>
+   </div>
+   <div id="rectCfg" class="grid" style="margin-top:8px">
+    <div class="fld"><label>X방향 열수 (nx)</label><input id="nx" type="number" value="2"></div>
+    <div class="fld"><label>Y방향 행수 (ny)</label><input id="ny" type="number" value="2"></div>
+    <div class="fld"><label>X방향 게이지 gx (mm)</label><input id="gx" type="number" value="360"></div>
+    <div class="fld"><label>Y방향 게이지 gy (mm)</label><input id="gy" type="number" value="360"></div>
+   </div>
+   <div id="circCfg" class="grid" style="margin-top:8px;display:none">
+    <div class="fld"><label>볼트 개수 N</label><input id="cN" type="number" value="8"></div>
+    <div class="fld"><label>볼트원 BCD (mm)</label><input id="bcd" type="number" value="400"></div>
+    <div class="fld"><label>시작각 (°)</label><input id="ang" type="number" value="22.5"></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>반력 (하중조합별)</h2>
+   <div class="row" style="margin-bottom:8px">
+    <label>검토방향</label>
+    <div class="seg" id="segDir" style="flex:1">
+     <button data-d="X" class="on">X</button><button data-d="Y">Y</button><button data-d="Biaxial">Biaxial</button>
+    </div>
+   </div>
+   <table id="lcTable">
+    <thead><tr><th>LC</th><th>FZ<br>kN(압+)</th><th>MX<br>kN·m</th><th>MY<br>kN·m</th><th>FX<br>kN</th><th>FY<br>kN</th><th></th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <div class="row" style="margin-top:8px">
+    <button class="btn ghost sm" id="addLc">+ 행 추가</button>
+    <button class="btn" id="run" style="margin-left:auto">계산</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- ============ OUTPUT ============ -->
+ <div>
+  <div class="panel">
+   <h2>지배 하중조합 요약</h2>
+   <div class="kpis" id="kpis">
+    <div class="kpi"><div class="l">CASE</div><div class="v" id="kCase">—</div></div>
+    <div class="kpi"><div class="l">지압 fp / 허용</div><div class="v" id="kBear">—</div></div>
+    <div class="kpi"><div class="l">앵커인장 T / Tn</div><div class="v" id="kTen">—</div></div>
+    <div class="kpi"><div class="l">필요두께 treq / t</div><div class="v" id="kThk">—</div></div>
+   </div>
+   <div id="verdict" class="muted">입력 후 [계산]을 누르세요.</div>
+  </div>
+
+  <div class="panel">
+   <h2>하중조합별 결과</h2>
+   <div style="overflow:auto">
+   <table class="res" id="resTable">
+    <thead><tr>
+     <th>LC</th><th>CASE</th><th>e (mm)</th><th>D/6</th><th>Nt</th><th>Y (mm)</th>
+     <th>fp<br>MPa</th><th>지압허용</th><th>비</th>
+     <th>T<br>kN</th><th>Tn<br>kN</th><th>비</th>
+     <th>V<br>kN</th><th>Vn<br>kN</th><th>비</th>
+     <th>treq<br>mm</th><th>판정</th>
+    </tr></thead>
+    <tbody></tbody>
+   </table>
+   </div>
+   <div class="note" id="noteBox"></div>
+  </div>
+
+  <div class="panel">
+   <h2>볼트 배치 / CASE 개념</h2>
+   <div class="row" style="align-items:flex-start;gap:18px">
+    <svg id="boltSvg" width="260" height="260" viewBox="0 0 260 260" style="background:var(--panel2);border-radius:8px"></svg>
+    <div style="flex:1;min-width:240px">
+     <div class="muted" style="margin-bottom:6px">편심 e = M/P 와 kern = D/6 비교로 CASE 결정:</div>
+     <table>
+      <tr><td class="case1">CASE 1</td><td>전압축 (e ≤ D/6)</td><td>fp = P/A + M/S, 앵커인장 없음</td></tr>
+      <tr><td class="case2">CASE 2</td><td>부분압축 (e > D/6)</td><td>지압길이 Y 3차방정식, 앵커인장 T</td></tr>
+      <tr><td class="case3">CASE 3</td><td>전인장 (P&lt;0 또는 전볼트 인장)</td><td>T = |P| + M/((A1+A2)/1000)</td></tr>
+     </table>
+    </div>
+   </div>
+  </div>
+
+  <details class="panel">
+   <summary>설계식 / 상수 (역설계 출처)</summary>
+   <div class="muted" style="margin-top:8px;line-height:1.7">
+    <b>볼트군 탄성해석</b>: f_i = P/n ± |M|/Σc² · c_i (인장 음수)<br>
+    <b>CASE 2 지압길이</b>: Y³ + k1·Y² + k2·Y + k3 = 0 (Newton 100회)<br>
+    &nbsp;&nbsp;k1 = 3(e − D/2), k2 = 6n·As/W·(A1+e), k3 = −k2(D/2+A1), n=Es/Ec, As=Nt·Aa<br>
+    &nbsp;&nbsp;T = P·(−D/2+Y/3+e)/(D/2−Y/3+A1), fp = 2(P+T)/(min(Y,D)·W)<br>
+    <b>콘크리트 지압</b>: fp ≤ min(0.85f'c·√(A2/A1), 1.7f'c) × (φ 또는 /Ω) &nbsp;[φ=0.65 / Ω=2.31]<br>
+    <b>앵커 인장</b>: Tn = 0.75Fu·ΣAa × (φ 또는 /Ω) &nbsp;[φ=0.75 / Ω=2.0]<br>
+    <b>앵커 전단</b>: Vn = 0.40Fu·ΣAa × (φ 또는 /Ω)<br>
+    <b>플레이트 두께</b>: treq = √(4·max(Mplc,Mplt)/(φ·fy)), Mplc = i²·fp·(3Y−i)/(6Y), i=(D−0.8d)/2 또는 (D−0.95d)/2<br>
+    [φ=0.9 / Ω=1.67]
+   </div>
+  </details>
+ </div>
+</div>
+<div class="foot">PEDAS_ANB_P.dll / ColumnBase.dll 역설계 · 오프라인 단독 실행 · 설계 책임은 사용자 검토에 있습니다</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let METHOD='ASD', DIR='X';
+function r3(x){return Math.round(x*1000)/1000;}
+
+// --- segmented controls ---
+$('segMethod').addEventListener('click',e=>{if(e.target.dataset.m){METHOD=e.target.dataset.m;[...$('segMethod').children].forEach(b=>b.classList.toggle('on',b===e.target));}});
+$('segDir').addEventListener('click',e=>{if(e.target.dataset.d){DIR=e.target.dataset.d;[...$('segDir').children].forEach(b=>b.classList.toggle('on',b===e.target));drawBolts();}});
+$('layout').addEventListener('change',()=>{const c=$('layout').value==='circ';$('circCfg').style.display=c?'grid':'none';$('rectCfg').style.display=c?'none':'grid';drawBolts();});
+$('grade').addEventListener('change',()=>{$('futaWrap').style.display=$('grade').value==='custom'?'flex':'none';});
+$('bolt').addEventListener('change',()=>{$('aaWrap').style.display=$('bolt').value==='custom'?'flex':'none';});
+['nx','ny','gx','gy','cN','bcd','ang','Lx','Ly'].forEach(id=>$(id).addEventListener('input',drawBolts));
+
+function futa(){const g=$('grade').value;return g==='custom'?(+$('futa').value):(parseFloat(g));}
+function aa(){const b=$('bolt').value;return b==='custom'?(+$('aa').value):(parseFloat(b));}
+
+// --- bolt positions (mm, from plate centroid) ---
+function boltPositions(){
+ const out=[];
+ if($('layout').value==='circ'){
+  const N=+$('cN').value,bcd=+$('bcd').value,a0=+$('ang').value;
+  const step=360/N;
+  for(let i=0;i<N;i++){const a=a0+step*i;
+    const x=r3(Math.sin(a*Math.PI/180)*bcd/2), y=r3(Math.cos(a*Math.PI/180)*bcd/2);
+    out.push({idx:i+1,x,y});}
+ } else {
+  const nx=+$('nx').value,ny=+$('ny').value,gx=+$('gx').value,gy=+$('gy').value;
+  let k=1;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const x = nx>1? -gx/2+gx*i/(nx-1):0;
+    const y = ny>1? -gy/2+gy*j/(ny-1):0;
+    out.push({idx:k++,x:r3(x),y:r3(y)});}
+ }
+ return out;
+}
+
+// --- bolt-group elastic forces ---
+function boltForces(bolts,r,dir){
+ const n=bolts.length;
+ const sx2=bolts.reduce((s,b)=>s+Math.pow(r3(b.x/1000),2),0);
+ const sy2=bolts.reduce((s,b)=>s+Math.pow(r3(b.y/1000),2),0);
+ const base=r.FZ/n;
+ return bolts.map(b=>{
+  const x=r3(b.x/1000),y=r3(b.y/1000);
+  const mx=base+(sy2===0?0:Math.abs(r.MX)/sy2*y);
+  const my=base+(sx2===0?0:Math.abs(r.MY)/sx2*x);
+  const mr=base+(sy2===0?0:Math.abs(r.MX)/sy2*y)+(sx2===0?0:Math.abs(r.MY)/sx2*x);
+  return {idx:b.idx,x:b.x,y:b.y,val:dir==='X'?my:dir==='Y'?mx:mr};
+ });
+}
+function getY(k1,k2,k3,D,W){
+ let y=Math.max(D,W)-50,start=y,v=[0,0,0];
+ for(let i=0;i<100;i++){const f=y**3+k1*y*y+k2*y+k3,df=3*y*y+2*k1*y+k2;y-=f/df;if(i>=97)v[i-97]=y;}
+ if(Math.round(v[0]*10)===Math.round(v[1]*10)&&Math.round(v[1]*10)===Math.round(v[2]*10))return y;
+ return start;
+}
+// effective tension lever A1 (centroid of tension bolts' direction-coord), mimics GetA for uniform bolts
+function leverA1(bf,dir){
+ const t=bf.filter(b=>b.val<0);
+ if(!t.length)return 0;
+ const coord=b=>dir==='Y'?b.y:b.x; // X-dir uses x (MY), Y-dir uses y (MX)
+ const m=t.reduce((s,b)=>s+Math.abs(coord(b)),0)/t.length;
+ return r3(m);
+}
+function caseSolve(r,bf,p,dir){
+ const D=p.D,W=p.W;
+ const M=dir==='X'?Math.abs(r.MY):dir==='Y'?Math.abs(r.MX):Math.sqrt(r.MX**2+r.MY**2);
+ const vals=bf.map(b=>b.val),n=vals.length,Nt=vals.filter(v=>v<0).length,allT=(Nt===n);
+ const A1=p.A1,A2=0;
+ let Y=0,T=0,fp=0,kase,e=(r.FZ===0)?0:r3(Math.abs(M)/r.FZ*1000);
+ if(r.FZ<0||allT){kase=3;T=Math.abs(r.FZ)+M/((A1+A2)/1000||1e-9);fp=0;}
+ else{
+  const kern=D/6;
+  if(e<=kern){kase=1;fp=(r.FZ*1000+6*M*1e6/D)/(W*D);}
+  else{kase=2;
+   const k1=r3(3*(e-D/2)),nm=r3(p.Es/p.Ec),As=r3(Nt*p.Aa);
+   const k2=r3(6*nm*As/W*(A1+e)),k3=r3(-k2*(D/2+A1));
+   Y=r3(getY(k1,k2,k3,D,W));
+   if(Y<1){fp=0;T=0;}
+   else{T=r.FZ*1000*((-D/2+Y/3+e)/(D/2-Y/3+A1))/1000;fp=2*(r.FZ+T)*1000/(Math.min(Y,D)*W);}
+  }
+ }
+ return {kase,Y,T,fp,Nt,e,kern:D/6};
+}
+function bearingCheck(fp,fc,A1a,A2a){
+ const B=METHOD==='LRFD'?0.65:2.31;let Pp,cap;
+ if(METHOD==='LRFD'){Pp=B*(0.85*fc*Math.sqrt(A2a/A1a));cap=B*(1.7*fc);}
+ else{Pp=0.85*fc*Math.sqrt(A2a/A1a)/B;cap=1.7*fc/B;}
+ const allow=Math.min(Pp,cap);return{fp:Math.abs(fp),allow,ratio:Math.abs(fp)/allow,ok:Math.abs(fp)<=allow+1e-9};
+}
+function tensionCheck(T,Fu,Aa,Nt){
+ const phi=METHOD==='LRFD'?0.75:2.0,fnt=0.75*Fu;
+ const Tn=METHOD==='LRFD'?phi*fnt*(Aa*Nt)/1000:fnt*(Aa*Nt)/1000/phi;
+ const Tg=Nt>0?Math.abs(T):0;return{Tg,Tn,ratio:Tn>0?Tg/Tn:(Tg>0?Infinity:0),ok:Tg<=Tn+1e-9};
+}
+function shearCheck(V,Fu,Aa,Nv){
+ const phi=METHOD==='LRFD'?0.75:2.0,fnv=0.4*Fu;
+ const Vn=METHOD==='LRFD'?phi*fnv*(Aa*Nv)/1000:fnv*(Aa*Nv)/1000/phi;
+ return{V:Math.abs(V),Vn,ratio:Vn>0?Math.abs(V)/Vn:0,ok:Math.abs(V)<=Vn+1e-9};
+}
+// plate thickness
+function thickness(sol,bf,p,dir){
+ const D=dir==='X'?p.Lx:p.Ly, d=dir==='X'?p.colB:p.colH;
+ const bt=METHOD==='LRFD'?0.9:1.67;
+ const i=(D-0.8*d)/2; // conservative (0.8d); 0.95d side is less critical
+ let Y=Math.min(Math.abs(sol.Y)||D,D), fp=Math.abs(sol.fp);
+ let Mplc=(Y===0)?0:r3(i*i*fp*(3*Y-i)/(6*Y)/1e6*1000);
+ let u=0;
+ const t=bf.filter(b=>b.val<0);
+ if(t.length){
+  const coord=b=>dir==='Y'?b.y:b.x;
+  const num=t.reduce((s,b)=>s+coord(b)*b.val,0), den=t.reduce((s,b)=>s+b.val,0);
+  u=Math.abs(num/den)-d/2;
+ }
+ const Mplt=r3(Math.abs(sol.T)*Math.max(u,0)/1000);
+ const Mmax=Math.max(Mplc,Mplt);
+ const treq=METHOD==='LRFD'?Math.sqrt(4*Mmax*1e6/1000/(bt*p.fy)):Math.sqrt(4*Mmax*1e6/1000*bt/p.fy);
+ return {treq:r3(treq||0),Mplc:r3(Mplc),Mplt,ok:p.t>=(treq||0)};
+}
+
+// --- LC table ---
+const defLC=[['1',500,0,40,30,0],['2',400,0,120,40,0],['3',-50,0,60,20,0]];
+function addRow(v){const tb=$('lcTable').querySelector('tbody');const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input value="${v?v[0]:''}" style="width:40px"></td>`+
+ [1,2,3,4,5].map(i=>`<td><input type="number" value="${v?v[i]:0}" style="width:64px"></td>`).join('')+
+ `<td><button class="btn ghost sm del">×</button></td>`;
+ tb.appendChild(tr);tr.querySelector('.del').onclick=()=>tr.remove();}
+defLC.forEach(addRow);$('addLc').onclick=()=>addRow();
+
+function readLCs(){return [...$('lcTable').querySelectorAll('tbody tr')].map(tr=>{
+ const c=[...tr.querySelectorAll('input')];
+ return {LC:c[0].value||'-',FZ:+c[1].value,MX:+c[2].value,MY:+c[3].value,FX:+c[4].value,FY:+c[5].value};});}
+
+// --- draw bolt layout ---
+function drawBolts(){
+ const sv=$('boltSvg');const Lx=+$('Lx').value,Ly=+$('Ly').value;const bolts=boltPositions();
+ const S=240,cx=130,cy=130;const sc=Math.min(200/Math.max(Lx,1),200/Math.max(Ly,1));
+ let s=`<rect x="${cx-Lx*sc/2}" y="${cy-Ly*sc/2}" width="${Lx*sc}" height="${Ly*sc}" fill="none" stroke="#2b3a4e"/>`;
+ // direction arrow
+ s+=`<line x1="20" y1="245" x2="50" y2="245" stroke="#36a3ff"/><text x="54" y="249">X</text>`;
+ s+=`<line x1="20" y1="245" x2="20" y2="215" stroke="#36a3ff"/><text x="14" y="212">Y</text>`;
+ bolts.forEach(b=>{const px=cx+b.x*sc,py=cy-b.y*sc;s+=`<circle cx="${px}" cy="${py}" r="4" fill="#36a3ff"/>`;});
+ sv.innerHTML=s;
+}
+drawBolts();
+
+// --- run ---
+$('run').onclick=()=>{
+ const p={Lx:+$('Lx').value,Ly:+$('Ly').value,t:+$('t').value,fc:+$('fc').value,Es:+$('Es').value,Ec:+$('Ec').value,
+  fy:+$('fy').value,colB:+$('colB').value,colH:+$('colH').value,dx:+$('dx').value,dy:+$('dy').value};
+ const D=DIR==='X'?p.Lx:p.Ly, W=DIR==='X'?p.Ly:p.Lx;
+ const A1a=p.Lx*p.Ly, A2a=p.dx*p.dy;
+ const Fu=futa(),Aa=aa();
+ const bolts=boltPositions();
+ const lcs=readLCs();
+ const tb=$('resTable').querySelector('tbody');tb.innerHTML='';
+ let gov=null,govRatio=-1;
+ const rows=lcs.map(r=>{
+  const bf=boltForces(bolts,r,DIR);
+  const A1=leverA1(bf,DIR);
+  const sol=caseSolve(r,bf,{D,W,fc:p.fc,Es:p.Es,Ec:p.Ec,Aa,A1},DIR);
+  const bc=bearingCheck(sol.fp,p.fc,A1a,A2a);
+  const Ntf=bf.filter(b=>b.val<0).length;
+  const tc=tensionCheck(sol.T,Fu,Aa,Ntf);
+  const V=DIR==='X'?r.FX:DIR==='Y'?r.FY:Math.hypot(r.FX,r.FY);
+  const sc=shearCheck(V,Fu,Aa,bolts.length);
+  const th=thickness(sol,bf,{...p,Aa},DIR);
+  const maxR=Math.max(bc.ratio,isFinite(tc.ratio)?tc.ratio:99,sc.ratio,th.treq/Math.max(p.t,1e-9));
+  const ok=bc.ok&&tc.ok&&sc.ok&&th.ok;
+  if(maxR>govRatio){govRatio=maxR;gov={r,sol,bc,tc,sc,th,ok};}
+  return {r,sol,bc,tc,sc,th,V,ok,maxR};
+ });
+ rows.forEach(o=>{
+  const cC=o.sol.kase===1?'case1':o.sol.kase===2?'case2':'case3';
+  const cell=(v,ok)=>`<td class="${ok?'ok':'ng'}">${v}</td>`;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${o.r.LC}</td><td class="${cC}">CASE ${o.sol.kase}</td>`+
+   `<td>${o.sol.e.toFixed(1)}</td><td>${o.sol.kern.toFixed(1)}</td><td>${o.sol.Nt}</td>`+
+   `<td>${o.sol.kase===2?o.sol.Y.toFixed(1):'—'}</td>`+
+   `<td>${o.sol.fp.toFixed(3)}</td><td>${o.bc.allow.toFixed(3)}</td>`+cell(o.bc.ratio.toFixed(2),o.bc.ok)+
+   `<td>${o.tc.Tg.toFixed(1)}</td><td>${o.tc.Tn.toFixed(1)}</td>`+cell(isFinite(o.tc.ratio)?o.tc.ratio.toFixed(2):'∞',o.tc.ok)+
+   `<td>${o.sc.V.toFixed(1)}</td><td>${o.sc.Vn.toFixed(1)}</td>`+cell(o.sc.ratio.toFixed(2),o.sc.ok)+
+   `<td>${o.th.treq.toFixed(1)}</td>`+
+   `<td><span class="pill ${o.ok?'ok':'ng'}">${o.ok?'OK':'NG'}</span></td>`;
+  tb.appendChild(tr);
+ });
+ if(gov){
+  $('kCase').innerHTML=`<span class="${gov.sol.kase===1?'case1':gov.sol.kase===2?'case2':'case3'}">CASE ${gov.sol.kase}</span>`;
+  $('kBear').textContent=`${gov.sol.fp.toFixed(2)} / ${gov.bc.allow.toFixed(2)}`;
+  $('kTen').textContent=`${gov.tc.Tg.toFixed(1)} / ${gov.tc.Tn.toFixed(1)}`;
+  $('kThk').textContent=`${gov.th.treq.toFixed(1)} / ${p.t}`;
+  $('verdict').innerHTML=`지배 LC: <b>${gov.r.LC}</b> · 검토방향 <b>${DIR}</b> · 설계법 <b>${METHOD}</b> → `+
+   `<span class="pill ${gov.ok?'ok':'ng'}">${gov.ok?'전체 OK':'NG (재검토 필요)'}</span>`;
+ }
+ $('noteBox').innerHTML=`A1(유효 인장 레버암)·A2(지압면적)은 배치로부터 자동 산출. 지압허용 = min(0.85f'c√(A2/A1), 1.7f'c)${METHOD==='LRFD'?'×0.65':'÷2.31'}. `+
+  `treq는 0.8d 캔틸레버 기준(보수적). 플레이트 두께 t=${p.t}mm 와 비교.`;
+};
+$('run').click();
+</script>
+</body>
+</html>
