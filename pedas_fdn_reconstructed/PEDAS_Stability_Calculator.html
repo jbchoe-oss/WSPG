@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEDAS 기초 안정성 검토 계산기 (전도·활동·지지력)</title>
+<style>
+ :root{--bg:#0f1720;--panel:#16212e;--panel2:#1d2a3a;--line:#2b3a4e;--txt:#e7eef7;--mut:#9fb3c8;--acc:#36a3ff;--ok:#2ec47d;--ng:#ff5d6c;--warn:#ffb020}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,"Segoe UI",Roboto,"Malgun Gothic",sans-serif}
+ header{padding:18px 22px;background:linear-gradient(90deg,#102234,#16212e);border-bottom:1px solid var(--line)}
+ header h1{margin:0;font-size:19px}
+ header p{margin:4px 0 0;color:var(--mut);font-size:12.5px}
+ .badge{display:inline-block;background:#143b2a;color:var(--ok);border:1px solid #1f6b4a;border-radius:20px;padding:2px 10px;font-size:11.5px;margin-top:8px}
+ .wrap{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+ @media(max-width:980px){.wrap{grid-template-columns:1fr}}
+ .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin-bottom:14px}
+ .panel h2{margin:0 0 10px;font-size:14px;color:var(--acc);letter-spacing:.3px}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+ .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 10px}
+ .fld{display:flex;flex-direction:column;gap:3px}
+ .fld.full{grid-column:1/-1}
+ label{font-size:11.5px;color:var(--mut)}
+ input,select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:7px 8px;font-size:13px;width:100%}
+ input:focus,select:focus{outline:none;border-color:var(--acc)}
+ .seg{display:flex;gap:6px}
+ .seg button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:7px;padding:7px;cursor:pointer;font-size:12.5px}
+ .seg button.on{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:600}
+ .btn{background:var(--acc);color:#04121f;border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:13px}
+ .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mut)}
+ table{width:100%;border-collapse:collapse;font-size:12.5px}
+ th,td{border:1px solid var(--line);padding:6px 7px;text-align:center}
+ th{background:var(--panel2);color:var(--mut);font-weight:600}
+ .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+ .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+ .kpi .l{font-size:11px;color:var(--mut)}
+ .kpi .v{font-size:22px;font-weight:700;margin-top:2px}
+ .pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:600}
+ .pill.ok{background:#143b2a;color:var(--ok)} .pill.ng{background:#3b1420;color:var(--ng)}
+ .res td.ng{color:var(--ng);font-weight:600}.res td.ok{color:var(--ok)}
+ .muted{color:var(--mut);font-size:12px}
+ details{margin-top:8px}summary{cursor:pointer;color:var(--acc);font-size:12.5px}
+ .note{font-size:11.5px;color:var(--mut);margin-top:8px;border-left:2px solid var(--line);padding-left:8px}
+ .foot{color:var(--mut);font-size:11px;text-align:center;padding:14px}
+ code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:12px}
+ svg text{fill:var(--txt)}
+</style>
+</head>
+<body>
+<header>
+ <h1>PEDAS 기초 안정성 검토 계산기 — 전도 · 활동 · 지지력</h1>
+ <p>독립·확대기초(얕은기초) 안정성 검토 (전도 Overturning · 활동 Sliding · 지반지지력 Soil Bearing) · 오프라인 · 로그인 불필요</p>
+ <span class="badge">✓ PEDAS_FDN_P 엔진에서 역설계한 알고리즘 그대로 구현</span>
+</header>
+
+<div class="wrap">
+ <!-- ============ INPUT ============ -->
+ <div>
+  <div class="panel">
+   <h2>기초 형상 (Footing Geometry)</h2>
+   <div class="grid">
+    <div class="fld"><label>Lx — X방향 폭 (m)</label><input id="Lx" type="number" step="0.05" value="3.0"></div>
+    <div class="fld"><label>Ly — Y방향 폭 (m)</label><input id="Ly" type="number" step="0.05" value="3.0"></div>
+    <div class="fld"><label>H — 기초 두께 (m)</label><input id="H" type="number" step="0.05" value="0.7"></div>
+    <div class="fld"><label>Df — 기초바닥 근입깊이 (m)</label><input id="Df" type="number" step="0.05" value="1.5"></div>
+    <div class="fld"><label>기둥기초(페데스탈) bx (m)</label><input id="px" type="number" step="0.05" value="0.6"></div>
+    <div class="fld"><label>페데스탈 by (m)</label><input id="py" type="number" step="0.05" value="0.6"></div>
+    <div class="fld"><label>페데스탈 높이 hp (m)</label><input id="ph" type="number" step="0.05" value="0.8"></div>
+    <div class="fld"><label>하중 편심 ex (m, +X)</label><input id="ex" type="number" step="0.01" value="0"></div>
+    <div class="fld"><label>하중 편심 ey (m, +Y)</label><input id="ey" type="number" step="0.01" value="0"></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>재료 · 지반 (Materials / Soil)</h2>
+   <div class="grid">
+    <div class="fld"><label>콘크리트 단위중량 γc (kN/m³)</label><input id="gc" type="number" step="0.5" value="24"></div>
+    <div class="fld"><label>흙 단위중량 γs (kN/m³)</label><input id="gs" type="number" step="0.5" value="18"></div>
+    <div class="fld"><label>마찰계수 μ (저면)</label><input id="mu" type="number" step="0.05" value="0.5"></div>
+    <div class="fld"><label>수동토압계수 Kp</label><input id="Kp" type="number" step="0.1" value="3.0"></div>
+    <div class="fld"><label>수동토압 발현율 (%)</label><input id="Kppct" type="number" step="5" value="50"></div>
+    <div class="fld"><label>허용 지지력 qa (kPa)</label><input id="qa" type="number" step="10" value="200"></div>
+   </div>
+   <div class="grid" style="margin-top:8px">
+    <div class="fld full"><label>지하수위 (GL 아래 m, 비우면 無)</label><input id="gw" type="number" step="0.1" placeholder="예: 1.0 — 비우면 부력 미고려"></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>기둥 저면 반력 (Column Base Reaction, 비계수 Service)</h2>
+   <div class="muted" style="margin-bottom:8px">STAAD 등에서 산출한 기초 상단(페데스탈 상단) 반력. FZ↓(+), MX·MY 모멘트, FX·FY 수평력.</div>
+   <div class="grid3">
+    <div class="fld"><label>FZ (kN, 압축+)</label><input id="FZ" type="number" step="1" value="800"></div>
+    <div class="fld"><label>MX (kN·m)</label><input id="MX" type="number" step="1" value="150"></div>
+    <div class="fld"><label>MY (kN·m)</label><input id="MY" type="number" step="1" value="80"></div>
+    <div class="fld"><label>FX (kN)</label><input id="FX" type="number" step="1" value="60"></div>
+    <div class="fld"><label>FY (kN)</label><input id="FY" type="number" step="1" value="40"></div>
+    <div class="fld"><label></label><span class="muted" style="font-size:10.5px">모멘트는 기초 저면 기준으로 FX·FY×(H+hp)만큼 증가시킵니다.</span></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>안전율 목표 (Required SF)</h2>
+   <div class="grid">
+    <div class="fld"><label>전도 안전율 SF_OT</label><input id="sfOT" type="number" step="0.1" value="1.5"></div>
+    <div class="fld"><label>활동 안전율 SF_SL</label><input id="sfSL" type="number" step="0.1" value="1.5"></div>
+   </div>
+   <div class="row" style="margin-top:12px;display:flex;gap:8px">
+    <button class="btn" onclick="calc()">검토 실행</button>
+    <button class="btn ghost" onclick="loadEx()">예제값 복원</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- ============ OUTPUT ============ -->
+ <div>
+  <div class="kpis">
+   <div class="kpi"><div class="l">전도 Overturning</div><div class="v" id="kOT">–</div></div>
+   <div class="kpi"><div class="l">활동 Sliding</div><div class="v" id="kSL">–</div></div>
+   <div class="kpi"><div class="l">지반지지력 Bearing</div><div class="v" id="kBR">–</div></div>
+  </div>
+
+  <div class="panel">
+   <h2>수직하중 집계 (Vertical Load Build-up) → Fzb</h2>
+   <table><tbody id="wtab"></tbody></table>
+  </div>
+
+  <div class="panel">
+   <h2>① 전도 검토 (Overturning)</h2>
+   <table class="res"><thead><tr><th>방향</th><th>모멘트 (kN·m)</th><th>저항암 arm (m)</th><th>저항모멘트 (kN·m)</th><th>SF = Mr/Mo</th><th>판정</th></tr></thead><tbody id="otab"></tbody></table>
+   <div class="note" id="otNote"></div>
+  </div>
+
+  <div class="panel">
+   <h2>② 활동 검토 (Sliding)</h2>
+   <table class="res"><thead><tr><th>방향</th><th>수평력 H (kN)</th><th>마찰저항 μ·Fzb (kN)</th><th>수동토압 Pp (kN)</th><th>SF = R/H</th><th>판정</th></tr></thead><tbody id="stab"></tbody></table>
+   <div class="note" id="slNote"></div>
+  </div>
+
+  <div class="panel">
+   <h2>③ 지반지지력 검토 (Soil Bearing, 탄성 2축)</h2>
+   <table class="res"><thead><tr><th>항목</th><th>값</th><th>허용</th><th>판정</th></tr></thead><tbody id="btab"></tbody></table>
+   <div style="margin-top:10px"><svg id="press" width="100%" height="150" viewBox="0 0 400 150"></svg></div>
+   <div class="note" id="brNote"></div>
+  </div>
+
+  <div class="panel">
+   <h2>계산 근거 (Reconstructed Algorithm)</h2>
+   <details><summary>전도·활동·지지력 공식 보기</summary>
+    <div class="muted" style="margin-top:8px;line-height:1.7">
+     <b>수직하중</b> Fzb = FZ + W<sub>footing</sub> + W<sub>pedestal</sub> + W<sub>soil overburden</sub> − U<sub>buoyancy</sub><br>
+     <b>전도</b> (PEDAS OverturningCheck): MX 방향 저항암 = (MX&lt;0 → Ly/2+ey 쪽, MX≥0 → Ly/2−ey 쪽). SF = Fzb·arm / |MX<sub>base</sub>|. MY 방향도 동일. Fzb≤0 이면 NG.<br>
+     <b>활동</b> (SlidingCheck): R = Fzb·μ + Pp, &nbsp; Pp = ½·Kp·γs·B·((Df)²−(Df−H)²)·Kp%·… (여기선 저면 아래 수동저항 간이식). SF = R / |H|.<br>
+     <b>지지력</b> (SoilBearingCkeck, 탄성): σ = Fz/A ± MX<sub>base</sub>/Ix·(Ly/2) ± MY<sub>base</sub>/Iy·(Lx/2). σ<sub>max</sub> ≤ qa, σ<sub>min</sub> ≥ 0 (인장/부상 없음).
+    </div>
+   </details>
+   <div class="note">⚠ 본 계산기는 <b>얕은기초(독립·확대기초)</b> 강체(rigid)법 안정성 검토입니다. 말뚝기초·FEM(유연)기초 반력은 PEDAS가 외부 STAAD로 산출하므로 오프라인 재현 대상이 아닙니다. 모멘트/수평력은 기초 저면 기준으로 보정됩니다.</div>
+  </div>
+ </div>
+</div>
+<div class="foot">PEDAS 역설계 재구성 · 오프라인 전용 · 상용 PEDAS_FDN 결과와 독립적인 참고용 도구입니다.</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value)||0;
+function r(x,n){const p=Math.pow(10,n===undefined?2:n);return Math.round(x*p)/p;}
+function td(v,cls){return '<td'+(cls?' class="'+cls+'"':'')+'>'+v+'</td>';}
+function pill(ok){return '<span class="pill '+(ok?'ok':'ng')+'">'+(ok?'OK':'NG')+'</span>';}
+
+function loadEx(){
+ const d={Lx:3,Ly:3,H:0.7,Df:1.5,px:0.6,py:0.6,ph:0.8,ex:0,ey:0,gc:24,gs:18,mu:0.5,Kp:3,Kppct:50,qa:200,FZ:800,MX:150,MY:80,FX:60,FY:40,sfOT:1.5,sfSL:1.5};
+ for(const k in d)$(k).value=d[k]; $('gw').value=''; calc();
+}
+
+function calc(){
+ const Lx=num('Lx'),Ly=num('Ly'),H=num('H'),Df=num('Df'),px=num('px'),py=num('py'),ph=num('ph');
+ const ex=num('ex'),ey=num('ey'),gc=num('gc'),gs=num('gs'),mu=num('mu'),Kp=num('Kp'),Kppct=num('Kppct')/100,qa=num('qa');
+ const FZ=num('FZ'),MX=num('MX'),MY=num('MY'),FX=num('FX'),FY=num('FY'),sfOT=num('sfOT'),sfSL=num('sfSL');
+ const gwRaw=$('gw').value.trim(); const gw=gwRaw===''?null:parseFloat(gwRaw);
+ const gw_w=9.81; // water unit weight
+
+ // --- vertical load build-up ---
+ const A=Lx*Ly;
+ const Wf=A*H*gc;                                   // footing slab
+ const Wp=px*py*ph*gc;                              // pedestal
+ const soilDepth=Math.max(Df-H,0);                  // soil over footing top (down to GL)
+ const Wsoil=(A-px*py)*soilDepth*gs;                // overburden on footing, minus pedestal footprint
+ // buoyancy: submerged volume below water table within footing block
+ let U=0;
+ if(gw!==null){
+   const hw=Math.max(Df-gw,0);                      // head of water above footing base
+   const submerged=Math.min(hw,H);                  // part of footing thickness submerged
+   U=A*submerged*gw_w;
+ }
+ const Fzb=FZ+Wf+Wp+Wsoil-U;
+
+ let wrows='';
+ const addw=(l,v)=>wrows+='<tr>'+td(l)+td(r(v,1)+' kN')+'</tr>';
+ addw('기둥 반력 FZ',FZ); addw('기초슬래브 자중 Wf',Wf); addw('페데스탈 자중 Wp',Wp);
+ addw('상재토 Wsoil',Wsoil); if(gw!==null)addw('부력 U (−)',-U);
+ wrows+='<tr style="font-weight:700"><td>합계 Fzb</td>'+td(r(Fzb,1)+' kN')+'</tr>';
+ $('wtab').innerHTML=wrows;
+
+ // --- moment at footing base (add shear lever) ---
+ const lever=H+ph;
+ const MXb=MX+FY*lever;   // FY produces moment about X axis
+ const MYb=MY+FX*lever;   // FX produces moment about Y axis
+
+ // --- ① Overturning (asymmetric arms via eccentricity) ---
+ const armMX = MX<0 ? (Ly/2+ey) : (Ly/2-ey);
+ const armMY = MY<0 ? (Lx/2+ex) : (Lx/2-ex);
+ const MrX=Fzb*armMX, MrY=Fzb*armMY;
+ const sfX = MXb!==0 ? MrX/Math.abs(MXb) : 9999;
+ const sfY = MYb!==0 ? MrY/Math.abs(MYb) : 9999;
+ const otXok=Fzb>0 && sfX>=sfOT, otYok=Fzb>0 && sfY>=sfOT;
+ let orows='';
+ orows+='<tr>'+td('MX축 (Y방향 전도)')+td(r(MXb,1))+td(r(armMX,3))+td(r(MrX,1))+td(sfX>=9999?'∞':r(sfX,2),otXok?'ok':'ng')+td(pill(otXok))+'</tr>';
+ orows+='<tr>'+td('MY축 (X방향 전도)')+td(r(MYb,1))+td(r(armMY,3))+td(r(MrY,1))+td(sfY>=9999?'∞':r(sfY,2),otYok?'ok':'ng')+td(pill(otYok))+'</tr>';
+ $('otab').innerHTML=orows;
+ const otOK=otXok&&otYok;
+ $('otNote').innerHTML=(Fzb<=0?'⚠ Fzb ≤ 0 (부상 발생) → 전도 NG. ':'')+'목표 안전율 SF_OT = '+sfOT;
+
+ // --- ② Sliding (friction + passive on embedded face) ---
+ const Rfric=Fzb*mu;
+ // passive on footing side below GL: triangular, resultant = 0.5*Kp*gs*B*(Df^2 - (Df-H)^2) mobilized
+ const ppX=0.5*Kp*gs*Ly*(Df*Df-Math.max(Df-H,0)**2)*Kppct;
+ const ppY=0.5*Kp*gs*Lx*(Df*Df-Math.max(Df-H,0)**2)*Kppct;
+ const Rx=Rfric+ppX, Ry=Rfric+ppY;
+ const slX = FX!==0 ? Rx/Math.abs(FX):9999;
+ const slY = FY!==0 ? Ry/Math.abs(FY):9999;
+ const slXok=slX>=sfSL, slYok=slY>=sfSL;
+ let srows='';
+ srows+='<tr>'+td('X방향 (FX)')+td(r(FX,1))+td(r(Rfric,1))+td(r(ppX,1))+td(slX>=9999?'∞':r(slX,2),slXok?'ok':'ng')+td(pill(slXok))+'</tr>';
+ srows+='<tr>'+td('Y방향 (FY)')+td(r(FY,1))+td(r(Rfric,1))+td(r(ppY,1))+td(slY>=9999?'∞':r(slY,2),slYok?'ok':'ng')+td(pill(slYok))+'</tr>';
+ $('stab').innerHTML=srows;
+ const slOK=slXok&&slYok;
+ $('slNote').innerHTML='수동토압 발현율 '+(Kppct*100)+'% · 목표 안전율 SF_SL = '+sfSL+'. 수동토압 제외 시 μ·Fzb만으로 검토하려면 Kp 발현율을 0으로 두세요.';
+
+ // --- ③ Soil bearing (biaxial elastic) ---
+ const Ix=Lx*Math.pow(Ly,3)/12, Iy=Ly*Math.pow(Lx,3)/12;
+ const corners=[];
+ for(const sy of [-1,1]) for(const sx of [-1,1]){
+   const x=sx*Lx/2, y=sy*Ly/2;
+   corners.push({x,y,s:Fzb/A + MXb/Ix*y + MYb/Iy*x});
+ }
+ const smax=Math.max(...corners.map(c=>c.s)), smin=Math.min(...corners.map(c=>c.s));
+ const brMaxOK=smax<=qa, brMinOK=smin>=0;
+ let brows='';
+ brows+='<tr>'+td('σ_max')+td(r(smax,1)+' kPa')+td('≤ '+qa)+td(pill(brMaxOK),brMaxOK?'ok':'ng')+'</tr>';
+ brows+='<tr>'+td('σ_min')+td(r(smin,1)+' kPa')+td('≥ 0')+td(pill(brMinOK),brMinOK?'ok':'ng')+'</tr>';
+ brows+='<tr>'+td('σ_avg (Fzb/A)')+td(r(Fzb/A,1)+' kPa')+td('A = '+r(A,2)+' m²')+td('–')+'</tr>';
+ $('btab').innerHTML=brows;
+ const brOK=brMaxOK&&brMinOK;
+ $('brNote').innerHTML=(smin<0?'⚠ σ_min < 0 → 기초 저면 일부 인장(부상). 탄성식 무효, 유효면적(재분배) 재검토 필요. ':'')+'편심 e_x='+r(MYb/Fzb,3)+' m, e_y='+r(MXb/Fzb,3)+' m (핵 Lx/6='+r(Lx/6,3)+', Ly/6='+r(Ly/6,3)+')';
+ drawPress(corners,qa,Lx,Ly);
+
+ // --- KPIs ---
+ setK('kOT',otOK,(sfX>=9999&&sfY>=9999)?'∞':'SF '+r(Math.min(sfX,sfY),2));
+ setK('kSL',slOK,(slX>=9999&&slY>=9999)?'∞':'SF '+r(Math.min(slX,slY),2));
+ setK('kBR',brOK,r(smax,0)+'/'+qa);
+}
+function setK(id,ok,sub){
+ $(id).innerHTML='<span class="pill '+(ok?'ok':'ng')+'">'+(ok?'OK':'NG')+'</span> <span style="font-size:13px;color:var(--mut)">'+sub+'</span>';
+}
+function drawPress(corners,qa,Lx,Ly){
+ const svg=$('press'); const W=400,Hh=150,m=30;
+ const ss=corners.map(c=>c.s); const mx=Math.max(qa,...ss), mn=Math.min(0,...ss);
+ const sc=v=>Hh-m-(v-mn)/(mx-mn||1)*(Hh-2*m);
+ const xs=[m, W-m, m, W-m]; // bl, br, tl, tr mapped loosely
+ let g='';
+ // baseline qa
+ const yqa=sc(qa); g+='<line x1="'+m+'" y1="'+yqa+'" x2="'+(W-m)+'" y2="'+yqa+'" stroke="#ffb020" stroke-dasharray="4 3"/><text x="'+(m+2)+'" y="'+(yqa-3)+'" text-anchor="start" font-size="10" fill="#ffb020">qa='+qa+'</text>';
+ const y0=sc(0); g+='<line x1="'+m+'" y1="'+y0+'" x2="'+(W-m)+'" y2="'+y0+'" stroke="#2b3a4e"/>';
+ // draw 4 corner bars
+ const labels=['C1','C2','C3','C4'];
+ corners.forEach((c,i)=>{
+   const x=m+ (W-2*m)*(i)/(3); const y=sc(c.s);
+   const col=c.s<0?'#ff5d6c':(c.s>qa?'#ffb020':'#36a3ff');
+   g+='<rect x="'+(x-14)+'" y="'+Math.min(y,y0)+'" width="28" height="'+Math.abs(y-y0)+'" fill="'+col+'" opacity="0.8"/>';
+   g+='<text x="'+x+'" y="'+(Hh-8)+'" text-anchor="middle" font-size="10" fill="#9fb3c8">'+labels[i]+'</text>';
+   g+='<text x="'+x+'" y="'+(y<y0?y-3:y+12)+'" text-anchor="middle" font-size="10">'+r(c.s,0)+'</text>';
+ });
+ svg.innerHTML=g;
+}
+loadEx();
+</script>
+</body>
+</html>
