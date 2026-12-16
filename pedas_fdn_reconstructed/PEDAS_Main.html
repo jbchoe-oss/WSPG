@@ -115,6 +115,7 @@
      <div class="items">
        <div class="rbtn" onclick="go('baseplate')"><span class="ic b">▥</span><span class="cap">Base<br>Plate</span></div>
        <div class="rbtn" onclick="go('stability')"><span class="ic g">⟂</span><span class="cap">Stability<br>3D</span></div>
+       <div class="rbtn" onclick="go('layout')"><span class="ic b">▦</span><span class="cap">Layout<br>2D/3D</span></div>
        <div class="rbtn" onclick="go('femstrip')"><span class="ic r">∿</span><span class="cap">Strip<br>FEM</span></div>
        <div class="rbtn" onclick="go('rebar')"><span class="ic o">≣</span><span class="cap">Rebar<br>3D</span></div>
        <div class="rbtn" onclick="go('quantity')"><span class="ic p">∛</span><span class="cap">Quantity<br>BM</span></div>
@@ -143,7 +144,7 @@
        <div style="position:relative;flex:1;min-height:0">
          <div class="home" id="home">
            <h1>PEDAS-Foundation 통합 셸</h1>
-           <p class="sub">기초 설계 역설계 복원판 · 14개 모듈을 하나로 · 오프라인·로그인 불필요 · 입력값은 브라우저에 자동 저장되어 모듈 간 공유됩니다.</p>
+           <p class="sub">기초 설계 역설계 복원판 · 15개 모듈을 하나로 · 오프라인·로그인 불필요 · 입력값은 브라우저에 자동 저장되어 모듈 간 공유됩니다.</p>
 
            <div class="flow">
              <b style="color:#2b4a68;font-size:11.5px">권장 작업 순서 :</b>
@@ -157,10 +158,11 @@
              <span class="step" onclick="go('anchor')">⑧ 앵커볼트</span><span class="ar">→</span>
              <span class="step" onclick="go('baseplate')">⑨ 베이스플레이트</span><span class="ar">→</span>
              <span class="step" onclick="go('stability')">⑩ 안정성</span><span class="ar">→</span>
-             <span class="step" onclick="go('femstrip')">⑪ Strip FEM</span><span class="ar">→</span>
-             <span class="step" onclick="go('rebar')">⑫ 철근</span><span class="ar">→</span>
-             <span class="step" onclick="go('quantity')">⑬ 물량</span><span class="ar">→</span>
-             <span class="step" onclick="go('report')">⑭ 계산서</span>
+             <span class="step" onclick="go('layout')">⑪ 배치도 2D/3D</span><span class="ar">→</span>
+             <span class="step" onclick="go('femstrip')">⑫ Strip FEM</span><span class="ar">→</span>
+             <span class="step" onclick="go('rebar')">⑬ 철근</span><span class="ar">→</span>
+             <span class="step" onclick="go('quantity')">⑭ 물량</span><span class="ar">→</span>
+             <span class="step" onclick="go('report')">⑮ 계산서</span>
            </div>
 
            <div class="sec">입력 (Input / Data)</div>
@@ -198,6 +200,7 @@ const MOD={
  anchor   :{t:'Anchor Bolt Detail (앵커볼트)',f:'PEDAS_AnchorBoltVV.html',       g:'input',ic:'b',sym:'◎',d:'수직용기 볼트원 배치·시작각/간격각·돌출/매입·실시간 도면'},
  baseplate:{t:'Base Plate (베이스플레이트)', f:'PEDAS_BasePlate_Calculator.html',g:'calc', ic:'b',sym:'▥',d:'AISC CASE 1/2/3 모멘트 베이스플레이트·ASD/LRFD',badge:1},
  stability:{t:'Stability (안정성 · 3D)',     f:'PEDAS_Stability_Calculator.html',g:'calc', ic:'g',sym:'⟂',d:'전도·활동·지지력(편심)·평면/단면/3D 실시간',badge:1},
+ layout   :{t:'Foundation Layout (배치 · 2D/3D)',f:'PEDAS_FoundationLayout.html',g:'calc', ic:'b',sym:'▦',d:'다중 페데스탈·말뚝 배치 입력·평면(2D)+WebGL 3D·원본 Edit Pedestal/Pile Position 대응 → Strip FEM',badge:1},
  femstrip :{t:'Strip FEM (모멘트 산정)',     f:'PEDAS_FEMStrip.html',            g:'calc', ic:'r',sym:'∿',d:'보-on-탄성지반(Winkler) FEM·SFD/BMD·기둥면 설계모멘트 → Rebar',badge:1},
  rebar    :{t:'Rebar (철근 · 3D)',           f:'PEDAS_Rebar_Calculator.html',    g:'calc', ic:'o',sym:'≣',d:'KCI/KDS 휨철근·AsReq/AsMax·철근배근 3D (DB 8/8 검증)',badge:1},
  quantity :{t:'Quantity / BM (물량 · 3D)',   f:'PEDAS_Foundation_Calculator.html',g:'calc',ic:'p',sym:'∛',d:'콘크리트/거푸집/그라우트/버림·형상별 3D (27기초 검증)',badge:1},
@@ -207,7 +210,7 @@ const MOD={
 function buildTree(mode){
  const t=document.getElementById('tree');
  if(mode==='flow'){
-   const order=['design','soil','equip','wind','seismic','loadcase','load','anchor','baseplate','stability','femstrip','rebar','quantity','report'];
+   const order=['design','soil','equip','wind','seismic','loadcase','load','anchor','baseplate','stability','layout','femstrip','rebar','quantity','report'];
    t.innerHTML='<div class="grphd">작업 순서 (Workflow)</div>'+order.map((k,i)=>node(k,i+1)).join('');
  }else{
    const inp=Object.keys(MOD).filter(k=>MOD[k].g==='input');

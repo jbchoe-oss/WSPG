@@ -498,9 +498,22 @@ function pullBus(silent){
   try{const dc=JSON.parse(localStorage.getItem('pedas_design_criteria'));if(dc){if(dc.fck)$('fck').value=dc.fck;if(dc.gc)$('gc').value=dc.gc;}}catch(e){}
   try{const dm=JSON.parse(localStorage.getItem('pedas_design_moments'));if(dm){if(dm.B)$('Lx').value=dm.B;if(dm.L)$('Ly').value=dm.L;if(dm.H)$('hf').value=dm.H;}}catch(e){}
   try{const bh=JSON.parse(localStorage.getItem('pedas_borehole'));if(bh&&bh.holes&&bh.holes[0]&&bh.holes[0].ks)$('ks').value=bh.holes[0].ks;}catch(e){}
-  // 단일 페데스탈 위치를 기초중앙으로 동기화
-  if(PEDS.length===1){PEDS[0].X=N('Lx')/2;PEDS[0].Y=N('Ly')/2;renderPed();}
-  if(!silent)toast('버스에서 기초치수·fck·지반 불러옴');
+  // Foundation Layout(배치도) 모듈이 저장한 다중 페데스탈·말뚝 배치 연계
+  let gotLayout=false;
+  try{const ly=JSON.parse(localStorage.getItem('pedas_layout'));
+    if(ly&&Array.isArray(ly.peds)&&ly.peds.length){
+      if(ly.Lx)$('Lx').value=ly.Lx; if(ly.Ly)$('Ly').value=ly.Ly; if(ly.hf)$('hf').value=ly.hf;
+      PEDS=ly.peds.map(p=>({name:p.name||'C',X:+p.X||0,Y:+p.Y||0,Fz:+p.Fz||0,Mx:+p.Mx||0,My:+p.My||0}));
+      if(ly.peds[0].cx)$('cx').value=ly.peds[0].cx; if(ly.peds[0].cy)$('cy').value=ly.peds[0].cy;
+      if(ly.type==='pile'){
+        if(Array.isArray(ly.piles))PILES=ly.piles.map(p=>({name:p.name||'PL',X:+p.X||0,Y:+p.Y||0}));
+        if($('method').value!=='B'&&$('method').value!=='C'){$('method').value='B';}
+      }
+      renderPed();renderPile();onMethod();gotLayout=true;
+    }}catch(e){}
+  // 단일 페데스탈 위치를 기초중앙으로 동기화 (배치 미연계 시)
+  if(!gotLayout&&PEDS.length===1){PEDS[0].X=N('Lx')/2;PEDS[0].Y=N('Ly')/2;renderPed();}
+  if(!silent)toast(gotLayout?('배치도 연계: 페데스탈 '+PEDS.length+(($('method').value==='B'||$('method').value==='C')?' · 말뚝 '+PILES.length:'')+' 불러옴'):'버스에서 기초치수·fck·지반 불러옴');
 }
 function closeDlg(){if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}}try{window.close();}catch(e){}setTimeout(()=>{if(!window.closed)toast('✓ 입력이 반영되었습니다. 단독 실행 중이라 창은 자동으로 닫히지 않습니다 — 탭을 닫거나 통합 MAIN 셸에서 사용하세요.');},60);}
 let tmr;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2600);}
