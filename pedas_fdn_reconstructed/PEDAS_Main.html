@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEDAS-Foundation · 통합 셸 (복원판)</title>
+<style>
+ :root{--win:#eef1f5;--panel:#f4f7fa;--grp:#fff;--line:#c7ced8;--line2:#dfe4ea;--txt:#1d2733;
+   --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;--sel:#d7e7f7;--ribbon:#eef3f8;}
+ *{box-sizing:border-box}html,body{margin:0;height:100%}
+ body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12.5px;color:var(--txt);
+   background:var(--win);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+ /* title bar */
+ .titlebar{height:30px;background:linear-gradient(#34618f,#294e72);color:#fff;display:flex;align-items:center;padding:0 10px;gap:8px;flex:none}
+ .titlebar .ico{width:15px;height:15px;background:#ffd98a;border-radius:2px;box-shadow:inset 0 0 0 2px #cf9d3a}
+ .titlebar b{font-weight:600;font-size:12.5px}.titlebar .sp{flex:1}
+ .titlebar .tag{font-size:10px;background:#2f8a5a;border-radius:3px;padding:1px 6px;font-weight:600}
+ .titlebar .wbtn{width:30px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#cfe0f0;font-size:12px}
+ .titlebar .wbtn.x:hover{background:#c23b3b;color:#fff}
+ /* menu row */
+ .menu{height:26px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:2px;padding:0 6px;flex:none}
+ .menu .mi{padding:3px 12px;font-size:12px;color:#34506c;border-radius:4px;cursor:default}
+ .menu .mi.on,.menu .mi:hover{background:var(--sel);color:#1b4e7e}
+ /* ribbon */
+ .ribbon{background:var(--ribbon);border-bottom:1px solid var(--line);display:flex;gap:0;padding:6px 8px;flex:none}
+ .rgrp{display:flex;flex-direction:column;align-items:center;padding:0 12px;border-right:1px solid var(--line2);gap:4px}
+ .rgrp:last-child{border-right:none}
+ .rgrp .items{display:flex;gap:6px}
+ .rgrp .gl{font-size:10px;color:var(--mut)}
+ .rbtn{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;padding:5px 2px;border:1px solid transparent;border-radius:5px;cursor:pointer;background:none}
+ .rbtn:hover{background:#fff;border-color:#b9cde2}
+ .rbtn .ic{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;box-shadow:inset 0 -2px 4px rgba(0,0,0,.12)}
+ .rbtn .cap{font-size:10.5px;color:#30465d;text-align:center;line-height:1.1}
+ .ic.r{background:linear-gradient(#c0504d,#a23b38)}.ic.b{background:linear-gradient(#4a86c5,#2f6fb0)}
+ .ic.g{background:linear-gradient(#4f9d69,#2f8a5a)}.ic.o{background:linear-gradient(#d89a3c,#b7791f)}
+ .ic.p{background:linear-gradient(#8a6fc0,#6f55a8)}.ic.t{background:linear-gradient(#5aa0b0,#2f7f93)}
+ /* main */
+ .main{flex:1;display:grid;grid-template-columns:248px 1fr;min-height:0}
+ .explorer{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+ .extabs{display:flex;border-bottom:1px solid var(--line)}
+ .extab{flex:1;text-align:center;padding:7px 0;font-size:11.5px;cursor:pointer;color:#44566a;border-bottom:2px solid transparent}
+ .extab.on{color:#1b4e7e;font-weight:600;border-bottom-color:var(--acc);background:#fff}
+ .tree{overflow:auto;flex:1;padding:6px 0}
+ .grphd{padding:7px 12px 3px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:#6f7f95;font-weight:700}
+ .node{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 20px;cursor:pointer;font-size:12.5px;border-left:3px solid transparent}
+ .node:hover{background:#eaf1f8}
+ .node.on{background:var(--sel);border-left-color:var(--acc);font-weight:600;color:#1b4e7e}
+ .node .d{width:15px;height:15px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+ .node small{color:var(--mut);font-weight:400;font-size:10.5px}
+ .stage{position:relative;min-width:0;background:#dfe5ec}
+ iframe{width:100%;height:100%;border:none;background:#fff;display:none}
+ iframe.on{display:block}
+ /* home */
+ .home{position:absolute;inset:0;overflow:auto;padding:22px 26px;display:block}
+ .home.hide{display:none}
+ .home h1{margin:0 0 2px;font-size:20px;color:#1b4e7e}
+ .home .sub{color:var(--mut);margin:0 0 18px;font-size:12.5px}
+ .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef3f8;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:20px}
+ .flow .step{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 11px;font-size:11.5px;color:#34506c;cursor:pointer}
+ .flow .step:hover{border-color:var(--acc);background:var(--accbg)}
+ .flow .ar{color:var(--mut)}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+ .sec{font-size:13px;font-weight:700;color:#2b4a68;margin:18px 0 8px}
+ .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;transition:.12s;display:flex;gap:12px;align-items:flex-start}
+ .card:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,111,176,.14);transform:translateY(-1px)}
+ .card .ic{width:40px;height:40px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff}
+ .card h3{margin:0 0 3px;font-size:13.5px}
+ .card p{margin:0;font-size:11.5px;color:var(--mut);line-height:1.4}
+ .badge{font-size:9.5px;background:#eaf3ea;color:#2f8a5a;border:1px solid #bfe0c6;border-radius:4px;padding:0 5px;margin-left:6px;font-weight:600}
+ /* status */
+ .status{height:24px;background:linear-gradient(#f4f7fa,#e9eef4);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:16px;font-size:11px;color:var(--mut);flex:none}
+ .status .sp{flex:1}
+ .toolbtn{margin-left:auto;display:flex;gap:6px}
+ .stbtn{height:22px;border:1px solid #9bb0c6;background:#fff;border-radius:4px;padding:0 9px;font-size:11px;cursor:pointer;color:#30465d}
+ .stbtn:hover{background:#eef4fb;border-color:var(--acc)}
+ .stageHd{height:30px;background:#fff;border-bottom:1px solid var(--line);display:none;align-items:center;padding:0 12px;gap:10px;font-size:12px;color:#1b4e7e;font-weight:600}
+ .stageHd.on{display:flex}
+ .stageHd .sp{flex:1}
+ .stageHd .x{cursor:pointer;color:var(--mut);font-weight:400}.stageHd .x:hover{color:#c23b3b}
+ .stwrap{position:absolute;inset:0;display:flex;flex-direction:column}
+</style>
+</head>
+<body>
+ <div class="titlebar">
+   <span class="ico"></span><b>PEDAS-Foundation</b>
+   <span style="opacity:.8;font-size:11px">[통합 셸 · EXAMPLE Project]</span>
+   <span class="tag">복원판 (reverse-engineered)</span>
+   <span class="sp"></span>
+   <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x">✕</span>
+ </div>
+
+ <div class="menu">
+   <span class="mi on">Main Menu</span><span class="mi">Options</span><span class="mi">Help</span>
+ </div>
+
+ <div class="ribbon">
+   <div class="rgrp">
+     <div class="items">
+       <div class="rbtn" onclick="go('home')"><span class="ic t">▦</span><span class="cap">Model<br>Info</span></div>
+       <div class="rbtn" onclick="go('design')"><span class="ic r">⚙</span><span class="cap">Design<br>Criteria</span></div>
+       <div class="rbtn" onclick="go('equip')"><span class="ic b">▤</span><span class="cap">Equipment<br>Data</span></div>
+       <div class="rbtn" onclick="go('load')"><span class="ic o">∑</span><span class="cap">Load<br>Comb.</span></div>
+     </div><div class="gl">Input Option</div>
+   </div>
+   <div class="rgrp">
+     <div class="items">
+       <div class="rbtn" onclick="go('soil')"><span class="ic g">▣</span><span class="cap">Borehole<br>&amp; Soil</span></div>
+       <div class="rbtn" onclick="go('anchor')"><span class="ic b">◎</span><span class="cap">Anchor<br>Bolt</span></div>
+     </div><div class="gl">Data</div>
+   </div>
+   <div class="rgrp">
+     <div class="items">
+       <div class="rbtn" onclick="go('baseplate')"><span class="ic b">▥</span><span class="cap">Base<br>Plate</span></div>
+       <div class="rbtn" onclick="go('stability')"><span class="ic g">⟂</span><span class="cap">Stability<br>3D</span></div>
+       <div class="rbtn" onclick="go('rebar')"><span class="ic o">≣</span><span class="cap">Rebar<br>3D</span></div>
+       <div class="rbtn" onclick="go('quantity')"><span class="ic p">∛</span><span class="cap">Quantity<br>BM</span></div>
+     </div><div class="gl">Design / Report</div>
+   </div>
+ </div>
+
+ <div class="main">
+   <!-- Object Explorer -->
+   <div class="explorer">
+     <div class="extabs">
+       <div class="extab on" data-t="all">전체 모듈</div>
+       <div class="extab" data-t="flow">작업 순서</div>
+     </div>
+     <div class="tree" id="tree"></div>
+   </div>
+
+   <!-- Stage -->
+   <div class="stage">
+     <div class="stwrap">
+       <div class="stageHd" id="stageHd">
+         <span id="stageTitle"></span><span class="sp"></span>
+         <span class="x" onclick="go('home')">✕ 닫기 (홈으로)</span>
+       </div>
+       <div style="position:relative;flex:1;min-height:0">
+         <div class="home" id="home">
+           <h1>PEDAS-Foundation 통합 셸</h1>
+           <p class="sub">기초 설계 역설계 복원판 · 9개 모듈을 하나로 · 오프라인·로그인 불필요 · 입력값은 브라우저에 자동 저장되어 모듈 간 공유됩니다.</p>
+
+           <div class="flow">
+             <b style="color:#2b4a68;font-size:11.5px">권장 작업 순서 :</b>
+             <span class="step" onclick="go('design')">① 설계기준</span><span class="ar">→</span>
+             <span class="step" onclick="go('soil')">② 보링·토질</span><span class="ar">→</span>
+             <span class="step" onclick="go('equip')">③ 장비·하중</span><span class="ar">→</span>
+             <span class="step" onclick="go('load')">④ 하중조합</span><span class="ar">→</span>
+             <span class="step" onclick="go('anchor')">⑤ 앵커볼트</span><span class="ar">→</span>
+             <span class="step" onclick="go('baseplate')">⑥ 베이스플레이트</span><span class="ar">→</span>
+             <span class="step" onclick="go('stability')">⑦ 안정성</span><span class="ar">→</span>
+             <span class="step" onclick="go('rebar')">⑧ 철근</span><span class="ar">→</span>
+             <span class="step" onclick="go('quantity')">⑨ 물량</span>
+           </div>
+
+           <div class="sec">입력 (Input / Data)</div>
+           <div class="grid" id="cardsInput"></div>
+           <div class="sec">설계 · 계산 (Design / Report)</div>
+           <div class="grid" id="cardsCalc"></div>
+         </div>
+         <iframe id="stage" title="module"></iframe>
+       </div>
+     </div>
+   </div>
+ </div>
+
+ <div class="status">
+   <span>Project Name : <b style="color:#34506c">AROMATICS COMPLEX (예시)</b></span>
+   <span>Unit : PROCESS·UTILITY</span>
+   <span>Code : KDS 14 20 · ACI 318M-14</span>
+   <span class="sp"></span>
+   <span id="curMod">Module : Home</span>
+   <div class="toolbtn">
+     <button class="stbtn" onclick="openNew()">새 창으로 열기</button>
+     <button class="stbtn" onclick="clearAll()">입력 초기화</button>
+   </div>
+ </div>
+
+<script>
+const MOD={
+ design   :{t:'Design Criteria (설계기준)',  f:'PEDAS_DesignCriteria.html',      g:'input',ic:'r',sym:'⚙',d:'설계코드·소일베어링·활동/전도·안전율·부력 등 설계 전역 기준'},
+ equip    :{t:'Equipment Data (장비 입력)',  f:'PEDAS_EquipmentEdit.html',       g:'input',ic:'b',sym:'▤',d:'장비 8종·치수·Basic Load@COG·하중조합·앵커볼트 연결'},
+ load     :{t:'Load Combination (하중조합)', f:'PEDAS_EditLoadCombination.html', g:'input',ic:'o',sym:'∑',d:'ULS/SLS 조합·케이스별 계수·KDS/ACI 프리셋'},
+ soil     :{t:'Borehole & Soil Data (보링·토질)',f:'PEDAS_BoreholeSoilData.html',g:'input',ic:'g',sym:'▣',d:'다중 보링공·토질층 물성·해석법·측방 파라미터'},
+ anchor   :{t:'Anchor Bolt Detail (앵커볼트)',f:'PEDAS_AnchorBoltVV.html',       g:'input',ic:'b',sym:'◎',d:'수직용기 볼트원 배치·시작각/간격각·돌출/매입·실시간 도면'},
+ baseplate:{t:'Base Plate (베이스플레이트)', f:'PEDAS_BasePlate_Calculator.html',g:'calc', ic:'b',sym:'▥',d:'AISC CASE 1/2/3 모멘트 베이스플레이트·ASD/LRFD',badge:1},
+ stability:{t:'Stability (안정성 · 3D)',     f:'PEDAS_Stability_Calculator.html',g:'calc', ic:'g',sym:'⟂',d:'전도·활동·지지력(편심)·평면/단면/3D 실시간',badge:1},
+ rebar    :{t:'Rebar (철근 · 3D)',           f:'PEDAS_Rebar_Calculator.html',    g:'calc', ic:'o',sym:'≣',d:'KCI/KDS 휨철근·AsReq/AsMax·철근배근 3D (DB 8/8 검증)',badge:1},
+ quantity :{t:'Quantity / BM (물량 · 3D)',   f:'PEDAS_Foundation_Calculator.html',g:'calc',ic:'p',sym:'∛',d:'콘크리트/거푸집/그라우트/버림·형상별 3D (27기초 검증)',badge:1},
+};
+/* build tree */
+function buildTree(mode){
+ const t=document.getElementById('tree');
+ if(mode==='flow'){
+   const order=['design','soil','equip','load','anchor','baseplate','stability','rebar','quantity'];
+   t.innerHTML='<div class="grphd">작업 순서 (Workflow)</div>'+order.map((k,i)=>node(k,i+1)).join('');
+ }else{
+   const inp=Object.keys(MOD).filter(k=>MOD[k].g==='input');
+   const cal=Object.keys(MOD).filter(k=>MOD[k].g==='calc');
+   t.innerHTML='<div class="grphd">입력 · 데이터</div>'+inp.map(k=>node(k)).join('')+
+               '<div class="grphd">설계 · 계산</div>'+cal.map(k=>node(k)).join('');
+ }
+ hiliteTree();
+}
+function node(k,n){const m=MOD[k];
+ return `<div class="node" data-k="${k}" onclick="go('${k}')">
+   <span class="d ic ${m.ic}" style="color:transparent">.</span>
+   <span>${n?('<small>'+n+'.</small> '):''}${m.t}${m.badge?' <span class="badge">✓</span>':''}</span></div>`;}
+/* home cards */
+function buildCards(){
+ const ci=document.getElementById('cardsInput'), cc=document.getElementById('cardsCalc');
+ const card=k=>{const m=MOD[k];return `<div class="card" onclick="go('${k}')">
+   <span class="ic ${m.ic}">${m.sym}</span>
+   <div><h3>${m.t}${m.badge?'<span class="badge">검증</span>':''}</h3><p>${m.d}</p></div></div>`;};
+ ci.innerHTML=Object.keys(MOD).filter(k=>MOD[k].g==='input').map(card).join('');
+ cc.innerHTML=Object.keys(MOD).filter(k=>MOD[k].g==='calc').map(card).join('');
+}
+/* navigation */
+let curK='home';
+function go(k){
+ const fr=document.getElementById('stage'), home=document.getElementById('home'), hd=document.getElementById('stageHd');
+ if(k==='home'){ fr.classList.remove('on'); fr.removeAttribute('src'); home.classList.remove('hide'); hd.classList.remove('on');
+   curK='home'; document.getElementById('curMod').textContent='Module : Home'; hiliteTree(); return; }
+ const m=MOD[k]; if(!m)return;
+ home.classList.add('hide'); fr.src=m.f; fr.classList.add('on');
+ hd.classList.add('on'); document.getElementById('stageTitle').textContent=m.t;
+ curK=k; document.getElementById('curMod').textContent='Module : '+m.t; hiliteTree();
+}
+function hiliteTree(){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.dataset.k===curK));}
+function openNew(){ if(curK==='home'){window.open(location.href);return;} window.open(MOD[curK].f,'_blank'); }
+function clearAll(){ if(!confirm('모든 모듈의 입력값(localStorage)을 초기화할까요?'))return;
+ ['pedas_design_criteria','pedas_equipment','pedas_loadcomb','pedas_borehole','pedas_anchorVV'].forEach(k=>localStorage.removeItem(k));
+ const fr=document.getElementById('stage'); if(curK!=='home'){const s=fr.src;fr.src=s;} alert('초기화되었습니다.'); }
+/* explorer tabs */
+document.querySelector('.extabs').addEventListener('click',e=>{const t=e.target.closest('.extab');if(!t)return;
+ document.querySelectorAll('.extab').forEach(x=>x.classList.remove('on'));t.classList.add('on');buildTree(t.dataset.t);});
+/* init */
+buildTree('all'); buildCards(); go('home');
+</script>
+</body>
+</html>
