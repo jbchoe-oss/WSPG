@@ -74,6 +74,7 @@
             <option value="C">C — Pile Cap (말뚝전용 강성군)</option>
           </select></div>
         <div class="f"><label>Mesh (요소수) :</label><input type="number" id="nEl" value="40" step="4"></div>
+        <div class="f"><label>다방향 스트립 nX·nY :</label><input type="number" id="nStripX" value="1" step="1" min="1"><input type="number" id="nStripY" value="1" step="1" min="1"><span class="unit">폭 분할수</span></div>
         <div class="f pile-only"><label>말뚝 축강성 kp (kN/m) :</label><input type="number" id="kp" value="200000" step="10000"></div>
         <div class="note" id="methInfo"></div>
       </div>
@@ -83,6 +84,7 @@
         <div class="f"><label>Ly : Y길이 (m)</label><input type="number" id="Ly" value="3.0" step="0.1"></div>
         <div class="f"><label>hf : 두께 (m)</label><input type="number" id="hf" value="0.8" step="0.05"></div>
         <div class="f"><label>기둥폭 cx×cy (m)</label><input type="number" id="cx" value="0.8" step="0.05"><input type="number" id="cy" value="0.8" step="0.05"></div>
+        <div class="f"><label>피복 cover (m, 펀칭 d)</label><input type="number" id="cover" value="0.1" step="0.01"></div>
       </div>
 
       <div class="gb"><span class="cap">Material / Soil</span>
@@ -195,9 +197,9 @@ function solveRigid(L,b,downLoads,selfUDL,qEnds){
 function Ec_auto(){return 8500*Math.cbrt(N('fck')+8);}
 
 /* ---------------- strip dispatch by method ---------------- */
-function stripSolve(dir, peds, piles){
+function stripSolve(dir, peds, piles, bOverride){
   const Lx=N('Lx'),Ly=N('Ly'),hf=N('hf'),m=$('method').value;
-  const L=dir==='X'?Lx:Ly, b=dir==='X'?Ly:Lx;
+  const L=dir==='X'?Lx:Ly, b=bOverride||(dir==='X'?Ly:Lx);
   const Ec=($('Ec').value>0?N('Ec'):Ec_auto())*1000, I=b*hf**3/12, EI=Ec*I;
   const ks=N('ks'), selfUDL=$('selfW').checked?N('gc')*hf*b:0, nEl=Math.max(10,Math.round(N('nEl')));
   const ax=p=>dir==='X'?+p.X:+p.Y;
@@ -241,6 +243,66 @@ function designM(res, peds, dir){
   return {bot:Mpos/res.b, top:Math.abs(Mneg)/res.b, MposTot:Mpos, MnegTot:Mneg, faces, critX:atX};
 }
 
+/* ---------------- 다방향 스트립 (mat을 폭방향 N개 설계스트립으로 분할) ---------------- */
+function stripsFor(dir, peds, piles, n){
+  // dir 'X' → 스트립은 X방향 길이, Y를 n등분한 band / dir 'Y' → 반대
+  const Lx=N('Lx'),Ly=N('Ly');
+  const perp = dir==='X'? Ly : Lx;            // 분할되는 폭
+  const perpOf = p => dir==='X'? +p.Y : +p.X; // band 판정 좌표
+  const w = perp/n, out=[];
+  for(let j=0;j<n;j++){
+    const lo=j*w, hi=(j+1)*w, mid=(lo+hi)/2;
+    const inBand = v => v>=lo-1e-9 && (v<hi-1e-9 || j===n-1);
+    const bp = peds.filter(p=>inBand(perpOf(p)));
+    const bl = piles.filter(p=>inBand(perpOf(p)));
+    const res = stripSolve(dir, bp, bl, w);
+    const dm = designM(res, bp, dir);
+    out.push({band:j+1, lo:+lo.toFixed(2), hi:+hi.toFixed(2), mid:+mid.toFixed(2), w:+w.toFixed(3),
+      nPed:bp.length, nPile:bl.length, res, dm});
+  }
+  return out;
+}
+function govAcrossStrips(strips){ // 스트립 포락
+  let g={bot:0,top:0}; strips.forEach(s=>{if(s.dm.bot>g.bot)g.bot=s.dm.bot; if(s.dm.top>g.top)g.top=s.dm.top;});
+  return g;
+}
+
+/* ---------------- 펀칭전단 (2방향 전단, d/2 임계둘레 · ACI318M/KDS) ---------------- */
+function pileReactions2D(piles,Fz,Mx,My,cenX,cenY){
+  const n=piles.length; if(!n)return [];
+  const sx2=piles.reduce((a,p)=>a+(+p.X-cenX)**2,0)||1e-9, sy2=piles.reduce((a,p)=>a+(+p.Y-cenY)**2,0)||1e-9;
+  return piles.map(p=>({X:+p.X,Y:+p.Y,R:Fz/n + My*(+p.X-cenX)/sx2 + Mx*(+p.Y-cenY)/sy2}));
+}
+function punchCheck(ped, piles, Fz, Mx, My){
+  const Lx=N('Lx'),Ly=N('Ly'),hf=N('hf'),cover=N('cover'),fck=N('fck');
+  const c1=N('cx'), c2=N('cy'), d=Math.max(0.05,hf-cover);
+  const X=+ped.X, Y=+ped.Y, hbx=(c1+d)/2, hby=(c2+d)/2;
+  // 임계둘레 b0 — mat 경계 밖으로 나가는 변은 자유단(제외)
+  const leftIn=(X-hbx)>=-1e-6, rightIn=(X+hbx)<=Lx+1e-6, botIn=(Y-hby)>=-1e-6, topIn=(Y+hby)<=Ly+1e-6;
+  let b0=0; if(leftIn)b0+=(c2+d); if(rightIn)b0+=(c2+d); if(botIn)b0+=(c1+d); if(topIn)b0+=(c1+d);
+  const nFree=[leftIn,rightIn,botIn,topIn].filter(v=>!v).length;
+  const loc= nFree===0?'내부':(nFree===1?'단부':'모서리'), alphaS= nFree===0?40:(nFree===1?30:20);
+  // 임계면 내부 면적 (mat 내로 클립)
+  const ax0=Math.max(0,X-hbx), ax1=Math.min(Lx,X+hbx), ay0=Math.max(0,Y-hby), ay1=Math.min(Ly,Y+hby);
+  const area=Math.max(0,(ax1-ax0))*Math.max(0,(ay1-ay0));
+  // 전단력 Vu
+  let Vu;
+  const m=$('method').value;
+  if(m==='B'||m==='C'){ // 말뚝캡: 임계면 내부 말뚝반력 제외
+    const pr=pileReactions2D(piles,Fz,Mx,My,Lx/2,Ly/2);
+    const inside=pr.filter(p=>p.X>ax0-1e-6&&p.X<ax1+1e-6&&p.Y>ay0-1e-6&&p.Y<ay1+1e-6).reduce((a,p)=>a+p.R,0);
+    Vu=Fz-inside;
+  }else{ // 얕은기초: 순지반압 q 제외
+    const q=Fz/(Lx*Ly); Vu=Fz - q*area;
+  }
+  // 콘크리트 2방향 전단강도 vc (MPa) — ACI318M 최소값, λ=1
+  const beta=Math.max(c1,c2)/Math.min(c1,c2);
+  const vc=Math.min(0.33, 0.17*(1+2/beta), 0.083*(alphaS*d/b0+2))*Math.sqrt(fck);
+  const phi=0.75, phiVc=phi*vc*b0*d*1000; // kN
+  return {d:+d.toFixed(3), b0:+b0.toFixed(3), loc, Vu:+Vu.toFixed(1), vc:+vc.toFixed(3),
+    phiVc:+phiVc.toFixed(1), ratio:+(Vu/phiVc).toFixed(3), ok:Vu<=phiVc};
+}
+
 /* ---------------- diagram ---------------- */
 function plot(x,y,color,label,unit,marks){
   const W=440,H=150,m=26,L=x[x.length-1]||1;
@@ -269,24 +331,53 @@ function syncTables(){ // read DOM inputs → arrays
 }
 function marksFor(dir){const ax=p=>dir==='X'?+p.X:+p.Y;
   return PEDS.map(p=>({x:ax(p),t:p.name,c:'#c23b3b'})).concat(($('method').value==='B'||$('method').value==='C')?PILES.map(p=>({x:ax(p),t:p.name,c:'#2f6fb0'})):[]);}
+function punchPanel(peds, title){
+  const m=$('method').value, piles=(m==='B'||m==='C')?PILES:[];
+  let h='<div class="sec" style="margin-top:14px">펀칭전단 (2방향 전단, d/2 임계둘레) — '+title+'</div>';
+  h+='<table><tr><th>페데스탈</th><th>위치</th><th>d (m)</th><th>b₀ (m)</th><th>Vu (kN)</th><th>vc (MPa)</th><th>φVc (kN)</th><th>Vu/φVc</th><th>판정</th></tr>';
+  peds.forEach(p=>{const r=punchCheck(p,piles,+p.Fz,+p.Mx,+p.My);
+    const g=r.ok?'':' style="background:#f6e4e4;font-weight:600"';
+    h+='<tr'+g+'><td class="l">'+p.name+'</td><td>'+r.loc+'</td><td>'+r.d+'</td><td>'+r.b0+'</td><td>'+r.Vu+'</td><td>'+r.vc+'</td><td>'+r.phiVc+'</td><td>'+r.ratio+'</td><td>'+(r.ok?'<span style="color:#2b7a3a">OK</span>':'<span style="color:#c23b3b">NG</span>')+'</td></tr>';});
+  h+='</table><div class="note">d=hf−피복('+N('cover')+'m) · αs=내부40/단부30/모서리20 · vc=min(0.33, 0.17(1+2/β), 0.083(αs·d/b₀+2))·√fck, φ=0.75 (ACI318M/KDS). Vu='+(($('method').value==='B'||$('method').value==='C')?'ΣFz−임계면내 말뚝반력':'ΣFz−순지반압q·임계면적')+'.</div>';
+  return h;
+}
 function runOne(){
   syncTables();
+  const nSX=Math.max(1,Math.round(N('nStripX')||1)), nSY=Math.max(1,Math.round(N('nStripY')||1));
+  const multi = nSX>1 || nSY>1;
   const X=stripSolve('X',PEDS,PILES), Y=stripSolve('Y',PEDS,PILES);
   const dX=designM(X,PEDS,'X'), dY=designM(Y,PEDS,'Y');
   const mName={A_BEF:'A · Shallow BEF',A_RIG:'A · Shallow Rigid',B:'B · Pile+Soil FEM',C:'C · Pile-only'}[$('method').value];
-  let h='<div class="sec">현재상태 해석 — '+mName+'</div>';
+  let h='<div class="sec">현재상태 해석 — '+mName+(multi?' <span class="badge">다방향 '+nSX+'×'+nSY+' 스트립</span>':'')+'</div>';
   h+='<div class="note">평형검증: Σ반력 X='+X.sumR.toFixed(1)+' / Y='+Y.sumR.toFixed(1)+' kN (≈ ΣFz '+PEDS.reduce((a,p)=>a+p.Fz,0).toFixed(1)+')</div>';
   if(X.pr&&X.pr.length){h+='<div class="note">말뚝반력 X: '+X.pr.map(p=>p.R.toFixed(0)).join(' / ')+' kN</div>';}
   h+='<div class="diag">';
-  h+='<div class="card"><h4>X-strip SFD</h4>'+plot(X.xi,X.V,'#2f6fb0','V','kN',marksFor('X'))+'</div>';
-  h+='<div class="card"><h4>X-strip BMD</h4>'+plot(X.xi,X.M,'#c23b3b','M','kN·m',marksFor('X'))+'</div>';
-  h+='<div class="card"><h4>Y-strip SFD</h4>'+plot(Y.xi,Y.V,'#2f6fb0','V','kN',marksFor('Y'))+'</div>';
-  h+='<div class="card"><h4>Y-strip BMD</h4>'+plot(Y.xi,Y.M,'#c23b3b','M','kN·m',marksFor('Y'))+'</div></div>';
-  h+='<table><tr><th>방향</th><th>L×b (m)</th><th>+M bot (kN·m/m)</th><th>−M top (kN·m/m)</th><th>기둥전면 M (kN·m)</th></tr>';
+  h+='<div class="card"><h4>X-strip SFD (전폭)</h4>'+plot(X.xi,X.V,'#2f6fb0','V','kN',marksFor('X'))+'</div>';
+  h+='<div class="card"><h4>X-strip BMD (전폭)</h4>'+plot(X.xi,X.M,'#c23b3b','M','kN·m',marksFor('X'))+'</div>';
+  h+='<div class="card"><h4>Y-strip SFD (전폭)</h4>'+plot(Y.xi,Y.V,'#2f6fb0','V','kN',marksFor('Y'))+'</div>';
+  h+='<div class="card"><h4>Y-strip BMD (전폭)</h4>'+plot(Y.xi,Y.M,'#c23b3b','M','kN·m',marksFor('Y'))+'</div></div>';
   const faceTxt=d=>d.faces.length? d.faces.map(f=>f.x+'m:'+f.m).join(' · '):'–';
-  h+='<tr><td>X</td><td>'+X.L.toFixed(2)+'×'+X.b.toFixed(2)+'</td><td>'+dX.bot.toFixed(1)+'</td><td>'+dX.top.toFixed(1)+'</td><td style="font-size:10.5px">'+faceTxt(dX)+'</td></tr>';
-  h+='<tr><td>Y</td><td>'+Y.L.toFixed(2)+'×'+Y.b.toFixed(2)+'</td><td>'+dY.bot.toFixed(1)+'</td><td>'+dY.top.toFixed(1)+'</td><td style="font-size:10.5px">'+faceTxt(dY)+'</td></tr></table>';
+  if(!multi){
+    h+='<table><tr><th>방향</th><th>L×b (m)</th><th>+M bot (kN·m/m)</th><th>−M top (kN·m/m)</th><th>기둥전면 M (kN·m)</th></tr>';
+    h+='<tr><td>X</td><td>'+X.L.toFixed(2)+'×'+X.b.toFixed(2)+'</td><td>'+dX.bot.toFixed(1)+'</td><td>'+dX.top.toFixed(1)+'</td><td style="font-size:10.5px">'+faceTxt(dX)+'</td></tr>';
+    h+='<tr><td>Y</td><td>'+Y.L.toFixed(2)+'×'+Y.b.toFixed(2)+'</td><td>'+dY.bot.toFixed(1)+'</td><td>'+dY.top.toFixed(1)+'</td><td style="font-size:10.5px">'+faceTxt(dY)+'</td></tr></table>';
+  }else{
+    const sX=stripsFor('X',PEDS,PILES,nSX), sY=stripsFor('Y',PEDS,PILES,nSY);
+    const gX=govAcrossStrips(sX), gY=govAcrossStrips(sY);
+    const bandTbl=(ss,dir)=>{let t='<table><tr><th>'+dir+'-스트립</th><th>'+(dir==='X'?'Y':'X')+'밴드(m)</th><th>b(m)</th><th>페데스탈</th><th>+M bot</th><th>−M top</th><th>기둥전면 M</th></tr>';
+      const g=dir==='X'?gX:gY;
+      ss.forEach(s=>{const isg=(s.dm.bot===g.bot&&g.bot>0)||(s.dm.top===g.top&&g.top>0);
+        t+='<tr'+(isg?' style="background:#eaf3ea;font-weight:600"':'')+'><td>'+s.band+'</td><td>'+s.lo+'~'+s.hi+'</td><td>'+s.w+'</td><td>'+(s.nPed||'–')+(s.nPile?('/말뚝'+s.nPile):'')+'</td><td>'+s.dm.bot.toFixed(1)+'</td><td>'+s.dm.top.toFixed(1)+'</td><td style="font-size:10px">'+faceTxt(s.dm)+'</td></tr>';});
+      return t+'</table>';};
+    h+='<div class="sec" style="margin-top:12px">X방향 설계스트립 ('+nSX+'분할, Y폭 밴드별)</div>'+bandTbl(sX,'X');
+    h+='<div class="sec" style="margin-top:12px">Y방향 설계스트립 ('+nSY+'분할, X폭 밴드별)</div>'+bandTbl(sY,'Y');
+    h+='<div class="gov"><h4>스트립 포락 설계모멘트</h4><div class="kv">'+
+      '<div>Mbot-X <b>'+gX.bot.toFixed(1)+'</b></div><div>Mbot-Y <b>'+gY.bot.toFixed(1)+'</b></div>'+
+      '<div>Mtop-X <b>'+gX.top.toFixed(1)+'</b></div><div>Mtop-Y <b>'+gY.top.toFixed(1)+'</b></div></div>'+
+      '<div class="note" style="color:#9fb3c8;margin-top:6px">각 밴드를 폭방향 트리뷰터리 설계스트립(1m폭 환산)으로 독립 해석한 포락값. 기둥열이 몰린 밴드는 전폭평균보다 단위폭 모멘트가 커짐(ACI column-strip 집중) — 정상.</div></div>';
+  }
   h+='<div class="note">※ 설계모멘트는 <b>기둥 전면(face) 임계단면</b> 기준 — 기둥폭 cx='+N('cx')+'·cy='+N('cy')+'m 내부 첨두는 제외하고 전면·스팬값을 포락(ACI/KDS).</div>';
+  h+=punchPanel(PEDS,'현재상태');
   $('out').innerHTML=h;
 }
 function busCombined(){try{const o=JSON.parse(localStorage.getItem('pedas_combined'));
@@ -295,20 +386,29 @@ function runAll(){
   syncTables();
   const rows=busCombined();
   if(!rows||!rows.length){alert('저장된 하중조합이 없습니다.\nLoad Combination 에서 저장(OK)하세요.');return;}
+  const nSX=Math.max(1,Math.round(N('nStripX')||1)), nSY=Math.max(1,Math.round(N('nStripY')||1));
+  const multi=nSX>1||nSY>1;
   const baseFz=PEDS.reduce((a,p)=>a+p.Fz,0)||1;
-  const env={mBotX:0,mTopX:0,mBotY:0,mTopY:0}; const tbl=[]; let gov={combo:null,maxM:-1};
+  const env={mBotX:0,mTopX:0,mBotY:0,mTopY:0}; const tbl=[]; let gov={combo:null,maxM:-1,peds:null};
   rows.forEach(r=>{
     const cFz=Math.abs(+r.fz||+r.Z||0), cMx=+r.mx||+r.MX||0, cMy=+r.my||+r.MY||0;
     if(cFz<1e-6)return;
     let peds;
     if(PEDS.length===1){ peds=[{...PEDS[0],Fz:cFz,Mx:cMx,My:cMy}]; }   // 단일: 조합값 치환(정확)
     else { const s=cFz/baseFz; peds=PEDS.map(p=>({...p,Fz:p.Fz*s,Mx:p.Mx*s,My:p.My*s})); } // 다중: 비례
-    const X=stripSolve('X',peds,PILES), Y=stripSolve('Y',peds,PILES);
-    const dX=designM(X,peds,'X'),dY=designM(Y,peds,'Y'), mmax=Math.max(dX.bot,dX.top,dY.bot,dY.top);
-    tbl.push({name:r.name||'U',Fz:cFz,mBotX:dX.bot,mTopX:dX.top,mBotY:dY.bot,mTopY:dY.top});
-    env.mBotX=Math.max(env.mBotX,dX.bot);env.mTopX=Math.max(env.mTopX,dX.top);
-    env.mBotY=Math.max(env.mBotY,dY.bot);env.mTopY=Math.max(env.mTopY,dY.top);
-    if(mmax>gov.maxM)gov={combo:r.name||'U',maxM:mmax};
+    let dXbot,dXtop,dYbot,dYtop;
+    if(multi){
+      const gX=govAcrossStrips(stripsFor('X',peds,PILES,nSX)), gY=govAcrossStrips(stripsFor('Y',peds,PILES,nSY));
+      dXbot=gX.bot;dXtop=gX.top;dYbot=gY.bot;dYtop=gY.top;
+    }else{
+      const dX=designM(stripSolve('X',peds,PILES),peds,'X'),dY=designM(stripSolve('Y',peds,PILES),peds,'Y');
+      dXbot=dX.bot;dXtop=dX.top;dYbot=dY.bot;dYtop=dY.top;
+    }
+    const mmax=Math.max(dXbot,dXtop,dYbot,dYtop);
+    tbl.push({name:r.name||'U',Fz:cFz,mBotX:dXbot,mTopX:dXtop,mBotY:dYbot,mTopY:dYtop});
+    env.mBotX=Math.max(env.mBotX,dXbot);env.mTopX=Math.max(env.mTopX,dXtop);
+    env.mBotY=Math.max(env.mBotY,dYbot);env.mTopY=Math.max(env.mTopY,dYtop);
+    if(mmax>gov.maxM)gov={combo:r.name||'U',maxM:mmax,peds};
   });
   render(tbl,gov,env); exportBus(gov,env);
 }
@@ -322,6 +422,7 @@ function render(tbl,gov,env){
     '<div>지배 <b>'+gov.combo+'</b></div><div>Mbot-X <b>'+env.mBotX.toFixed(1)+'</b></div><div>Mbot-Y <b>'+env.mBotY.toFixed(1)+'</b></div>'+
     '<div>Mtop-X <b>'+env.mTopX.toFixed(1)+'</b></div><div>Mtop-Y <b>'+env.mTopY.toFixed(1)+'</b></div></div>'+
     '<div class="note" style="color:#9fb3c8;margin-top:6px">pedas_design_moments 버스 저장됨.</div></div>';
+  if(gov&&gov.peds) h+=punchPanel(gov.peds,'지배조합 '+gov.combo);
   $('out').innerHTML=h;
 }
 function exportBus(gov,env){
