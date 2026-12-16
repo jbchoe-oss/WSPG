@@ -9,21 +9,21 @@
    --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;--ok:#1f8a4c;--ng:#c23b3b;}
  *{box-sizing:border-box}html,body{margin:0}
  body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12.5px;color:var(--txt);background:#9fb0c4;display:flex;justify-content:center;padding:12px}
- .dialog{width:1120px;max-width:100%;background:var(--win);border:1px solid #6d7d90;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden}
+ .dialog{width:1180px;max-width:100%;background:var(--win);border:1px solid #6d7d90;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden}
  .titlebar{height:34px;background:linear-gradient(#3b6ea5,#2f5c8a);color:#fff;display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:13px;gap:8px}
  .titlebar .ico{width:16px;height:16px;background:#9fd0a8;border-radius:2px;box-shadow:inset 0 0 0 2px #4f9e62}
  .titlebar .sp{flex:1}.tag{font-size:10.5px;color:#fff;background:#2f8a5a;border-radius:3px;padding:1px 6px;font-weight:600}
  .titlebar .wbtn{width:26px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#dce9f7}
  .titlebar .wbtn.x:hover{background:#c23b3b;color:#fff;cursor:pointer}
- .body{display:grid;grid-template-columns:320px 1fr}
- .left{padding:12px 14px;overflow:auto;max-height:76vh;border-right:1px solid var(--line);background:var(--panel)}
- .right{padding:12px 14px;overflow:auto;max-height:76vh}
+ .body{display:grid;grid-template-columns:360px 1fr}
+ .left{padding:12px 14px;overflow:auto;max-height:78vh;border-right:1px solid var(--line);background:var(--panel)}
+ .right{padding:12px 14px;overflow:auto;max-height:78vh}
  .gb{border:1px solid var(--line);border-radius:4px;background:var(--grp);margin:0 0 12px;padding:11px;position:relative}
  .gb>.cap{position:absolute;top:-9px;left:10px;background:var(--grp);padding:0 6px;font-weight:600;color:#2b4a68;font-size:12px}
  .f{display:flex;align-items:center;gap:7px;margin:6px 0}
- .f label{color:var(--mut);width:172px;font-size:11.5px}
+ .f label{color:var(--mut);width:150px;font-size:11.5px}
  input[type=number],select{height:25px;border:1px solid var(--line);border-radius:3px;padding:2px 7px;background:#fff;color:var(--txt);font-size:12.5px}
- input[type=number]{text-align:right;width:84px}
+ input[type=number]{text-align:right;width:80px}
  input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
  .unit{color:var(--mut);font-size:10.5px}
  .btn{height:27px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:4px;padding:0 12px;font-size:12px;cursor:pointer;color:#1d2733}
@@ -32,9 +32,10 @@
  .btn.p{background:linear-gradient(#4a86c5,#2f6fb0);color:#fff;border-color:#2b5f96;font-weight:600}
  .btn.g{background:linear-gradient(#49a06a,#2f8a5a);color:#fff;border-color:#277a4e;font-weight:600}
  table{border-collapse:collapse;width:100%;font-size:11.5px;margin:4px 0}
- th,td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+ th,td{border:1px solid var(--line);padding:3px 5px;text-align:center}
  th{background:var(--hd);color:#1d3a5a;font-weight:600}
  td.l{text-align:left}
+ table.grid input{width:52px;height:22px;text-align:right;border:1px solid var(--line2)}
  .ok{color:var(--ok);font-weight:700}.ng{color:var(--ng);font-weight:700}
  .sec{font-weight:700;color:#1d3a5a;margin:10px 0 5px;border-left:4px solid #2f6fb0;padding-left:7px}
  .diag{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -51,63 +52,72 @@
  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263445;color:#fff;padding:9px 16px;border-radius:6px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;white-space:pre-line;text-align:center}
  .toast.show{opacity:1}
  .badge{font-size:10px;background:#eaf3ea;color:#2f8a5a;border:1px solid #bfe0c6;border-radius:3px;padding:1px 6px;margin-left:6px}
+ .tbtn{cursor:pointer;color:#2f6fb0;font-weight:700}
+ .pile-only{display:none}
 </style>
 </head>
 <body>
 <div class="dialog">
   <div class="titlebar"><span class="ico"></span><span>Foundation Strip FEM — Moment Calculation</span>
-    <span class="tag">PEDAS 복원판 · Beam-on-Elastic-Foundation</span><span class="sp"></span>
+    <span class="tag">PEDAS 복원판 · Multi-Pedestal · Pile · Method A/B/C</span><span class="sp"></span>
     <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span></div>
 
   <div class="body">
     <!-- INPUTS -->
     <div class="left">
-      <div class="gb"><span class="cap">Analysis Method</span>
+      <div class="gb"><span class="cap">Shear-Moment Method</span>
         <div class="f"><label>Method :</label>
-          <select id="method">
-            <option value="BEF">Flexible — BEF FEM (Winkler)</option>
-            <option value="RIGID">Rigid — 선형지반압 (ACI 강성법)</option>
+          <select id="method" onchange="onMethod()">
+            <option value="A_BEF">A — Shallow 소일 (BEF Winkler)</option>
+            <option value="A_RIG">A — Shallow 소일 (Rigid 선형압)</option>
+            <option value="B">B — Pile Cap (말뚝+소일 FEM)</option>
+            <option value="C">C — Pile Cap (말뚝전용 강성군)</option>
           </select></div>
-        <div class="f"><label>Mesh (요소수/스트립) :</label><input type="number" id="nEl" value="24" step="2"></div>
-        <div class="note">BEF: Hermite 보요소 + Winkler 기초행렬로 K·u=F 직접해.<br>Rigid: 등분포/사다리꼴 지반압 → 폐형식 캔틸레버.</div>
+        <div class="f"><label>Mesh (요소수) :</label><input type="number" id="nEl" value="40" step="4"></div>
+        <div class="f pile-only"><label>말뚝 축강성 kp (kN/m) :</label><input type="number" id="kp" value="200000" step="10000"></div>
+        <div class="note" id="methInfo"></div>
       </div>
 
       <div class="gb"><span class="cap">Geometry (기초 제원)</span>
-        <div class="f"><label>Lx : X방향 길이 (m)</label><input type="number" id="Lx" value="3.0" step="0.1"></div>
-        <div class="f"><label>Ly : Y방향 길이 (m)</label><input type="number" id="Ly" value="3.0" step="0.1"></div>
-        <div class="f"><label>hf : 기초 두께 (m)</label><input type="number" id="hf" value="0.7" step="0.05"></div>
-        <div class="f"><label>페데스탈 폭 cx (m)</label><input type="number" id="cx" value="0.8" step="0.05"></div>
-        <div class="f"><label>페데스탈 폭 cy (m)</label><input type="number" id="cy" value="0.8" step="0.05"></div>
+        <div class="f"><label>Lx : X길이 (m)</label><input type="number" id="Lx" value="5.0" step="0.1"></div>
+        <div class="f"><label>Ly : Y길이 (m)</label><input type="number" id="Ly" value="3.0" step="0.1"></div>
+        <div class="f"><label>hf : 두께 (m)</label><input type="number" id="hf" value="0.8" step="0.05"></div>
+        <div class="f"><label>기둥폭 cx×cy (m)</label><input type="number" id="cx" value="0.8" step="0.05"><input type="number" id="cy" value="0.8" step="0.05"></div>
       </div>
 
       <div class="gb"><span class="cap">Material / Soil</span>
         <div class="f"><label>fck (MPa)</label><input type="number" id="fck" value="24" step="1"></div>
-        <div class="f"><label>Ec (MPa, 자동)</label><input type="number" id="Ec" value="0" step="100"><span class="unit">0=자동</span></div>
-        <div class="f"><label>ks : 지반반력계수 (kN/㎥)</label><input type="number" id="ks" value="30000" step="1000"></div>
-        <div class="f"><label>γc (kN/㎥)</label><input type="number" id="gc" value="24" step="1"></div>
-        <div class="f"><label><input type="checkbox" id="selfW"> 자중 포함</label></div>
+        <div class="f"><label>Ec (MPa, 0=자동)</label><input type="number" id="Ec" value="0" step="100"></div>
+        <div class="f"><label>ks (kN/㎥)</label><input type="number" id="ks" value="30000" step="1000"></div>
+        <div class="f"><label>γc (kN/㎥)</label><input type="number" id="gc" value="24" step="1"><label style="width:auto"><input type="checkbox" id="selfW"> 자중</label></div>
       </div>
 
-      <div class="gb"><span class="cap">Load (단일조합 직접입력)</span>
-        <div class="f"><label>Fz (kN, ↓+)</label><input type="number" id="Fz" value="2000" step="10"></div>
-        <div class="f"><label>Mx (kN·m)</label><input type="number" id="Mx" value="0" step="10"></div>
-        <div class="f"><label>My (kN·m)</label><input type="number" id="My" value="0" step="10"></div>
-        <button class="btn p" style="width:100%;margin-top:4px" onclick="runOne()">▶ 단일조합 해석</button>
+      <div class="gb"><span class="cap">Pedestals (기둥/장비) <span class="tbtn" style="float:right" onclick="addPed()">+ 추가</span></span>
+        <table class="grid" id="pedTbl"><thead><tr><th>Name</th><th>X(m)</th><th>Y(m)</th><th>Fz(kN)</th><th>Mx</th><th>My</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="note">Fz 하향+, 위치는 기초 좌하단(0,0) 기준. 전조합 산정 시 단일 페데스탈이면 조합값으로 치환, 다중이면 수직하중 비례 스케일.</div>
+      </div>
+
+      <div class="gb pile-only"><span class="cap">Piles (말뚝) <span class="tbtn" style="float:right" onclick="addPile()">+ 추가</span></span>
+        <table class="grid" id="pileTbl"><thead><tr><th>Name</th><th>X(m)</th><th>Y(m)</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="note">말뚝반력은 강성 말뚝군식 R=Fz/n±M·e/Σe² 로 산정(C), B는 점스프링 kp.</div>
       </div>
 
       <button class="btn sm" style="width:100%;margin-bottom:6px" onclick="pullBus()">⟲ 버스에서 제원·지반 불러오기</button>
-      <button class="btn g" style="width:100%" onclick="runAll()">▶ 하중조합 전조합 모멘트 산정</button>
+      <div style="display:flex;gap:6px">
+        <button class="btn p" style="flex:1" onclick="runOne()">▶ 현재상태 해석</button>
+        <button class="btn g" style="flex:1" onclick="runAll()">▶ 전조합 산정</button>
+      </div>
     </div>
 
     <!-- RESULTS -->
     <div class="right" id="out">
-      <div class="note">좌측에서 <b>단일조합 해석</b> 또는 <b>전조합 산정</b>을 실행하세요.
-      전조합 산정 시 지배 설계모멘트가 <code>pedas_design_moments</code> 버스로 Rebar에 전달됩니다.</div>
+      <div class="note">좌측에서 Method·제원·페데스탈(·말뚝)을 설정하고 <b>현재상태 해석</b> 또는 <b>전조합 산정</b>을 실행하세요.
+      전조합 산정 시 지배 설계모멘트가 <code>pedas_design_moments</code> 로 Rebar 에 전달됩니다.</div>
     </div>
   </div>
 
   <div class="footer">
-    <span class="note">Σ지반반력 = ΣFz 평형으로 해 검증 · dM/dz=V 정합</span><span class="sp"></span>
+    <span class="note">평형: Σ반력=ΣFz · dM/dz=V · 임계=기둥면 포락</span><span class="sp"></span>
     <button class="btn p" onclick="runAll();closeDlg()">OK</button>
     <button class="btn" onclick="closeDlg()">Close</button>
   </div>
@@ -116,220 +126,221 @@
 
 <script>
 const $=id=>document.getElementById(id), N=id=>parseFloat($(id).value)||0;
+let PEDS=[{name:'P1',X:2.5,Y:1.5,Fz:2000,Mx:0,My:0}];
+let PILES=[{name:'PL1',X:0.8,Y:1.5},{name:'PL2',X:4.2,Y:1.5}];
 
-/* ---------- BEF solver (Hermite beam + Winkler consistent matrix) ---------- */
-function solveBEF(L, EI, kf, nEl, pointLoads, nodalMoments, wUDL){
-  const nN=nEl+1, nd=2*nN, dx=L/nEl, le=dx;
-  const K=Array.from({length:nd},()=>new Float64Array(nd)), F=new Float64Array(nd);
-  const b=EI/(le*le*le);
-  const Kb=[[12*b,6*le*b,-12*b,6*le*b],[6*le*b,4*le*le*b,-6*le*b,2*le*le*b],
-            [-12*b,-6*le*b,12*b,-6*le*b],[6*le*b,2*le*le*b,-6*le*b,4*le*le*b]];
+/* ---------------- FEM core (validated) ---------------- */
+function gauss(A,bb){const n=bb.length,M=A.map((r,i)=>Float64Array.from([...r,bb[i]]));
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+    [M[c],M[p]]=[M[p],M[c]];const d=M[c][c]||1e-12;for(let j=c;j<=n;j++)M[c][j]/=d;
+    for(let r=0;r<n;r++){if(r===c)continue;const fc=M[r][c];for(let j=c;j<=n;j++)M[r][j]-=fc*M[c][j];}}
+  return M.map(r=>r[n]);}
+function solveBEF(L,EI,kf,nEl,pointLoads,nodalMoments,wUDL,pileSprings){
+  const nN=nEl+1,nd=2*nN,dx=L/nEl,le=dx;
+  const K=Array.from({length:nd},()=>new Float64Array(nd)),F=new Float64Array(nd);
+  const bb=EI/(le*le*le);
+  const Kb=[[12*bb,6*le*bb,-12*bb,6*le*bb],[6*le*bb,4*le*le*bb,-6*le*bb,2*le*le*bb],[-12*bb,-6*le*bb,12*bb,-6*le*bb],[6*le*bb,2*le*le*bb,-6*le*bb,4*le*le*bb]];
   const f=kf*le/420;
-  const Kf=[[156*f,22*le*f,54*f,-13*le*f],[22*le*f,4*le*le*f,13*le*f,-3*le*le*f],
-            [54*f,13*le*f,156*f,-22*le*f],[-13*le*f,-3*le*le*f,-22*le*f,4*le*le*f]];
+  const Kf=[[156*f,22*le*f,54*f,-13*le*f],[22*le*f,4*le*le*f,13*le*f,-3*le*le*f],[54*f,13*le*f,156*f,-22*le*f],[-13*le*f,-3*le*le*f,-22*le*f,4*le*le*f]];
   for(let e=0;e<nEl;e++){const m=[2*e,2*e+1,2*e+2,2*e+3];
     for(let i=0;i<4;i++)for(let j=0;j<4;j++)K[m[i]][m[j]]+=Kb[i][j]+Kf[i][j];
-    if(wUDL){ // consistent nodal load for UDL w (down+)
-      F[m[0]]+=wUDL*le/2; F[m[1]]+=wUDL*le*le/12; F[m[2]]+=wUDL*le/2; F[m[3]]+=-wUDL*le*le/12;
-    }
-  }
+    if(wUDL){F[m[0]]+=wUDL*le/2;F[m[1]]+=wUDL*le*le/12;F[m[2]]+=wUDL*le/2;F[m[3]]+=-wUDL*le*le/12;}}
   const nodeOf=x=>Math.max(0,Math.min(nEl,Math.round(x/dx)));
   pointLoads.forEach(l=>F[2*nodeOf(l.x)]+=l.P);
   nodalMoments.forEach(mm=>F[2*nodeOf(mm.x)+1]+=mm.M);
+  (pileSprings||[]).forEach(s=>{const d=2*nodeOf(s.x);K[d][d]+=s.k;});
   const u=gauss(K,F);
   const x=[],w=[],react=[];
   for(let i=0;i<nN;i++){x.push(i*dx);w.push(u[2*i]);react.push(kf*u[2*i]);}
   const xi=[],V=[],M=[];
-  for(let e=0;e<nEl;e++){
-    const ue=[u[2*e],u[2*e+1],u[2*e+2],u[2*e+3]], fe=[0,0,0,0];
+  for(let e=0;e<nEl;e++){const ue=[u[2*e],u[2*e+1],u[2*e+2],u[2*e+3]],fe=[0,0,0,0];
     for(let i=0;i<4;i++)for(let j=0;j<4;j++)fe[i]+=Kb[i][j]*ue[j];
-    xi.push(e*dx); M.push(fe[1]); V.push(fe[0]);
-    if(e===nEl-1){xi.push((e+1)*dx); M.push(-fe[3]); V.push(-fe[2]);}
-  }
-  const sumR=react.reduce((a,v,i)=>a+v*((i===0||i===nN-1)?dx/2:dx),0);
-  return {x,w,react,xi,V,M,sumR,dx};
+    xi.push(e*dx);M.push(fe[1]);V.push(fe[0]);
+    if(e===nEl-1){xi.push((e+1)*dx);M.push(-fe[3]);V.push(-fe[2]);}}
+  const pr=(pileSprings||[]).map(s=>({x:s.x,R:s.k*u[2*nodeOf(s.x)]}));
+  const sumR=react.reduce((a,v,i)=>a+v*((i===0||i===nN-1)?dx/2:dx),0)+pr.reduce((a,p)=>a+p.R,0);
+  return {x,w,react,xi,V,M,sumR,dx,pr};
 }
-function gauss(A,bb){const n=bb.length,M=A.map((r,i)=>Float64Array.from([...r,bb[i]]));
-  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
-    [M[c],M[p]]=[M[p],M[c]];const d=M[c][c]||1e-12;
-    for(let j=c;j<=n;j++)M[c][j]/=d;
-    for(let r=0;r<n;r++){if(r===c)continue;const fc=M[r][c];for(let j=c;j<=n;j++)M[r][j]-=fc*M[c][j];}}
-  return M.map(r=>r[n]);
+function pileReactions1D(piles,Fz,M,L){const n=piles.length;if(!n)return[];
+  const pos=piles.map(p=>p.x),cen=pos.reduce((a,b)=>a+b,0)/n,Ixx=pos.reduce((a,x)=>a+(x-cen)**2,0)||1e-9;
+  return piles.map((p,i)=>({x:pos[i],R:Fz/n+M*(pos[i]-cen)/Ixx}));}
+function staticsSFBM(L,b,nEl,downLoads,upReacts,selfUDL){
+  const dx=L/nEl,x=[],V=[],M=[];
+  for(let i=0;i<=nEl;i++){const xi=i*dx;let v=0,mm=0;
+    upReacts.forEach(r=>{if(r.x<=xi+1e-9){v+=r.R;mm+=r.R*(xi-r.x);}});
+    downLoads.forEach(l=>{if(l.x<=xi+1e-9){v-=l.P;mm-=l.P*(xi-l.x);}});
+    if(selfUDL){const wl=Math.min(xi,L);v-=selfUDL*wl;mm-=selfUDL*wl*(xi-wl/2);}
+    x.push(xi);V.push(v);M.push(mm);}
+  return {x,xi:x,V,M,react:[],dx,sumR:upReacts.reduce((a,r)=>a+r.R,0),pr:upReacts.map(r=>({x:r.x,R:r.R}))};
+}
+function solveRigid(L,b,downLoads,selfUDL,qEnds){
+  // qEnds: {q0,q1} line load (kN/m) at x=0 and x=L (trapezoid, up+)
+  const dx=L/40, nEl=40, x=[],V=[],M=[],react=[];
+  const line=x=>qEnds.q0+(qEnds.q1-qEnds.q0)*(x/L)-(selfUDL||0);
+  for(let i=0;i<=nEl;i++){const xi=i*dx;let v=0,mm=0;
+    for(let j=1;j<=i;j++){const xa=(j-1)*dx,wa=line(xa),wb=line(j*dx),area=(wa+wb)/2*dx;
+      const xc=xa+dx*(wa+2*wb)/(3*(wa+wb||1e-12));v+=area;mm+=area*(xi-xc);}
+    downLoads.forEach(l=>{if(l.x<=xi+1e-9){v-=l.P;mm-=l.P*(xi-l.x);}});
+    x.push(xi);V.push(v);M.push(mm);react.push(line(xi)+(selfUDL||0));}
+  return {x,xi:x,V,M,react,dx,sumR:react.reduce((a,v,i)=>a+v*((i===0||i===nEl)?dx/2:dx),0),pr:[]};
+}
+function Ec_auto(){return 8500*Math.cbrt(N('fck')+8);}
+
+/* ---------------- strip dispatch by method ---------------- */
+function stripSolve(dir, peds, piles){
+  const Lx=N('Lx'),Ly=N('Ly'),hf=N('hf'),m=$('method').value;
+  const L=dir==='X'?Lx:Ly, b=dir==='X'?Ly:Lx;
+  const Ec=($('Ec').value>0?N('Ec'):Ec_auto())*1000, I=b*hf**3/12, EI=Ec*I;
+  const ks=N('ks'), selfUDL=$('selfW').checked?N('gc')*hf*b:0, nEl=Math.max(10,Math.round(N('nEl')));
+  const ax=p=>dir==='X'?+p.X:+p.Y;
+  const down=peds.map(p=>({x:ax(p),P:+p.Fz||0}));
+  const moms=peds.map(p=>({x:ax(p),M:(dir==='X'?+p.My:+p.Mx)||0}));
+  const Fztot=peds.reduce((a,p)=>a+(+p.Fz||0),0)+selfUDL*L;
+  // net moment about strip center from pedestal moments + eccentric Fz
+  const Mc=peds.reduce((a,p)=>a+(((dir==='X'?+p.My:+p.Mx)||0)+(+p.Fz||0)*(ax(p)-L/2)),0);
+  let r;
+  if(m==='C'){
+    const pr=pileReactions1D(piles.map(p=>({x:ax(p)})),Fztot,Mc,L);
+    r=staticsSFBM(L,b,nEl,down,pr,selfUDL);
+  }else if(m==='A_RIG'){
+    const A=L*b, S=b*L*L/6, q0=(Fztot/A - Mc/S)*b, q1=(Fztot/A + Mc/S)*b;
+    r=solveRigid(L,b,down,selfUDL,{q0,q1});
+  }else{ // A_BEF or B
+    const kf=ks*b, springs=(m==='B')?piles.map(p=>({x:ax(p),k:N('kp')})):[];
+    r=solveBEF(L,EI,kf,nEl,down,moms,selfUDL,springs);
+  }
+  return {...r,L,b,EI,method:m};
+}
+function designM(res){ // per metre width
+  let Mpos=0,Mneg=0; res.M.forEach(m=>{if(m>Mpos)Mpos=m;if(m<Mneg)Mneg=m;});
+  return {bot:Mpos/res.b, top:Math.abs(Mneg)/res.b, MposTot:Mpos, MnegTot:Mneg};
 }
 
-/* ---------- Rigid method (linear soil pressure, closed-form cantilever) ---------- */
-function solveRigid(L, b, Fz, Mend, nEl, selfUDL){
-  // soil pressure trapezoid q(x)=Fz/A ± Mend/S over width b ; x from 0..L, column @ L/2
-  const A=L*b, S=b*L*L/6, dx=L/nEl;
-  const e=(Mend/Fz)||0;
-  const qavg=Fz/A, qd=Mend/S; // kN/m² at ends ±
-  const x=[],V=[],M=[],react=[],w=[];
-  // net upward line load along strip minus column point @ center and self weight
-  let sv=0;
-  const cCol=L/2;
-  for(let i=0;i<=nEl;i++){
-    const xi=i*dx;
-    const q=(qavg + qd*( (xi-L/2)/(L/2) ))*b;      // kN/m upward (line)
-    react.push(q); w.push(0);
-    x.push(xi);
-  }
-  // 각 단면 x 좌측 작용력의 정역학 (PEDAS §3.5): V=ΣR_left, M=ΣR_left·arm
-  const netLine=i=>react[i]-(selfUDL||0);   // 순상향 분포하중 (kN/m)
-  for(let i=0;i<=nEl;i++){
-    const xi=i*dx;
-    let v=0, mm=0;
-    // 좌측 분포하중을 사다리꼴로 적분 (상향 +)
-    for(let j=1;j<=i;j++){
-      const xa=(j-1)*dx, xb=j*dx, wa=netLine(j-1), wb=netLine(j);
-      const area=(wa+wb)/2*dx;                 // 구간 합력 (상향)
-      const xc=(dx>0)? (xa + dx*(wa+2*wb)/(3*(wa+wb||1e-12))) : xa; // 구간 도심
-      v+=area; mm+=area*(xi-xc);                // 모멘트팔 = (x − 도심)
-    }
-    // 중앙 기둥하중 (하향) : x 가 기둥 지난 뒤 자유물체에 포함
-    if(xi>cCol+1e-9){ v-=Fz; mm-=Fz*(xi-cCol); }
-    V.push(v); M.push(mm);
-  }
-  return {x,xi:x,V,M,react,w,sumR:react.reduce((a,v,i)=>a+v*((i===0||i===nEl)?dx/2:dx),0),dx};
-}
-
-/* ---------- material ---------- */
-function Ec_auto(){const fck=N('fck'); return 8500*Math.cbrt(fck+8);} // MPa (KDS/KCI)
-function stripSolve(dir, Fz, Mend){
-  const Lx=N('Lx'),Ly=N('Ly'),hf=N('hf');
-  const L = dir==='X'? Lx : Ly;        // strip length along its axis
-  const b = dir==='X'? Ly : Lx;        // strip width = perpendicular dimension
-  const Ec = ($('Ec').value>0? N('Ec') : Ec_auto())*1000; // kN/m²
-  const I = b*hf*hf*hf/12, EI=Ec*I;
-  const ks=N('ks'), kf=ks*b;
-  const selfUDL = $('selfW').checked ? N('gc')*hf*b : 0; // kN/m (down)
-  const nEl=Math.max(6,Math.round(N('nEl')));
-  if($('method').value==='RIGID') return {...solveRigid(L,b,Fz,Mend,nEl,selfUDL),L,b,EI,kf};
-  // BEF: column Fz down at center(+ecc), nodal moment, optional self UDL
-  const e=(Mend/Fz)||0, xc=Math.max(0,Math.min(L,L/2+e*0)); // keep column at center; moment carries ecc
-  const r=solveBEF(L,EI,kf,nEl,[{x:L/2,P:Fz}],[{x:L/2,M:Mend}], selfUDL);
-  return {...r,L,b,EI,kf};
-}
-function designMoments(res,L){ // per metre width at column face
-  const b=res.b, cx=N('cx'),cy=N('cy');
-  // critical at column face: within [L/2 - c/2, L/2 + c/2] exclude, pick max |M| outside face...
-  // but peak is at/near column; ACI uses value at face. Take max over strip (conservative) and at-face.
-  let Mpos=0,Mneg=0;
-  res.M.forEach(m=>{if(m>Mpos)Mpos=m; if(m<Mneg)Mneg=m;});
-  return {bot:Mpos/b, top:Math.abs(Mneg)/b, MposTot:Mpos, MnegTot:Mneg}; // kN·m per metre
-}
-
-/* ---------- diagram ---------- */
-function plot(id,x,y,color,label,unit){
-  const W=430,H=150,m=26, L=x[x.length-1];
+/* ---------------- diagram ---------------- */
+function plot(x,y,color,label,unit,marks){
+  const W=440,H=150,m=26,L=x[x.length-1]||1;
   const ymax=Math.max(1e-6,...y.map(Math.abs));
-  const sx=v=>m+v/L*(W-2*m), sy=v=>H/2 - v/ymax*(H/2-m);
-  let p='M '+sx(x[0])+' '+sy(y[0]);
-  for(let i=1;i<x.length;i++)p+=' L '+sx(x[i])+' '+sy(y[i]);
-  let fill='M '+sx(x[0])+' '+(H/2);
-  for(let i=0;i<x.length;i++)fill+=' L '+sx(x[i])+' '+sy(y[i]);
+  const sx=v=>m+v/L*(W-2*m), sy=v=>H/2-v/ymax*(H/2-m);
+  let p='M '+sx(x[0])+' '+sy(y[0]); for(let i=1;i<x.length;i++)p+=' L '+sx(x[i])+' '+sy(y[i]);
+  let fill='M '+sx(x[0])+' '+(H/2); for(let i=0;i<x.length;i++)fill+=' L '+sx(x[i])+' '+sy(y[i]);
   fill+=' L '+sx(x[x.length-1])+' '+(H/2)+' Z';
-  const peak=y.reduce((a,v)=>Math.abs(v)>Math.abs(a)?v:a,0);
-  const pi=y.findIndex(v=>v===peak);
+  const peak=y.reduce((a,v)=>Math.abs(v)>Math.abs(a)?v:a,0), pi=y.indexOf(peak);
+  let mk=''; (marks||[]).forEach(mm=>{const X=sx(mm.x);mk+=`<line x1="${X}" y1="${m-6}" x2="${X}" y2="${H-m+6}" stroke="${mm.c||'#9fb3c8'}" stroke-dasharray="2 2"/><text x="${X}" y="${m-8}" font-size="8.5" fill="${mm.c||'#5c6b7a'}" text-anchor="middle">${mm.t}</text>`;});
   return `<svg viewBox="0 0 ${W} ${H}">
-    <line x1="${m}" y1="${H/2}" x2="${W-m}" y2="${H/2}" stroke="#9fb3c8"/>
-    <path d="${fill}" fill="${color}22"/>
-    <path d="${p}" fill="none" stroke="${color}" stroke-width="1.6"/>
+    <line x1="${m}" y1="${H/2}" x2="${W-m}" y2="${H/2}" stroke="#9fb3c8"/>${mk}
+    <path d="${fill}" fill="${color}22"/><path d="${p}" fill="none" stroke="${color}" stroke-width="1.6"/>
     <circle cx="${sx(x[pi])}" cy="${sy(peak)}" r="3" fill="${color}"/>
     <text x="${sx(x[pi])}" y="${sy(peak)+(peak>=0?-5:13)}" font-size="10" fill="${color}" text-anchor="middle">${peak.toFixed(1)}</text>
-    <text x="${m}" y="${H-5}" font-size="10" fill="#5c6b7a">0</text>
-    <text x="${W-m}" y="${H-5}" font-size="10" fill="#5c6b7a" text-anchor="end">${L.toFixed(2)}m</text>
-    <text x="${m+4}" y="14" font-size="10.5" fill="#1d3a5a">${label} [${unit}]</text></svg>`;
+    <text x="${m+4}" y="14" font-size="10.5" fill="#1d3a5a">${label} [${unit}]</text>
+    <text x="${W-m}" y="${H-5}" font-size="10" fill="#5c6b7a" text-anchor="end">${L.toFixed(2)}m</text></svg>`;
 }
 
-/* ---------- single combo ---------- */
+/* ---------------- runs ---------------- */
+function syncTables(){ // read DOM inputs → arrays
+  PEDS=[...$('pedTbl').querySelectorAll('tbody tr')].map(tr=>{const c=tr.querySelectorAll('input');
+    return {name:c[0].value,X:+c[1].value,Y:+c[2].value,Fz:+c[3].value,Mx:+c[4].value,My:+c[5].value};});
+  PILES=[...$('pileTbl').querySelectorAll('tbody tr')].map(tr=>{const c=tr.querySelectorAll('input');
+    return {name:c[0].value,X:+c[1].value,Y:+c[2].value};});
+}
+function marksFor(dir){const ax=p=>dir==='X'?+p.X:+p.Y;
+  return PEDS.map(p=>({x:ax(p),t:p.name,c:'#c23b3b'})).concat(($('method').value==='B'||$('method').value==='C')?PILES.map(p=>({x:ax(p),t:p.name,c:'#2f6fb0'})):[]);}
 function runOne(){
-  const Fz=N('Fz'),Mx=N('Mx'),My=N('My');
-  const X=stripSolve('X',Fz,My), Y=stripSolve('Y',Fz,Mx);
-  const dmX=designMoments(X,X.L), dmY=designMoments(Y,Y.L);
-  let h='<div class="sec">단일조합 결과 — '+($('method').value==='BEF'?'BEF FEM':'Rigid')+'</div>';
-  h+='<div class="note">평형검증: Σ지반반력 X='+X.sumR.toFixed(1)+' kN, Y='+Y.sumR.toFixed(1)+' kN (≈ Fz '+Fz.toFixed(1)+')</div>';
+  syncTables();
+  const X=stripSolve('X',PEDS,PILES), Y=stripSolve('Y',PEDS,PILES);
+  const dX=designM(X), dY=designM(Y);
+  const mName={A_BEF:'A · Shallow BEF',A_RIG:'A · Shallow Rigid',B:'B · Pile+Soil FEM',C:'C · Pile-only'}[$('method').value];
+  let h='<div class="sec">현재상태 해석 — '+mName+'</div>';
+  h+='<div class="note">평형검증: Σ반력 X='+X.sumR.toFixed(1)+' / Y='+Y.sumR.toFixed(1)+' kN (≈ ΣFz '+PEDS.reduce((a,p)=>a+p.Fz,0).toFixed(1)+')</div>';
+  if(X.pr&&X.pr.length){h+='<div class="note">말뚝반력 X: '+X.pr.map(p=>p.R.toFixed(0)).join(' / ')+' kN</div>';}
   h+='<div class="diag">';
-  h+='<div class="card"><h4>X-strip 전단력 SFD</h4>'+plot('vx',X.xi,X.V,'#2f6fb0','V','kN')+'</div>';
-  h+='<div class="card"><h4>X-strip 휨모멘트 BMD</h4>'+plot('mx',X.xi,X.M,'#c23b3b','M','kN·m')+'</div>';
-  h+='<div class="card"><h4>Y-strip 전단력 SFD</h4>'+plot('vy',Y.xi,Y.V,'#2f6fb0','V','kN')+'</div>';
-  h+='<div class="card"><h4>Y-strip 휨모멘트 BMD</h4>'+plot('my',Y.xi,Y.M,'#c23b3b','M','kN·m')+'</div>';
-  h+='</div>';
-  h+='<table><tr><th>방향</th><th>스트립 L×b (m)</th><th>+M<sub>bot</sub> (kN·m/m)</th><th>−M<sub>top</sub> (kN·m/m)</th><th>최대지반반력 (kN/㎡)</th></tr>';
-  const qX=Math.max(...X.react)/X.b, qY=Math.max(...Y.react)/Y.b;
-  h+='<tr><td>X</td><td>'+X.L.toFixed(2)+' × '+X.b.toFixed(2)+'</td><td>'+dmX.bot.toFixed(1)+'</td><td>'+dmX.top.toFixed(1)+'</td><td>'+qX.toFixed(1)+'</td></tr>';
-  h+='<tr><td>Y</td><td>'+Y.L.toFixed(2)+' × '+Y.b.toFixed(2)+'</td><td>'+dmY.bot.toFixed(1)+'</td><td>'+dmY.top.toFixed(1)+'</td><td>'+qY.toFixed(1)+'</td></tr>';
-  h+='</table>';
+  h+='<div class="card"><h4>X-strip SFD</h4>'+plot(X.xi,X.V,'#2f6fb0','V','kN',marksFor('X'))+'</div>';
+  h+='<div class="card"><h4>X-strip BMD</h4>'+plot(X.xi,X.M,'#c23b3b','M','kN·m',marksFor('X'))+'</div>';
+  h+='<div class="card"><h4>Y-strip SFD</h4>'+plot(Y.xi,Y.V,'#2f6fb0','V','kN',marksFor('Y'))+'</div>';
+  h+='<div class="card"><h4>Y-strip BMD</h4>'+plot(Y.xi,Y.M,'#c23b3b','M','kN·m',marksFor('Y'))+'</div></div>';
+  h+='<table><tr><th>방향</th><th>L×b (m)</th><th>+M bot (kN·m/m)</th><th>−M top (kN·m/m)</th></tr>';
+  h+='<tr><td>X</td><td>'+X.L.toFixed(2)+'×'+X.b.toFixed(2)+'</td><td>'+dX.bot.toFixed(1)+'</td><td>'+dX.top.toFixed(1)+'</td></tr>';
+  h+='<tr><td>Y</td><td>'+Y.L.toFixed(2)+'×'+Y.b.toFixed(2)+'</td><td>'+dY.bot.toFixed(1)+'</td><td>'+dY.top.toFixed(1)+'</td></tr></table>';
   $('out').innerHTML=h;
 }
-
-/* ---------- all combinations from bus ---------- */
-function busCombined(){ try{const o=JSON.parse(localStorage.getItem('pedas_combined'));
-  if(Array.isArray(o))return o; if(o&&Array.isArray(o.rows))return o.rows; }catch(e){} return null; }
+function busCombined(){try{const o=JSON.parse(localStorage.getItem('pedas_combined'));
+  if(Array.isArray(o))return o;if(o&&Array.isArray(o.rows))return o.rows;}catch(e){}return null;}
 function runAll(){
+  syncTables();
   const rows=busCombined();
-  if(!rows||!rows.length){alert('저장된 하중조합이 없습니다.\nLoad Combination 화면에서 조합을 저장(OK)하세요.');return;}
-  pullBus(true);
-  let gov={combo:null, mBotX:0,mTopX:0,mBotY:0,mTopY:0, maxM:-1};
-  const tbl=[];
+  if(!rows||!rows.length){alert('저장된 하중조합이 없습니다.\nLoad Combination 에서 저장(OK)하세요.');return;}
+  const baseFz=PEDS.reduce((a,p)=>a+p.Fz,0)||1;
+  const env={mBotX:0,mTopX:0,mBotY:0,mTopY:0}; const tbl=[]; let gov={combo:null,maxM:-1};
   rows.forEach(r=>{
-    const Fz=Math.abs(+r.fz||+r.Z||0), Mx=Math.abs(+r.mx||+r.MX||0), My=Math.abs(+r.my||+r.MY||0);
-    if(Fz<1e-6)return;
-    const X=stripSolve('X',Fz,My), Y=stripSolve('Y',Fz,Mx);
-    const dmX=designMoments(X), dmY=designMoments(Y);
-    const mmax=Math.max(dmX.bot,dmX.top,dmY.bot,dmY.top);
-    tbl.push({name:r.name||'U', Fz, mBotX:dmX.bot, mTopX:dmX.top, mBotY:dmY.bot, mTopY:dmY.top, mmax});
-    if(mmax>gov.maxM){gov={combo:r.name||'U', mBotX:dmX.bot,mTopX:dmX.top,mBotY:dmY.bot,mTopY:dmY.top, maxM:mmax};}
+    const cFz=Math.abs(+r.fz||+r.Z||0), cMx=+r.mx||+r.MX||0, cMy=+r.my||+r.MY||0;
+    if(cFz<1e-6)return;
+    let peds;
+    if(PEDS.length===1){ peds=[{...PEDS[0],Fz:cFz,Mx:cMx,My:cMy}]; }   // 단일: 조합값 치환(정확)
+    else { const s=cFz/baseFz; peds=PEDS.map(p=>({...p,Fz:p.Fz*s,Mx:p.Mx*s,My:p.My*s})); } // 다중: 비례
+    const X=stripSolve('X',peds,PILES), Y=stripSolve('Y',peds,PILES);
+    const dX=designM(X),dY=designM(Y), mmax=Math.max(dX.bot,dX.top,dY.bot,dY.top);
+    tbl.push({name:r.name||'U',Fz:cFz,mBotX:dX.bot,mTopX:dX.top,mBotY:dY.bot,mTopY:dY.top});
+    env.mBotX=Math.max(env.mBotX,dX.bot);env.mTopX=Math.max(env.mTopX,dX.top);
+    env.mBotY=Math.max(env.mBotY,dY.bot);env.mTopY=Math.max(env.mTopY,dY.top);
+    if(mmax>gov.maxM)gov={combo:r.name||'U',maxM:mmax};
   });
-  // governing = max each component across combos (envelope)
-  const env={mBotX:0,mTopX:0,mBotY:0,mTopY:0};
-  tbl.forEach(t=>{env.mBotX=Math.max(env.mBotX,t.mBotX);env.mTopX=Math.max(env.mTopX,t.mTopX);
-    env.mBotY=Math.max(env.mBotY,t.mBotY);env.mTopY=Math.max(env.mTopY,t.mTopY);});
-  render(tbl,gov,env);
-  exportBus(gov,env);
+  render(tbl,gov,env); exportBus(gov,env);
 }
 function render(tbl,gov,env){
-  let h='<div class="sec">전조합 모멘트 산정 — '+($('method').value==='BEF'?'BEF FEM (Winkler)':'Rigid 강성법')+' <span class="badge">'+tbl.length+' 조합</span></div>';
-  h+='<table><tr><th>조합</th><th>Fz (kN)</th><th>+M<sub>bot</sub>X</th><th>−M<sub>top</sub>X</th><th>+M<sub>bot</sub>Y</th><th>−M<sub>top</sub>Y</th></tr>';
-  tbl.forEach(t=>{const g=t.name===gov.combo;
-    h+='<tr'+(g?' style="background:#eaf3ea;font-weight:600"':'')+'><td class="l">'+t.name+(g?' ◀지배':'')+'</td><td>'+t.Fz.toFixed(0)+'</td><td>'+t.mBotX.toFixed(1)+'</td><td>'+t.mTopX.toFixed(1)+'</td><td>'+t.mBotY.toFixed(1)+'</td><td>'+t.mTopY.toFixed(1)+'</td></tr>';});
-  h+='</table><div class="note">단위 kN·m/m (단위폭 설계모멘트). 임계단면=기둥 전면 기준 포락(envelope).</div>';
-  h+='<div class="gov"><h4>지배 설계모멘트 (→ Rebar 전달)</h4><div class="kv">'+
-    '<div>지배조합 <b>'+gov.combo+'</b></div>'+
-    '<div>Mbot-X <b>'+env.mBotX.toFixed(1)+'</b></div>'+
-    '<div>Mbot-Y <b>'+env.mBotY.toFixed(1)+'</b></div>'+
-    '<div>Mtop-X <b>'+env.mTopX.toFixed(1)+'</b></div>'+
-    '<div>Mtop-Y <b>'+env.mTopY.toFixed(1)+'</b></div>'+
-    '</div><div class="note" style="color:#9fb3c8;margin-top:6px">component envelope 기준. pedas_design_moments 버스에 저장됨.</div></div>';
+  const mName={A_BEF:'A · Shallow BEF (Winkler)',A_RIG:'A · Shallow Rigid',B:'B · Pile+Soil FEM',C:'C · Pile-only 강성군'}[$('method').value];
+  let h='<div class="sec">전조합 모멘트 산정 — '+mName+' <span class="badge">'+tbl.length+' 조합</span> <span class="badge">페데스탈 '+PEDS.length+' · 말뚝 '+(($('method').value==='B'||$('method').value==='C')?PILES.length:0)+'</span></div>';
+  h+='<table><tr><th>조합</th><th>ΣFz</th><th>+MbotX</th><th>−MtopX</th><th>+MbotY</th><th>−MtopY</th></tr>';
+  tbl.forEach(t=>{const g=t.name===gov.combo;h+='<tr'+(g?' style="background:#eaf3ea;font-weight:600"':'')+'><td class="l">'+t.name+(g?' ◀지배':'')+'</td><td>'+t.Fz.toFixed(0)+'</td><td>'+t.mBotX.toFixed(1)+'</td><td>'+t.mTopX.toFixed(1)+'</td><td>'+t.mBotY.toFixed(1)+'</td><td>'+t.mTopY.toFixed(1)+'</td></tr>';});
+  h+='</table><div class="note">단위 kN·m/m (단위폭). component envelope.</div>';
+  h+='<div class="gov"><h4>지배 설계모멘트 (→ Rebar)</h4><div class="kv">'+
+    '<div>지배 <b>'+gov.combo+'</b></div><div>Mbot-X <b>'+env.mBotX.toFixed(1)+'</b></div><div>Mbot-Y <b>'+env.mBotY.toFixed(1)+'</b></div>'+
+    '<div>Mtop-X <b>'+env.mTopX.toFixed(1)+'</b></div><div>Mtop-Y <b>'+env.mTopY.toFixed(1)+'</b></div></div>'+
+    '<div class="note" style="color:#9fb3c8;margin-top:6px">pedas_design_moments 버스 저장됨.</div></div>';
   $('out').innerHTML=h;
 }
 function exportBus(gov,env){
   const dir=JSON.parse(localStorage.getItem('pedas_design_moments')||'{}');
-  const obj={
-    governing:{combo:gov.combo, mBotX:r2(env.mBotX), mBotY:r2(env.mBotY), mTopX:r2(env.mTopX), mTopY:r2(env.mTopY)},
-    governCombo:gov.combo, method:($('method').value==='BEF'?'BEF-FEM(Winkler)':'Rigid'),
-    B:N('Lx'), L:N('Ly'), H:N('hf'),
-    // keep stability's SF/pressure if present
-    qa:dir.qa, sfOT:dir.sfOT, sfSL:dir.sfSL, sigMax:dir.sigMax, sigMin:dir.sigMin,
-    engine:'FEMStrip', ts:Date.now()
-  };
-  localStorage.setItem('pedas_design_moments',JSON.stringify(obj));
-  toast('지배 설계모멘트 저장 완료\nMbotX='+env.mBotX.toFixed(1)+', MbotY='+env.mBotY.toFixed(1)+' kN·m/m\n→ Rebar 모듈 자동 연계');
+  const mtag={A_BEF:'A-BEF(Winkler)',A_RIG:'A-Rigid',B:'B-Pile+Soil',C:'C-Pile'}[$('method').value];
+  localStorage.setItem('pedas_design_moments',JSON.stringify({
+    governing:{combo:gov.combo,mBotX:r2(env.mBotX),mBotY:r2(env.mBotY),mTopX:r2(env.mTopX),mTopY:r2(env.mTopY)},
+    governCombo:gov.combo, method:mtag, nPed:PEDS.length, nPile:(($('method').value==='B'||$('method').value==='C')?PILES.length:0),
+    B:N('Lx'),L:N('Ly'),H:N('hf'), qa:dir.qa,sfOT:dir.sfOT,sfSL:dir.sfSL,sigMax:dir.sigMax,sigMin:dir.sigMin,
+    engine:'FEMStrip', ts:Date.now()}));
+  toast('지배 설계모멘트 저장\nMbotX='+env.mBotX.toFixed(1)+', MbotY='+env.mBotY.toFixed(1)+' kN·m/m\n→ Rebar 자동 연계 ('+mtag+')');
 }
 function r2(x){return Math.round(x*100)/100;}
 
-/* ---------- bus pull ---------- */
+/* ---------------- tables UI ---------------- */
+function renderPed(){const tb=$('pedTbl').querySelector('tbody');tb.innerHTML=PEDS.map((p,i)=>
+  `<tr><td><input value="${p.name}"></td><td><input type="number" value="${p.X}"></td><td><input type="number" value="${p.Y}"></td>
+   <td><input type="number" value="${p.Fz}"></td><td><input type="number" value="${p.Mx}"></td><td><input type="number" value="${p.My}"></td>
+   <td><span class="tbtn" onclick="delPed(${i})">✕</span></td></tr>`).join('');}
+function renderPile(){const tb=$('pileTbl').querySelector('tbody');tb.innerHTML=PILES.map((p,i)=>
+  `<tr><td><input value="${p.name}"></td><td><input type="number" value="${p.X}"></td><td><input type="number" value="${p.Y}"></td>
+   <td><span class="tbtn" onclick="delPile(${i})">✕</span></td></tr>`).join('');}
+function addPed(){syncTables();PEDS.push({name:'P'+(PEDS.length+1),X:N('Lx')/2,Y:N('Ly')/2,Fz:1000,Mx:0,My:0});renderPed();}
+function delPed(i){syncTables();PEDS.splice(i,1);renderPed();}
+function addPile(){syncTables();PILES.push({name:'PL'+(PILES.length+1),X:N('Lx')/2,Y:N('Ly')/2});renderPile();}
+function delPile(i){syncTables();PILES.splice(i,1);renderPile();}
+function onMethod(){const m=$('method').value, pile=(m==='B'||m==='C');
+  document.querySelectorAll('.pile-only').forEach(e=>e.style.display=pile?'':'none');
+  const info={A_BEF:'얕은기초: 보-on-탄성지반(Winkler) FEM. 소일 분포스프링 kf=ks·b.',
+    A_RIG:'얕은기초: 선형 지반압(사다리꼴) → 폐형식 캔틸레버(ACI 강성법).',
+    B:'말뚝캡: BEF 소일스프링 + 말뚝 점스프링 kp 동시 고려(FEM).',
+    C:'말뚝캡: 강성 말뚝군 R=Fz/n±M·e/Σe² → 정역학 SFD/BMD(소일 무시).'}[m];
+  $('methInfo').textContent=info;}
+
+/* ---------------- bus ---------------- */
 function pullBus(silent){
-  try{const dc=JSON.parse(localStorage.getItem('pedas_design_criteria'));
-    if(dc){if(dc.fck)$('fck').value=dc.fck; if(dc.gc)$('gc').value=dc.gc;}}catch(e){}
-  try{const dm=JSON.parse(localStorage.getItem('pedas_design_moments'));
-    if(dm){if(dm.B)$('Lx').value=dm.B; if(dm.L)$('Ly').value=dm.L; if(dm.H)$('hf').value=dm.H;}}catch(e){}
-  try{const bh=JSON.parse(localStorage.getItem('pedas_borehole'));
-    if(bh&&bh.holes&&bh.holes[0]&&bh.holes[0].ks)$('ks').value=bh.holes[0].ks;}catch(e){}
+  try{const dc=JSON.parse(localStorage.getItem('pedas_design_criteria'));if(dc){if(dc.fck)$('fck').value=dc.fck;if(dc.gc)$('gc').value=dc.gc;}}catch(e){}
+  try{const dm=JSON.parse(localStorage.getItem('pedas_design_moments'));if(dm){if(dm.B)$('Lx').value=dm.B;if(dm.L)$('Ly').value=dm.L;if(dm.H)$('hf').value=dm.H;}}catch(e){}
+  try{const bh=JSON.parse(localStorage.getItem('pedas_borehole'));if(bh&&bh.holes&&bh.holes[0]&&bh.holes[0].ks)$('ks').value=bh.holes[0].ks;}catch(e){}
+  // 단일 페데스탈 위치를 기초중앙으로 동기화
+  if(PEDS.length===1){PEDS[0].X=N('Lx')/2;PEDS[0].Y=N('Ly')/2;renderPed();}
   if(!silent)toast('버스에서 기초치수·fck·지반 불러옴');
 }
-function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}} try{window.close();}catch(e){} setTimeout(()=>{if(!window.closed)document.body.innerHTML='<div style="font:14px sans-serif;color:#5c6b7a;padding:48px;text-align:center">창을 닫았습니다 — 브라우저 탭을 닫으세요.</div>';},60); }
+function closeDlg(){if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}}try{window.close();}catch(e){}setTimeout(()=>{if(!window.closed)document.body.innerHTML='<div style="font:14px sans-serif;color:#5c6b7a;padding:48px;text-align:center">창을 닫았습니다 — 브라우저 탭을 닫으세요.</div>';},60);}
 let tmr;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2600);}
-pullBus(true); runOne();
+renderPed();renderPile();onMethod();pullBus(true);runOne();
 </script>
 </body>
 </html>
