@@ -146,8 +146,10 @@
    </table>
    <div class="row" style="margin-top:8px">
     <button class="btn ghost sm" id="addLc">+ 행 추가</button>
+    <button class="btn ghost sm" id="loadBus">⟲ 하중조합 불러오기</button>
     <button class="btn" id="run" style="margin-left:auto">계산</button>
    </div>
+   <div class="note" id="busNote" style="display:none"></div>
   </div>
  </div>
 
@@ -343,6 +345,20 @@ function addRow(v){const tb=$('lcTable').querySelector('tbody');const tr=documen
  tb.appendChild(tr);tr.querySelector('.del').onclick=()=>tr.remove();}
 defLC.forEach(addRow);$('addLc').onclick=()=>addRow();
 
+// --- 하중조합 데이터 버스 연동 ---
+function busCombined(){try{const o=JSON.parse(localStorage.getItem('pedas_combined'));return(o&&o.rows)||null;}catch(e){return null;}}
+function loadFromBus(auto){
+ const rows=busCombined();
+ if(!rows||!rows.length){ if(!auto)alert('저장된 하중조합이 없습니다.\nLoad Combination 화면에서 조합을 입력·저장(OK)한 뒤 불러오세요.'); return false; }
+ const tb=$('lcTable').querySelector('tbody'); tb.innerHTML='';
+ rows.forEach(r=>addRow([r.name, r3(+r.fz||0), r3(+r.mx||0), r3(+r.my||0), r3(+r.fx||0), r3(+r.fy||0)]));
+ $('busNote').style.display='block';
+ $('busNote').innerHTML=`✓ Load Combination 에서 <b>${rows.length}개 조합</b>의 합성하중을 불러왔습니다 (FZ=합성 Fz, MX·MY=합성 모멘트, FX·FY=합성 수평력). 조합을 수정하려면 Load Combination 화면에서 저장 후 다시 불러오세요.`;
+ if($('run'))$('run').click();
+ return true;
+}
+$('loadBus').onclick=()=>loadFromBus(false);
+
 function readLCs(){return [...$('lcTable').querySelectorAll('tbody tr')].map(tr=>{
  const c=[...tr.querySelectorAll('input')];
  return {LC:c[0].value||'-',FZ:+c[1].value,MX:+c[2].value,MY:+c[3].value,FX:+c[4].value,FY:+c[5].value};});}
@@ -411,7 +427,8 @@ $('run').onclick=()=>{
  $('noteBox').innerHTML=`A1(유효 인장 레버암)·A2(지압면적)은 배치로부터 자동 산출. 지압허용 = min(0.85f'c√(A2/A1), 1.7f'c)${METHOD==='LRFD'?'×0.65':'÷2.31'}. `+
   `treq는 0.8d 캔틸레버 기준(보수적). 플레이트 두께 t=${p.t}mm 와 비교.`;
 };
-$('run').click();
+// 초기: 저장된 하중조합이 있으면 자동 로드, 없으면 기본 LC로 계산
+if(!loadFromBus(true)) $('run').click();
 </script>
 </body>
 </html>

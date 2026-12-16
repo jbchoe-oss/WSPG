@@ -109,6 +109,8 @@
     <div class="fld"><label>Mu — Bottom X (하부 X)</label><input id="mBotX" type="number" step="1" value="132.02"></div>
     <div class="fld"><label>Mu — Bottom Y (하부 Y)</label><input id="mBotY" type="number" step="1" value="148.59"></div>
    </div>
+   <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="loadMomentsFromBus()">⟲ 하중조합 설계모멘트 불러오기 (Stability 연동)</button></div>
+   <div class="note" id="momBus" style="display:none;font-size:11px;color:var(--mut);margin-top:6px"></div>
   </div>
 
   <div class="panel">
@@ -1256,6 +1258,26 @@ function loadEx(){
  calc();
 }
 
+/* ===== 하중조합 연동: Stability 가 내보낸 설계모멘트 수신 ===== */
+function loadMomentsFromBus(auto){
+ let o; try{o=JSON.parse(localStorage.getItem('pedas_design_moments'));}catch(e){o=null;}
+ if(!o||!o.governing){ if(!auto)alert('Stability 에서 내보낸 설계모멘트가 없습니다.\nStability 화면에서 [하중조합 전조합 검토]를 먼저 실행하세요.'); return false; }
+ const g=o.governing;
+ $('mBotX').value=R(g.mBotX,2); $('mBotY').value=R(g.mBotY,2);
+ $('mTopX').value=R(g.mTopX,2); $('mTopY').value=R(g.mTopY,2);
+ // 기초 치수도 동기화(있으면)
+ if(o.geom){ if(o.geom.Lx)$('Lx').value=o.geom.Lx; if(o.geom.Ly)$('Ly').value=o.geom.Ly;
+   if(o.geom.bx!==undefined||o.geom.px!==undefined)$('bx').value=o.geom.px??o.geom.bx??$('bx').value;
+   if(o.geom.py!==undefined)$('by').value=o.geom.py; }
+ const n=(o.rows||[]).length;
+ $('momBus').style.display='block';
+ $('momBus').innerHTML=`✓ Stability 전조합(${n}개) 중 <b>지배 설계모멘트</b> 수신: `+
+   `하부 X=${R(g.mBotX,1)}, 하부 Y=${R(g.mBotY,1)}, 상부 X=${R(g.mTopX,1)}, 상부 Y=${R(g.mTopY,1)} kN·m/m. `+
+   `각 조합의 저면 순지압×캔틸레버에서 산정된 값의 최대입니다.`;
+ calc();
+ return true;
+}
+
 function flexDesign(M,d,p){
  const {fc,fy,phi,b,h,rmin,rmax}=p;
  const Rn=R(M*1e6/(phi*fc*b*d*d),4);
@@ -1441,7 +1463,7 @@ function update3D(){
  .forEach(id=>$(id).addEventListener('input',()=>calc()));
 $('bar').addEventListener('change',()=>calc());
 
-window.addEventListener('load',()=>{ try{init3D();}catch(e){console.error('3D init',e);} loadEx(); });
+window.addEventListener('load',()=>{ try{init3D();}catch(e){console.error('3D init',e);} loadEx(); if(localStorage.getItem('pedas_design_moments'))loadMomentsFromBus(true); });
 </script>
 </body>
 </html>

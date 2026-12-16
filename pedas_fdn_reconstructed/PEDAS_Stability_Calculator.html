@@ -119,11 +119,12 @@
     <div class="fld"><label>전도 안전율 SF_OT</label><input id="sfOT" type="number" step="0.1" value="1.5"></div>
     <div class="fld"><label>활동 안전율 SF_SL</label><input id="sfSL" type="number" step="0.1" value="1.5"></div>
    </div>
-   <div class="row" style="margin-top:12px;display:flex;gap:8px">
+   <div class="row" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" onclick="calc()">검토 실행</button>
+    <button class="btn ghost" onclick="stabAll()">⟲ 하중조합 전조합 검토</button>
     <button class="btn ghost" onclick="loadEx()">예제값 복원</button>
    </div>
-   <div class="note">입력을 바꾸면 도면·3D가 실시간 갱신됩니다.</div>
+   <div class="note">입력을 바꾸면 도면·3D가 실시간 갱신됩니다. [하중조합 전조합 검토]는 Load Combination 의 조합 전체를 반복 해석합니다.</div>
   </div>
  </div>
 
@@ -160,6 +161,18 @@
    <div class="kpi"><div class="l">전도 Overturning</div><div class="v" id="kOT">–</div></div>
    <div class="kpi"><div class="l">활동 Sliding</div><div class="v" id="kSL">–</div></div>
    <div class="kpi"><div class="l">지반지지력 Bearing</div><div class="v" id="kBR">–</div></div>
+  </div>
+
+  <div class="panel" id="comboPanel" style="display:none">
+   <h2>하중조합별 안정성 검토 (조합 개수만큼 반복)</h2>
+   <div class="muted" id="comboInfo" style="margin-bottom:8px"></div>
+   <div style="overflow:auto">
+   <table class="res"><thead><tr>
+     <th>조합</th><th>Type</th><th>Fzb<br>kN</th><th>SF_OT<br>(min)</th><th>SF_SL<br>(min)</th>
+     <th>σmax<br>kPa</th><th>σmin<br>kPa</th><th>판정</th>
+   </tr></thead><tbody id="comboBody"></tbody></table>
+   </div>
+   <div class="note" id="comboNote"></div>
   </div>
 
   <div class="panel">
@@ -1351,6 +1364,88 @@ function calc(){
 function setK(id,ok,sub){
  $(id).innerHTML='<span class="pill '+(ok?'ok':'ng')+'">'+(ok?'OK':'NG')+'</span> <span style="font-size:13px;color:var(--mut)">'+sub+'</span>';
 }
+
+/* ================= 하중조합 연동 (전조합 반복 검토) ================= */
+function busCombined(){try{const o=JSON.parse(localStorage.getItem('pedas_combined'));return(o&&o.rows)||null;}catch(e){return null;}}
+function geom(){return{Lx:num('Lx'),Ly:num('Ly'),H:num('H'),Df:num('Df'),px:num('px'),py:num('py'),ph:num('ph'),
+ ex:num('ex'),ey:num('ey'),gc:num('gc'),gs:num('gs'),mu:num('mu'),Kp:num('Kp'),Kppct:num('Kppct')/100,qa:num('qa'),
+ sfOT:num('sfOT'),sfSL:num('sfSL'),gw:($('gw').value.trim()===''?null:parseFloat($('gw').value))};}
+// 단일 조합에 대한 순수 안정성 해석 (calc()와 동일 식)
+function stabOne(g,L){
+ const gw_w=9.81, A=g.Lx*g.Ly;
+ const Wf=A*g.H*g.gc, Wp=g.px*g.py*g.ph*g.gc, soilDepth=Math.max(g.Df-g.H,0);
+ const Wsoil=(A-g.px*g.py)*soilDepth*g.gs;
+ let U=0; if(g.gw!==null){const hw=Math.max(g.Df-g.gw,0);U=A*Math.min(hw,g.H)*gw_w;}
+ const Fzb=L.fz+Wf+Wp+Wsoil-U;
+ const lever=g.H+g.ph, MXb=L.mx+L.fy*lever, MYb=L.my+L.fx*lever;
+ const armMX=L.mx<0?(g.Ly/2+g.ey):(g.Ly/2-g.ey), armMY=L.my<0?(g.Lx/2+g.ex):(g.Lx/2-g.ex);
+ const sfX=MXb!==0?Fzb*armMX/Math.abs(MXb):9999, sfY=MYb!==0?Fzb*armMY/Math.abs(MYb):9999;
+ const otMin=Math.min(sfX,sfY), otOK=Fzb>0&&otMin>=g.sfOT;
+ const Rfric=Fzb*g.mu;
+ const ppX=0.5*g.Kp*g.gs*g.Ly*(g.Df*g.Df-Math.max(g.Df-g.H,0)**2)*g.Kppct;
+ const ppY=0.5*g.Kp*g.gs*g.Lx*(g.Df*g.Df-Math.max(g.Df-g.H,0)**2)*g.Kppct;
+ const slX=L.fx!==0?(Rfric+ppX)/Math.abs(L.fx):9999, slY=L.fy!==0?(Rfric+ppY)/Math.abs(L.fy):9999;
+ const slMin=Math.min(slX,slY), slOK=slMin>=g.sfSL;
+ const Ix=g.Lx*g.Ly**3/12, Iy=g.Ly*g.Lx**3/12;
+ const corners=[]; for(const sy of[-1,1])for(const sx of[-1,1]){const x=sx*g.Lx/2,y=sy*g.Ly/2;corners.push({x,y,s:Fzb/A+MXb/Ix*y+MYb/Iy*x});}
+ const smax=Math.max(...corners.map(c=>c.s)), smin=Math.min(...corners.map(c=>c.s));
+ const brOK=smax<=g.qa&&smin>=0;
+ return {Fzb,MXb,MYb,otMin,slMin,smax,smin,otOK,slOK,brOK,ok:otOK&&slOK&&brOK,A,soilDepth,corners};
+}
+// 캔틸레버 설계모멘트 (Rebar 전달용): 저면 순지압 × 페데스탈면 외측 캔틸레버
+function designMoments(g,L,res,type){
+ const selfP=(g.gc*g.H+g.gs*res.soilDepth)*(type==='ULS'?1.2:1.0); // 자중/상재 (ULS 1.2)
+ // 방향별: X(막대 X방향, Y축 휨) 캔틸레버 = (Lx-px)/2
+ function dir(span,ped,alongIx){
+  const Lc=Math.max((span-ped)/2,0); if(Lc<=0)return{bot:0,top:0};
+  // 해당 축 끝단/페데스탈면 순지압 (양 끝 중 큰쪽)
+  const sEdgeHi=res.smax, sEdgeLo=res.smin;             // 보수적: 최대/최소 코너 사용
+  const sFace=res.Fzb/res.A;                            // 평균(페데스탈면 근사)
+  const q1=sEdgeHi-selfP, qf=sFace-selfP;               // 저면 순상향(+)
+  // 모멘트(면 기준) = qf·Lc²/2 + (q1-qf)·Lc²/3
+  const Mbot=qf*Lc*Lc/2+(q1-qf)*Lc*Lc/3;                // +면 하부인장 → 하부철근
+  const q1t=selfP-sEdgeLo, qft=selfP-sFace;             // 순하향(부상/상재) → 상부철근
+  const Mtop=qft*Lc*Lc/2+(q1t-qft)*Lc*Lc/3;
+  return {bot:Math.max(Mbot,0), top:Math.max(Mtop,0)};
+ }
+ const X=dir(g.Lx,g.px), Y=dir(g.Ly,g.py);
+ return {mBotX:X.bot, mTopX:X.top, mBotY:Y.bot, mTopY:Y.top}; // kN·m per metre
+}
+function stabAll(){
+ const rows=busCombined();
+ if(!rows||!rows.length){alert('저장된 하중조합이 없습니다.\nLoad Combination 화면에서 조합을 입력·저장(OK)하세요.');return;}
+ const g=geom();
+ let gov=null, govSF=1e9, govIdx=0; const dm=[];
+ const out=rows.map((r,idx)=>{
+  const L={fz:+r.fz||0,fx:+r.fx||0,fy:+r.fy||0,mx:+r.mx||0,my:+r.my||0};
+  const s=stabOne(g,L);
+  const minSF=Math.min(s.otMin,s.slMin);
+  if(minSF<govSF){govSF=minSF;gov={r,L,s};govIdx=idx;}
+  const mm=designMoments(g,L,s,r.type);
+  dm.push({name:r.name,type:r.type,mBotX:r2(mm.mBotX),mTopX:r2(mm.mTopX),mBotY:r2(mm.mBotY),mTopY:r2(mm.mTopY)});
+  return {r,s};
+ });
+ // 테이블
+ const tb=$('comboBody'); tb.innerHTML='';
+ out.forEach(o=>{const s=o.s;const cls=s.ok?'ok':'ng';
+  tb.innerHTML+='<tr>'+td(o.r.name)+td(o.r.type)+td(r(s.Fzb,1))+
+   td(s.otMin>=9999?'∞':r(s.otMin,2),s.otOK?'ok':'ng')+td(s.slMin>=9999?'∞':r(s.slMin,2),s.slOK?'ok':'ng')+
+   td(r(s.smax,1),s.smax<=g.qa?'ok':'ng')+td(r(s.smin,1),s.smin>=0?'ok':'ng')+td(pill(s.ok),cls)+'</tr>';});
+ $('comboPanel').style.display='';
+ $('comboInfo').innerHTML=`Load Combination 에서 <b>${rows.length}개 조합</b> 반복 해석. 지배조합 = <b>${gov.r.name}</b> (min SF ${r(govSF,2)}).`;
+ const nOK=out.filter(o=>o.s.ok).length;
+ $('comboNote').innerHTML=`전체 ${rows.length}개 중 OK ${nOK}개 / NG ${rows.length-nOK}개. `+
+  `아래 상세·도면·3D는 <b>지배조합(${gov.r.name})</b> 기준으로 표시됩니다. 설계모멘트는 Rebar 로 전달되었습니다.`;
+ // 설계모멘트 내보내기 (지배=최대값)
+ const govM={mBotX:Math.max(...dm.map(d=>d.mBotX)),mTopX:Math.max(...dm.map(d=>d.mTopX)),
+             mBotY:Math.max(...dm.map(d=>d.mBotY)),mTopY:Math.max(...dm.map(d=>d.mTopY))};
+ localStorage.setItem('pedas_design_moments',JSON.stringify({rows:dm,governing:govM,
+   geom:{Lx:g.Lx,Ly:g.Ly,px:g.px,py:g.py,H:g.H},ts:Date.now()}));
+ // 지배조합을 입력에 반영 후 상세/3D 갱신
+ $('FZ').value=gov.L.fz;$('MX').value=gov.L.mx;$('MY').value=gov.L.my;$('FX').value=gov.L.fx;$('FY').value=gov.L.fy;
+ calc();
+}
+function r2(x){return Math.round(x*100)/100;}
 function drawPress(corners,qa,Lx,Ly){
  const svg=$('press'); const W=400,Hh=150,m=30;
  const ss=corners.map(c=>c.s); const mx=Math.max(qa,...ss), mn=Math.min(0,...ss);

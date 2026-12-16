@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEDAS · Load Case (복원판)</title>
+<style>
+ :root{--win:#eef1f5;--panel:#f6f8fa;--grp:#fff;--line:#c7ced8;--line2:#dfe4ea;--txt:#1d2733;
+   --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;--sel:#cfe4fa;}
+ *{box-sizing:border-box}html,body{margin:0}
+ body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12.5px;color:var(--txt);
+   background:#9fb0c4;display:flex;justify-content:center;padding:14px}
+ .dialog{width:940px;max-width:100%;background:var(--win);border:1px solid #6d7d90;border-radius:6px;
+   box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden}
+ .titlebar{height:34px;background:linear-gradient(#3b6ea5,#2f5c8a);color:#fff;display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:13px;gap:8px}
+ .titlebar .ico{width:16px;height:16px;background:#ffd98a;border-radius:2px;box-shadow:inset 0 0 0 2px #cf9d3a}
+ .titlebar .sp{flex:1}.tag{font-size:10.5px;color:#fff;background:#2f8a5a;border-radius:3px;padding:1px 6px;font-weight:600}
+ .titlebar .wbtn{width:26px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#dce9f7}
+ .titlebar .wbtn.x:hover{background:#c23b3b;color:#fff}
+ .toolbar{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .toolbar .grp{display:flex;gap:4px;align-items:center;padding-right:10px;border-right:1px solid var(--line);margin-right:4px}
+ .toolbar .grp:last-child{border:none}
+ .toolbar label{color:var(--mut)}
+ select{height:25px;border:1px solid var(--line);border-radius:3px;padding:2px 6px;background:#fff}
+ .btn{height:26px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:4px;padding:0 11px;font-size:12px;cursor:pointer;color:#1d2733}
+ .btn:hover{background:linear-gradient(#fff,#dfe9f4);border-color:#6f93ba}
+ .btn.sm{height:23px;padding:0 8px;font-size:11.5px}
+ .btn.p{background:linear-gradient(#4a86c5,#2f6fb0);color:#fff;border-color:#2b5f96;font-weight:600}
+ .content{padding:12px 14px}
+ .note{background:#fff8e6;border:1px solid #e6cf8a;color:#7a5e1a;border-radius:4px;padding:7px 10px;font-size:11.5px;margin-bottom:8px}
+ .wrap{border:1px solid var(--line);border-radius:4px;overflow:auto;max-height:58vh;background:#fff}
+ table.lc{border-collapse:collapse;width:100%;font-size:12.5px}
+ table.lc th,table.lc td{border:1px solid var(--line);padding:0;text-align:center}
+ table.lc thead th{background:var(--hd);color:#234;position:sticky;top:0;z-index:2;padding:4px 6px;white-space:nowrap}
+ table.lc thead tr.u th{background:#cdddee;font-weight:400;color:#466;font-size:11px;padding:2px 4px}
+ table.lc td{height:26px}
+ table.lc td input{width:100%;height:26px;border:1px solid transparent;background:transparent;text-align:right;padding:2px 6px;font-size:12.5px}
+ table.lc td.name input{text-align:left}
+ table.lc td input:focus{border-color:var(--acc);background:#fff;outline:none;box-shadow:inset 0 0 0 1px var(--accbg)}
+ table.lc td.no{width:36px;background:#f4f7fa;color:#607488;font-weight:600}
+ table.lc td.type select{height:24px;border:none;background:transparent;width:100%}
+ table.lc tr:nth-child(even) td:not(.no){background:#f7fafd}
+ table.lc td .rm{color:#c23b3b;cursor:pointer;font-weight:700}
+ .legend{color:var(--mut);font-size:11px;margin-top:7px;line-height:1.6}
+ .footer{border-top:1px solid var(--line);background:var(--panel);padding:9px 14px;display:flex;gap:8px;align-items:center}
+ .footer .sp{flex:1}
+ .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263445;color:#fff;padding:9px 16px;border-radius:6px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;white-space:pre-line;text-align:center}
+ .toast.show{opacity:1}
+ .cnt{color:var(--mut);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="dialog">
+  <div class="titlebar"><span class="ico"></span><span>Load Case</span>
+    <span class="tag">PEDAS · 복원판</span><span class="sp"></span>
+    <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x">✕</span></div>
+
+  <div class="toolbar">
+    <div class="grp"><label>Equipment / Foundation :</label>
+      <select id="owner"><option>EQ-VV-F1</option><option>EQ-HV-F1</option><option>Common</option></select></div>
+    <div class="grp"><label>Unit :</label>
+      <select id="unit"><option value="kN">kN , kN·m</option><option value="kgf">kgf , kgf·m</option><option value="tonf">tonf , tonf·m</option></select></div>
+    <div class="grp">
+      <button class="btn sm" onclick="addRow()">Add</button>
+      <button class="btn sm" onclick="delRow()">Delete</button>
+      <button class="btn sm" onclick="loadDefault()">Init (Test)</button></div>
+    <div class="grp">
+      <button class="btn sm" onclick="exportJSON()">Export...</button>
+      <button class="btn sm" onclick="document.getElementById('imp').click()">Import...</button>
+      <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)"></div>
+    <span class="cnt" style="margin-left:auto">Load Case [<b id="cnt">0</b>]</span>
+  </div>
+
+  <div class="content">
+    <div class="note">* Please press ‘ESC-key’ before paste[Ctrl-V] to here. (엑셀에서 복사 → 셀 선택 후 Ctrl-V 로 일괄 붙여넣기)</div>
+    <div class="wrap">
+      <table class="lc" id="tbl">
+        <thead>
+          <tr><th rowspan="2" style="width:36px">No</th><th rowspan="2">Load Case Name</th><th rowspan="2" style="width:120px">Type</th>
+              <th colspan="3">Force</th><th colspan="3">Moment</th><th rowspan="2" style="width:34px"></th></tr>
+          <tr class="u"><th>Fx <span class="uF">kN</span></th><th>Fy <span class="uF">kN</span></th><th>Fz <span class="uF">kN</span></th>
+              <th>Mx <span class="uM">kN·m</span></th><th>My <span class="uM">kN·m</span></th><th>Mz <span class="uM">kN·m</span></th></tr>
+        </thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+    <div class="legend">
+      • <b>Fz</b> = 수직하중(압축 +) · <b>Fx/Fy</b> = 수평하중 · <b>Mx/My</b> = 전도모멘트 · <b>Mz</b> = 비틀림. 기둥하단(페데스탈 상단) 기준 반력.<br>
+      • 여기서 입력한 Load Case 들이 <b>Load Combination</b> 화면의 계수 열이 되고, 조합별 합성하중이 Base Plate·Stability·Rebar 설계로 자동 전달됩니다.
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn sm" onclick="save()">Save (localStorage)</button>
+    <span class="sp"></span>
+    <button class="btn p" onclick="save(true)">OK</button>
+    <button class="btn" onclick="toast('닫기 (취소)')">Close</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLS=['fx','fy','fz','mx','my','mz'];
+const DEF=[
+ ['Empty','Gravity',        [0,0,350, 0,0,0]],
+ ['Operating','Gravity',    [0,0,520, 0,0,0]],
+ ['Test','Gravity',         [0,0,610, 0,0,0]],
+ ['Wind','Lateral',         [60,0,0, 0,150,0]],
+ ['Seismic (Empty)','Seismic',[45,0,0, 0,110,0]],
+ ['Seismic (Operating)','Seismic',[70,0,0, 0,180,0]],
+ ['Thermal & Bundle','Thermal',[25,0,0, 0,40,0]],
+];
+const TYPES=['Gravity','Lateral','Wind','Seismic','Thermal','Erection','User'];
+function rowHTML(no,name,type,v){
+ return `<tr data-row>
+  <td class="no">${no}</td>
+  <td class="name"><input type="text" data-f="name" value="${name}"></td>
+  <td class="type"><select data-f="type">${TYPES.map(t=>`<option${t===type?' selected':''}>${t}</option>`).join('')}</select></td>
+  ${COLS.map((c,i)=>`<td><input type="number" step="any" data-f="${c}" value="${v[i]??0}"></td>`).join('')}
+  <td><span class="rm" title="삭제" onclick="this.closest('tr').remove();renum()">✕</span></td></tr>`;
+}
+function render(rows){document.getElementById('body').innerHTML=rows.map((r,i)=>rowHTML(i+1,r[0],r[1],r[2])).join('');renum();attachPaste();}
+function addRow(){document.getElementById('body').insertAdjacentHTML('beforeend',rowHTML(0,'LC-'+(document.querySelectorAll('[data-row]').length+1),'User',[0,0,0,0,0,0]));renum();attachPaste();}
+function delRow(){const r=[...document.querySelectorAll('[data-row]')];if(r.length)r[r.length-1].remove();renum();}
+function renum(){[...document.querySelectorAll('[data-row] .no')].forEach((td,i)=>td.textContent=i+1);document.getElementById('cnt').textContent=document.querySelectorAll('[data-row]').length;}
+function loadDefault(){render(DEF);toast('기본 Load Case 로드');}
+
+/* ---- Excel-style paste (TSV) ---- */
+function attachPaste(){
+ document.querySelectorAll('#body input').forEach(inp=>{
+   if(inp._pb)return; inp._pb=true;
+   inp.addEventListener('paste',e=>{
+     const text=(e.clipboardData||window.clipboardData).getData('text');
+     if(!text || !/[\t\n]/.test(text))return; // single value -> default paste
+     e.preventDefault();
+     const rows=text.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));
+     const startTr=inp.closest('tr'); const allTr=[...document.querySelectorAll('[data-row]')];
+     let ri=allTr.indexOf(startTr);
+     const cells=[...startTr.querySelectorAll('input,select')]; // name, type? -> fields order
+     const fields=['name','type',...COLS];
+     const startField=inp.dataset.f; let ci=fields.indexOf(startField);
+     rows.forEach(cols=>{
+       if(ri>=document.querySelectorAll('[data-row]').length) addRow();
+       const tr=document.querySelectorAll('[data-row]')[ri];
+       cols.forEach((val,k)=>{
+         const f=fields[ci+k]; if(!f)return;
+         const el=tr.querySelector(`[data-f="${f}"]`); if(!el)return;
+         if(el.tagName==='SELECT'){const opt=[...el.options].find(o=>o.value.toLowerCase()===val.trim().toLowerCase());if(opt)el.value=opt.value;}
+         else el.value=val.trim();
+       });
+       ri++;
+     });
+     renum();attachPaste();toast('붙여넣기 완료 ('+rows.length+'행)');
+   });
+ });
+}
+
+/* ---- data bus ---- */
+function collect(){return {owner:document.getElementById('owner').value,unit:document.getElementById('unit').value,
+  cases:[...document.querySelectorAll('[data-row]')].map(tr=>{
+   const g=f=>tr.querySelector(`[data-f="${f}"]`).value;
+   return {name:g('name'),type:g('type'),fx:+g('fx'),fy:+g('fy'),fz:+g('fz'),mx:+g('mx'),my:+g('my'),mz:+g('mz')};})};}
+function save(ok){localStorage.setItem('pedas_loadcases',JSON.stringify(collect()));
+  toast((ok?'OK — ':'')+'Load Case 저장됨\n(Load Combination 화면에서 조합 계수로 사용)');}
+function restore(){const s=localStorage.getItem('pedas_loadcases');if(!s)return false;
+  try{const o=JSON.parse(s);if(o.owner)document.getElementById('owner').value=o.owner;if(o.unit)document.getElementById('unit').value=o.unit;
+   render((o.cases||[]).map(c=>[c.name,c.type,[c.fx,c.fy,c.fz,c.mx,c.my,c.mz]]));return true;}catch(e){return false;}}
+function exportJSON(){const b=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='PEDAS_LoadCase.json';a.click();URL.revokeObjectURL(a.href);toast('내보내기 완료');}
+function importJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(o.owner)document.getElementById('owner').value=o.owner;
+   render((o.cases||[]).map(c=>[c.name,c.type,[c.fx,c.fy,c.fz,c.mx,c.my,c.mz]]));toast('불러오기 완료');}catch(e){toast('JSON 오류');}};r.readAsText(f);ev.target.value='';}
+document.getElementById('unit').addEventListener('change',()=>{const u=document.getElementById('unit').value;
+  const F=u==='kN'?'kN':u==='kgf'?'kgf':'tonf';const M=F+'·m';
+  document.querySelectorAll('.uF').forEach(e=>e.textContent=F);document.querySelectorAll('.uM').forEach(e=>e.textContent=M);});
+let tmr;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2000);}
+/* init */
+if(!restore())loadDefault();
+</script>
+</body>
+</html>
