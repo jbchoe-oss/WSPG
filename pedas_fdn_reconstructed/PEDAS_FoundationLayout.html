@@ -41,12 +41,17 @@
  .footer .sp{flex:1}
  .tbtn{cursor:pointer;color:#2f6fb0;font-weight:700}
  .pile-only{display:none}
- .views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .views{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+ .leftviews{display:flex;flex-direction:column;gap:12px}
  .card{border:1px solid var(--line);border-radius:6px;background:#fff;padding:9px}
  .card h4{margin:0 0 6px;font-size:12px;color:#2b4a68;display:flex;align-items:center;gap:6px}
  .card h4 .bdg{font-size:9.5px;background:#eef4fb;color:#2f6fb0;border:1px solid #cfe0f2;border-radius:3px;padding:1px 5px;font-weight:600}
- #plan{display:block;width:100%;height:430px;background:#fbfdff;border-radius:4px;border:1px solid var(--line2)}
- #gl{display:block;width:100%;height:430px;background:#101922;border-radius:4px;border:1px solid #2b3a47;cursor:grab}
+ #plan{display:block;width:100%;height:300px;background:#fbfdff;border-radius:4px;border:1px solid var(--line2)}
+ #sect{display:block;width:100%;height:190px;background:#fbfdff;border-radius:4px;border:1px solid var(--line2)}
+ #gl{display:block;width:100%;height:520px;background:#101922;border-radius:4px;border:1px solid #2b3a47;cursor:grab}
+ table.grid tr.selrow td{background:#fff4e0}
+ table.grid td.selname{cursor:pointer}
+ table.grid td.selname:hover{background:#eef4fb}
  #gl:active{cursor:grabbing}
  .legend{font-size:10.5px;color:var(--mut);margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
  .legend b{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:3px}
@@ -64,15 +69,32 @@
   <div class="body">
     <!-- INPUTS -->
     <div class="left">
-      <div class="gb"><span class="cap">기초 형식 (Foundation Type)</span>
-        <label class="radio"><input type="radio" name="ftype" value="shallow" checked onchange="onType()"> 얕은기초 (Shallow)</label>
-        <label class="radio"><input type="radio" name="ftype" value="pile" onchange="onType()"> 말뚝기초 (Pile Cap)</label>
+      <div class="gb"><span class="cap">기초 형상 (Design Criteria · Foundation Shape)</span>
+        <div class="f"><label>형상 Shape</label>
+          <select id="shape" onchange="onShape()">
+            <option value="rec">Rectangular (직사각)</option>
+            <option value="oct">Octagonal (8각)</option>
+            <option value="cir">Circular (원형)</option>
+            <option value="ring">Ringwall (링월)</option>
+            <option value="tie">Tiegirder (타이거더)</option>
+            <option value="user">User Shape (사용자)</option>
+          </select></div>
+        <div class="f"><label>형식 Type</label>
+          <select id="ftype" onchange="onShape()"><option value="shallow">얕은기초 (Shallow)</option><option value="pile">말뚝기초 (Pile)</option></select></div>
+        <button class="btn sm" style="width:100%" onclick="loadCriteria()">⟲ Design Criteria에서 형상·형식 불러오기</button>
+        <div class="note" id="critnote" style="margin-top:5px">support·fshape를 Design Criteria 버스에서 연계합니다.</div>
+      </div>
+
+      <div class="gb user-only" style="display:none"><span class="cap">User Shape 외곽선 꼭지점 <span class="tbtn" style="float:right" onclick="addUpt()">+ 추가</span></span>
+        <table class="grid" id="uptTbl"><thead><tr><th>#</th><th>X(m)</th><th>Y(m)</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="note">원본 CreateFootingUserShape(외곽선 points → Hf 두께 extrude) 대응. 반시계/시계 순서로 꼭지점(X,Y) 입력 → 폴리곤 외곽선.</div>
       </div>
 
       <div class="gb"><span class="cap">기초판 제원 (Footing)</span>
         <div class="f"><label>Lx : X길이 (m)</label><input type="number" id="Lx" value="9" step="0.1" oninput="refresh()"></div>
         <div class="f"><label>Ly : Y길이 (m)</label><input type="number" id="Ly" value="3" step="0.1" oninput="refresh()"></div>
         <div class="f"><label>hf : 두께 (m)</label><input type="number" id="hf" value="1" step="0.05" oninput="refresh()"></div>
+        <div class="f"><label>Hp : 페데스탈높이 (m)</label><input type="number" id="Hp" value="0.8" step="0.05" oninput="refresh()"></div>
       </div>
 
       <div class="gb"><span class="cap">페데스탈 (Edit Pedestal) <span class="tbtn" style="float:right" onclick="addPed()">+ 추가</span></span>
@@ -98,9 +120,15 @@
     <div class="right">
       <div class="sec">배치 시각화 (Layout Visualization)</div>
       <div class="views">
-        <div class="card"><h4>2D 평면도 (Plan) <span class="bdg">SupportSampling_Plan</span></h4>
-          <svg id="plan" viewBox="0 0 520 430" preserveAspectRatio="xMidYMid meet"></svg>
-          <div class="legend"><span><b style="background:#c23b3b"></b>페데스탈</span><span><b style="background:#2f6fb0"></b>말뚝</span><span><b style="background:#8aa0b6"></b>기초판</span><span>점선 = 설계스트립 중심선</span></div>
+        <div class="leftviews">
+          <div class="card"><h4>2D 평면도 (Plan) <span class="bdg">SupportSampling_Plan</span></h4>
+            <svg id="plan" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend"><span><b style="background:#c23b3b"></b>페데스탈</span><span><b style="background:#2f6fb0"></b>말뚝</span><span><b style="background:#8aa0b6"></b>기초판</span><span id="planhint">말뚝 Name 클릭 → Origin거리</span></div>
+          </div>
+          <div class="card"><h4>2D 단면도 (Section A-A) <span class="bdg">SupportSampling_Section</span></h4>
+            <svg id="sect" viewBox="0 0 520 190" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend"><span>X방향 종단면 (중앙 또는 선택 말뚝열)</span><span id="secthint"></span></div>
+          </div>
         </div>
         <div class="card"><h4>3D 뷰 (WebGL · 회전/줌) <span class="bdg">Eyeshot PilePosition 대응</span></h4>
           <canvas id="gl"></canvas>
@@ -1173,7 +1201,8 @@
 <script>
 const $=id=>document.getElementById(id);
 const N=id=>parseFloat($(id).value)||0;
-let TYPE='shallow';
+let TYPE='shallow', SHAPE='rec', selPile=-1;
+let USERPTS=[{X:0,Y:0},{X:9,Y:0},{X:9,Y:3},{X:6,Y:3},{X:6,Y:1.5},{X:0,Y:1.5}];
 let PEDS=[{name:'C1',X:1.5,Y:1.5,cx:0.8,cy:0.8,Fz:120,Mx:0,My:0},
           {name:'C2',X:4.5,Y:1.5,cx:0.8,cy:0.8,Fz:200,Mx:0,My:0},
           {name:'C3',X:7.5,Y:1.5,cx:0.8,cy:0.8,Fz:120,Mx:0,My:0}];
@@ -1193,11 +1222,20 @@ function renderPed(){$('pedTbl').querySelector('tbody').innerHTML=PEDS.map((p,i)
    <td><input type="number" value="${p.My}" step="5" oninput="sync()"></td>
    <td><span class="tbtn" style="color:#c23b3b" onclick="delPed(${i})">✕</span></td></tr>`).join('');}
 function renderPile(){$('pileTbl').querySelector('tbody').innerHTML=PILES.map((p,i)=>
- `<tr><td><input value="${p.name}" onchange="sync()"></td>
+ `<tr class="${i===selPile?'selrow':''}"><td class="selname" title="클릭 → 평면도에 Origin거리 표시" onclick="selectPile(${i})">${p.name}<input type="hidden" value="${p.name}"></td>
    <td><input type="number" value="${p.X}" step="0.1" oninput="sync()"></td>
    <td><input type="number" value="${p.Y}" step="0.1" oninput="sync()"></td>
    <td><input type="number" value="${p.dia}" step="50" oninput="sync()"></td>
    <td><span class="tbtn" style="color:#c23b3b" onclick="delPile(${i})">✕</span></td></tr>`).join('');}
+function renderUpt(){$('uptTbl').querySelector('tbody').innerHTML=USERPTS.map((p,i)=>
+ `<tr><td>${i+1}</td>
+   <td><input type="number" value="${p.X}" step="0.1" oninput="syncUpt();refresh()"></td>
+   <td><input type="number" value="${p.Y}" step="0.1" oninput="syncUpt();refresh()"></td>
+   <td><span class="tbtn" style="color:#c23b3b" onclick="delUpt(${i})">✕</span></td></tr>`).join('');}
+function syncUpt(){USERPTS=[...$('uptTbl').querySelectorAll('tbody tr')].map(tr=>{const c=tr.querySelectorAll('input');return {X:+c[0].value,Y:+c[1].value};});}
+function addUpt(){syncUpt();USERPTS.push({X:0,Y:0});renderUpt();refresh();}
+function delUpt(i){syncUpt();USERPTS.splice(i,1);renderUpt();refresh();}
+function selectPile(i){selPile=(selPile===i?-1:i);renderPile();draw2D();}
 function syncTables(){
  PEDS=[...$('pedTbl').querySelectorAll('tbody tr')].map(tr=>{const c=tr.querySelectorAll('input');
    return {name:c[0].value,X:+c[1].value,Y:+c[2].value,cx:+c[3].value,cy:+c[4].value,Fz:+c[5].value,Mx:+c[6].value,My:+c[7].value};});
@@ -1209,9 +1247,37 @@ function delPed(i){syncTables();PEDS.splice(i,1);renderPed();refresh();}
 function addPile(){syncTables();PILES.push({name:'PL'+(PILES.length+1),X:N('Lx')/2,Y:N('Ly')/2,dia:400});renderPile();refresh();}
 function delPile(i){syncTables();PILES.splice(i,1);renderPile();refresh();}
 
-function onType(){TYPE=document.querySelector('input[name=ftype]:checked').value;
+const SHAPE_NAME={rec:'Rectangular',oct:'Octagonal',cir:'Circular',ring:'Ringwall',tie:'Tiegirder',user:'User Shape'};
+function onShape(){SHAPE=$('shape').value;TYPE=$('ftype').value;
+ if(TYPE!=='pile')selPile=-1;
  document.querySelectorAll('.pile-only').forEach(e=>e.style.display=TYPE==='pile'?'block':'none');
+ document.querySelectorAll('.user-only').forEach(e=>e.style.display=SHAPE==='user'?'block':'none');
+ if(SHAPE==='user')renderUpt();
  refresh();}
+function loadCriteria(silent){try{const dc=JSON.parse(localStorage.getItem('pedas_design_criteria'));
+   if(!dc){if(!silent)toast('Design Criteria 버스가 없습니다');return;}
+   const sh={rec:'rec',oct:'oct',cir:'cir',tie:'tie',ring:'ring',user:'user'}[dc.fshape]||'rec';
+   const tp=(dc.support==='pile')?'pile':'shallow';
+   $('shape').value=sh;$('ftype').value=tp;
+   $('critnote').innerHTML=`Design Criteria 연계: 형상 <b>${SHAPE_NAME[sh]}</b> · 형식 <b>${tp==='pile'?'말뚝기초':'얕은기초'}</b>`;
+   onShape();if(!silent)toast('Design Criteria에서 형상·형식 불러옴: '+SHAPE_NAME[sh]+' / '+(tp==='pile'?'Pile':'Shallow'));
+ }catch(e){if(!silent)toast('Design Criteria 연계 실패');}}
+/* 기초 외곽선 폴리곤 (model m, origin 0,0) — 원본 PEDAS_Shape 대응 */
+function footOutline(Lx,Ly){
+ if(SHAPE==='user'){syncUpt();return USERPTS.map(p=>[p.X,p.Y]);}
+ if(SHAPE==='cir'||SHAPE==='ring'){const rx=Lx/2,ry=Ly/2,cx=Lx/2,cy=Ly/2,n=48,pts=[];
+   for(let i=0;i<n;i++){const a=2*Math.PI*i/n;pts.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]);}return pts;}
+ if(SHAPE==='oct'){const c=Math.min(Lx,Ly)*0.25; // 모서리 45° 챔퍼
+   return [[c,0],[Lx-c,0],[Lx,c],[Lx,Ly-c],[Lx-c,Ly],[c,Ly],[0,Ly-c],[0,c]];}
+ // rec / tie (직사각)
+ return [[0,0],[Lx,0],[Lx,Ly],[0,Ly]];}
+function ringInner(Lx,Ly){const rx=Lx/2*0.6,ry=Ly/2*0.6,cx=Lx/2,cy=Ly/2,n=48,pts=[];
+ for(let i=0;i<n;i++){const a=2*Math.PI*i/n;pts.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]);}return pts;}
+/* 단면 y에서 외곽선 X 범위 [xL,xR] */
+function spanAtY(yy,Lx,Ly){const pts=footOutline(Lx,Ly);let xs=[];
+ for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
+   if((a[1]-yy)*(b[1]-yy)<=0&&a[1]!==b[1]){const t=(yy-a[1])/(b[1]-a[1]);xs.push(a[0]+t*(b[0]-a[0]));}}
+ if(!xs.length)return [0,Lx]; return [Math.min(...xs),Math.max(...xs)];}
 function autoArrange(){syncTables();const Lx=N('Lx'),Ly=N('Ly'),m=N('amar'),nx=Math.max(1,Math.round(N('anx'))),ny=Math.max(1,Math.round(N('any'))),d=N('adia');
  const x0=m,x1=Lx-m,y0=m,y1=Ly-m; PILES=[];let k=1;
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
@@ -1220,31 +1286,74 @@ function autoArrange(){syncTables();const Lx=N('Lx'),Ly=N('Ly'),m=N('amar'),nx=M
  renderPile();refresh();toast(nx+'×'+ny+' = '+PILES.length+'개 말뚝 자동배치');}
 
 /* ---------- 2D plan (SVG) ---------- */
-function draw2D(){const Lx=N('Lx'),Ly=N('Ly');const W=520,H=430,pad=48;
+function draw2D(){const Lx=N('Lx'),Ly=N('Ly');const W=520,H=300,pad=42;
  const sc=Math.min((W-2*pad)/Lx,(H-2*pad)/Ly);const ox=(W-Lx*sc)/2,oy=(H-Ly*sc)/2;
  const sx=x=>ox+x*sc, sy=y=>H-oy-y*sc; // y up
- let s='';
- s+=`<rect x="${sx(0)}" y="${sy(Ly)}" width="${Lx*sc}" height="${Ly*sc}" fill="#eef2f6" stroke="#8aa0b6" stroke-width="2"/>`;
+ const poly=pts=>pts.map(p=>sx(p[0])+','+sy(p[1])).join(' ');
+ let s='<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1d3a5a"/></marker>'
+  +'<marker id="o" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#d08700"/></marker></defs>';
+ // footing outline (shape-aware)
+ s+=`<polygon points="${poly(footOutline(Lx,Ly))}" fill="#eef2f6" stroke="#8aa0b6" stroke-width="2"/>`;
+ if(SHAPE==='ring')s+=`<polygon points="${poly(ringInner(Lx,Ly))}" fill="#dfe6ee" stroke="#8aa0b6" stroke-width="1.5"/>`;
  // strip center lines through pedestals
- PEDS.forEach(p=>{s+=`<line x1="${sx(0)}" y1="${sy(p.Y)}" x2="${sx(Lx)}" y2="${sy(p.Y)}" stroke="#c23b3b" stroke-opacity=".35" stroke-dasharray="4 3"/>`;
-   s+=`<line x1="${sx(p.X)}" y1="${sy(0)}" x2="${sx(p.X)}" y2="${sy(Ly)}" stroke="#2b7a3a" stroke-opacity=".30" stroke-dasharray="4 3"/>`;});
+ PEDS.forEach(p=>{s+=`<line x1="${sx(0)}" y1="${sy(p.Y)}" x2="${sx(Lx)}" y2="${sy(p.Y)}" stroke="#c23b3b" stroke-opacity=".30" stroke-dasharray="4 3"/>`;
+   s+=`<line x1="${sx(p.X)}" y1="${sy(0)}" x2="${sx(p.X)}" y2="${sy(Ly)}" stroke="#2b7a3a" stroke-opacity=".25" stroke-dasharray="4 3"/>`;});
  // piles
- if(TYPE==='pile')PILES.forEach(p=>{const r=Math.max(4,(p.dia/1000)*sc/2);
-   s+=`<circle cx="${sx(p.X)}" cy="${sy(p.Y)}" r="${r}" fill="#2f6fb0" fill-opacity=".85" stroke="#1d3a5a"/>`;
-   s+=`<text x="${sx(p.X)}" y="${sy(p.Y)-r-2}" font-size="8.5" fill="#1d3a5a" text-anchor="middle">${p.name}</text>`;});
+ if(TYPE==='pile')PILES.forEach((p,i)=>{const r=Math.max(4,(p.dia/1000)*sc/2),sel=i===selPile;
+   s+=`<circle cx="${sx(p.X)}" cy="${sy(p.Y)}" r="${r}" fill="${sel?'#d08700':'#2f6fb0'}" fill-opacity=".9" stroke="${sel?'#8a5a00':'#1d3a5a'}" stroke-width="${sel?2:1}"/>`;
+   s+=`<text x="${sx(p.X)}" y="${sy(p.Y)-r-2}" font-size="8.5" fill="${sel?'#8a5a00':'#1d3a5a'}" text-anchor="middle" font-weight="${sel?700:400}">${p.name}</text>`;});
  // pedestals (footprint cx×cy)
  PEDS.forEach(p=>{const w=p.cx*sc,h=p.cy*sc;
    s+=`<rect x="${sx(p.X)-w/2}" y="${sy(p.Y)-h/2}" width="${w}" height="${h}" fill="#c23b3b" fill-opacity=".85" stroke="#7d2020"/>`;
-   s+=`<text x="${sx(p.X)}" y="${sy(p.Y)+3}" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">${p.name}</text>`;
-   s+=`<text x="${sx(p.X)}" y="${sy(p.Y)-h/2-3}" font-size="8" fill="#7d2020" text-anchor="middle">${p.Fz}kN</text>`;});
- // dims
- s+=`<line x1="${sx(0)}" y1="${H-16}" x2="${sx(Lx)}" y2="${H-16}" stroke="#9fb3c8"/><text x="${(sx(0)+sx(Lx))/2}" y="${H-6}" font-size="10" fill="#5c6b7a" text-anchor="middle">Lx = ${Lx} m</text>`;
- s+=`<line x1="14" y1="${sy(0)}" x2="14" y2="${sy(Ly)}" stroke="#9fb3c8"/><text x="10" y="${(sy(0)+sy(Ly))/2}" font-size="10" fill="#5c6b7a" text-anchor="middle" transform="rotate(-90 10 ${(sy(0)+sy(Ly))/2})">Ly = ${Ly} m</text>`;
- // axes
- s+=`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)+28}" y2="${sy(0)}" stroke="#1d3a5a" stroke-width="1.5" marker-end="url(#a)"/><text x="${sx(0)+34}" y="${sy(0)+4}" font-size="10" fill="#1d3a5a">X</text>`;
- s+=`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(0)-28}" stroke="#1d3a5a" stroke-width="1.5" marker-end="url(#a)"/><text x="${sx(0)-10}" y="${sy(0)-30}" font-size="10" fill="#1d3a5a">Y</text>`;
- s+=`<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1d3a5a"/></marker></defs>`;
- $('plan').innerHTML=s;}
+   s+=`<text x="${sx(p.X)}" y="${sy(p.Y)+3}" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">${p.name}</text>`;});
+ // Origin point marker
+ s+=`<circle cx="${sx(0)}" cy="${sy(0)}" r="3.5" fill="#d08700"/><text x="${sx(0)-4}" y="${sy(0)+13}" font-size="8.5" fill="#8a5a00" text-anchor="end">Origin(0,0)</text>`;
+ // selected pile → X,Y distance from Origin
+ if(selPile>=0&&TYPE==='pile'&&PILES[selPile]){const p=PILES[selPile];
+   s+=`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(p.X)}" y2="${sy(0)}" stroke="#d08700" stroke-width="1.4" marker-end="url(#o)"/>`;
+   s+=`<text x="${(sx(0)+sx(p.X))/2}" y="${sy(0)+14}" font-size="9.5" fill="#8a5a00" text-anchor="middle" font-weight="700">X = ${p.X} m</text>`;
+   s+=`<line x1="${sx(p.X)}" y1="${sy(0)}" x2="${sx(p.X)}" y2="${sy(p.Y)}" stroke="#d08700" stroke-width="1.4" marker-end="url(#o)"/>`;
+   s+=`<text x="${sx(p.X)+5}" y="${(sy(0)+sy(p.Y))/2}" font-size="9.5" fill="#8a5a00" font-weight="700">Y = ${p.Y} m</text>`;
+   s+=`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(p.X)}" y2="${sy(p.Y)}" stroke="#d08700" stroke-opacity=".5" stroke-dasharray="3 3"/>`;}
+ // dims Lx / Ly
+ s+=`<line x1="${sx(0)}" y1="${H-12}" x2="${sx(Lx)}" y2="${H-12}" stroke="#9fb3c8"/><text x="${(sx(0)+sx(Lx))/2}" y="${H-3}" font-size="9.5" fill="#5c6b7a" text-anchor="middle">Lx = ${Lx} m</text>`;
+ s+=`<line x1="12" y1="${sy(0)}" x2="12" y2="${sy(Ly)}" stroke="#9fb3c8"/><text x="9" y="${(sy(0)+sy(Ly))/2}" font-size="9.5" fill="#5c6b7a" text-anchor="middle" transform="rotate(-90 9 ${(sy(0)+sy(Ly))/2})">Ly = ${Ly} m</text>`;
+ $('plan').innerHTML=s;
+ $('planhint').textContent=selPile>=0?('선택: '+(PILES[selPile]?PILES[selPile].name:'')+' (X='+PILES[selPile].X+', Y='+PILES[selPile].Y+')'):'말뚝 Name 클릭 → Origin거리';}
+
+/* ---------- 2D section A-A (SVG, X방향 종단면) ---------- */
+function drawSection(){const Lx=N('Lx'),Ly=N('Ly'),hf=N('hf'),Hp=N('Hp');const W=520,H=190,padx=42,padT=24,padB=34;
+ // 단면 위치: 선택 말뚝의 Y, 없으면 페데스탈 평균 Y 또는 Ly/2
+ const yCut = (selPile>=0&&PILES[selPile])?PILES[selPile].Y : (PEDS.length?PEDS.reduce((a,p)=>a+p.Y,0)/PEDS.length:Ly/2);
+ const [xL,xR]=spanAtY(yCut,Lx,Ly);
+ const plen=TYPE==='pile'?Math.max(3,hf*4):0;
+ const totH=Hp+hf+plen; const sc=Math.min((W-2*padx)/Lx,(H-padT-padB)/Math.max(totH,1));
+ const ox=(W-Lx*sc)/2; const topY=padT; // 페데스탈 상단 기준
+ const X=x=>ox+x*sc; const Y=lvl=>topY+(Hp-lvl)*sc; // lvl: +Hp=ped top,0=grade/top of footing, -hf=footing bottom
+ let s='';
+ // grade line
+ s+=`<line x1="20" y1="${Y(0)}" x2="${W-14}" y2="${Y(0)}" stroke="#b07a2f" stroke-dasharray="6 3"/><text x="${W-14}" y="${Y(0)-3}" font-size="8.5" fill="#b07a2f" text-anchor="end">G.L / 기초상단</text>`;
+ // footing block (xL..xR at this cut)
+ s+=`<rect x="${X(xL)}" y="${Y(0)}" width="${(xR-xL)*sc}" height="${hf*sc}" fill="#d7e0ea" stroke="#5c6b7a" stroke-width="1.5"/>`;
+ s+=`<text x="${X((xL+xR)/2)}" y="${Y(-hf)+( -2)}" font-size="8.5" fill="#5c6b7a" text-anchor="middle">Footing hf=${hf}m</text>`;
+ // piles under footing (those near the cut Y)
+ if(TYPE==='pile'){PILES.filter(p=>Math.abs(p.Y-yCut)<=Math.max(0.35,Ly*0.18)).forEach(p=>{const w=Math.max(5,(p.dia/1000)*sc);
+   s+=`<rect x="${X(p.X)-w/2}" y="${Y(-hf)}" width="${w}" height="${plen*sc}" fill="#2f6fb0" fill-opacity=".85" stroke="#1d3a5a"/>`;});
+   s+=`<text x="${X(xL)}" y="${Y(-hf-plen)+12}" font-size="8.5" fill="#2f6fb0">Pile L≈${plen.toFixed(1)}m</text>`;}
+ // pedestals at/near cut
+ PEDS.filter(p=>Math.abs(p.Y-yCut)<=Math.max(0.35,Ly*0.2)).forEach(p=>{const w=(p.cx||0.8)*sc;
+   s+=`<rect x="${X(p.X)-w/2}" y="${Y(Hp)}" width="${w}" height="${Hp*sc}" fill="#c23b3b" fill-opacity=".85" stroke="#7d2020"/>`;
+   s+=`<text x="${X(p.X)}" y="${Y(Hp)-3}" font-size="8.5" fill="#7d2020" text-anchor="middle">${p.name}</text>`;
+   // load arrow
+   s+=`<line x1="${X(p.X)}" y1="${Y(Hp)-26}" x2="${X(p.X)}" y2="${Y(Hp)-6}" stroke="#1d3a5a" stroke-width="1.6" marker-end="url(#sa)"/>`;
+   s+=`<text x="${X(p.X)}" y="${Y(Hp)-29}" font-size="8" fill="#1d3a5a" text-anchor="middle">${p.Fz}kN</text>`;});
+ // dims hf, Hp
+ s+=`<text x="${X(xR)+6}" y="${Y(-hf/2)}" font-size="8.5" fill="#5c6b7a">hf=${hf}</text>`;
+ s+=`<text x="${X(xR)+6}" y="${Y(Hp/2)}" font-size="8.5" fill="#5c6b7a">Hp=${Hp}</text>`;
+ s+=`<text x="24" y="16" font-size="10" fill="#1d3a5a" font-weight="700">단면 A-A (Y=${yCut.toFixed(2)}m)</text>`;
+ s+=`<defs><marker id="sa" markerWidth="9" markerHeight="9" refX="4" refY="7" orient="auto"><path d="M0,0 L4,8 L8,0 Z" fill="#1d3a5a"/></marker></defs>`;
+ $('sect').innerHTML=s;
+ $('secthint').textContent=SHAPE_NAME[SHAPE]+(selPile>=0?' · 선택말뚝열':'');}
 
 /* ---------- 3D (Three.js / WebGL) ---------- */
 let renderer,scene,camera,controls,modelGroup,glReady=false;
@@ -1263,20 +1372,30 @@ function init3D(){const cv=$('gl');
 function resize3D(){if(!glReady)return;const cv=$('gl');const w=cv.clientWidth||700,h=cv.clientHeight||430;
  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 function clearGroup(g){while(g.children.length)g.remove(g.children[0]);}
+function slabGeom(Lx,Ly,hf){ // top at y=0, bottom at y=-hf, centered on origin
+ if(SHAPE==='rec'||SHAPE==='tie'){const g=new THREE.BoxGeometry(Lx,hf,Ly);g.translate(0,-hf/2,0);return g;}
+ if(SHAPE==='cir'){const g=new THREE.CylinderGeometry(0.5,0.5,hf,48);g.scale(Lx,1,Ly);g.translate(0,-hf/2,0);return g;}
+ // oct / user / ring → outline extrude
+ const pts=footOutline(Lx,Ly);const shp=new THREE.Shape();
+ pts.forEach((p,i)=>{const x=p[0]-Lx/2,y=-(p[1]-Ly/2);i?shp.lineTo(x,y):shp.moveTo(x,y);});shp.closePath();
+ if(SHAPE==='ring'){const h=ringInner(Lx,Ly);const hole=new THREE.Path();
+   h.forEach((p,i)=>{const x=p[0]-Lx/2,y=-(p[1]-Ly/2);i?hole.lineTo(x,y):hole.moveTo(x,y);});hole.closePath();shp.holes.push(hole);}
+ const g=new THREE.ExtrudeGeometry(shp,{depth:hf,bevelEnabled:false});
+ g.rotateX(-Math.PI/2);g.translate(0,-hf,0);return g;}
 function build3D(){if(!glReady)return;const Lx=N('Lx'),Ly=N('Ly'),hf=N('hf');clearGroup(modelGroup);
  const cx0=Lx/2,cy0=Ly/2; const mx=x=>x-cx0, mz=y=>y-cy0; // center model, plan-X→x, plan-Y→z
- // footing slab: top at y=0, bottom at y=-hf
- const slab=new THREE.Mesh(new THREE.BoxGeometry(Lx,hf,Ly),
-   new THREE.MeshLambertMaterial({color:0x9fb6cc}));
- slab.position.set(0,-hf/2,0);modelGroup.add(slab);
- modelGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry),new THREE.LineBasicMaterial({color:0x44566a})).translateY(-hf/2));
+ // footing slab (shape-aware): top at y=0, bottom at y=-hf
+ const sg=slabGeom(Lx,Ly,hf);
+ const slab=new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:0x9fb6cc}));
+ modelGroup.add(slab);
+ modelGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg),new THREE.LineBasicMaterial({color:0x44566a})));
  // piles (pile type): cylinders under slab
  if(TYPE==='pile'){const plen=Math.max(3,hf*4);
    PILES.forEach(p=>{const r=Math.max(.08,(p.dia||400)/2000);
      const cyl=new THREE.Mesh(new THREE.CylinderGeometry(r,r,plen,16),new THREE.MeshLambertMaterial({color:0x2f6fb0}));
      cyl.position.set(mx(p.X),-hf-plen/2,mz(p.Y));modelGroup.add(cyl);});}
  // pedestals: boxes on top of slab + downward load arrow
- const pedH=0.8;
+ const pedH=N('Hp')||0.8;
  PEDS.forEach(p=>{const b=new THREE.Mesh(new THREE.BoxGeometry(p.cx||0.8,pedH,p.cy||0.8),
      new THREE.MeshLambertMaterial({color:0xc23b3b}));
    b.position.set(mx(p.X),pedH/2,mz(p.Y));modelGroup.add(b);
@@ -1292,42 +1411,46 @@ function build3D(){if(!glReady)return;const Lx=N('Lx'),Ly=N('Ly'),hf=N('hf');cle
  $('glstat').textContent=`페데스탈 ${PEDS.length} · 말뚝 ${TYPE==='pile'?PILES.length:0}`;}
 
 /* ---------- refresh / summary ---------- */
-function refresh(){draw2D();build3D();
+function refresh(){draw2D();drawSection();build3D();
  const sumFz=PEDS.reduce((a,p)=>a+(+p.Fz||0),0);
- $('summary').innerHTML=`기초 ${N('Lx')}×${N('Ly')}×${N('hf')} m · 형식 <b>${TYPE==='pile'?'말뚝기초':'얕은기초'}</b> · 페데스탈 <b>${PEDS.length}</b>개 (ΣFz=${sumFz.toFixed(0)} kN)${TYPE==='pile'?` · 말뚝 <b>${PILES.length}</b>개`:''}`;}
+ $('summary').innerHTML=`기초 ${N('Lx')}×${N('Ly')}×${N('hf')} m · 형상 <b>${SHAPE_NAME[SHAPE]}</b> · 형식 <b>${TYPE==='pile'?'말뚝기초':'얕은기초'}</b> · 페데스탈 <b>${PEDS.length}</b>개 (ΣFz=${sumFz.toFixed(0)} kN)${TYPE==='pile'?` · 말뚝 <b>${PILES.length}</b>개`:''}`;}
 
 /* ---------- bus linkage ---------- */
-function saveBus(){syncTables();
- const payload={type:TYPE,Lx:N('Lx'),Ly:N('Ly'),hf:N('hf'),
+function saveBus(){syncTables();if(SHAPE==='user')syncUpt();
+ const payload={type:TYPE,shape:SHAPE,Lx:N('Lx'),Ly:N('Ly'),hf:N('hf'),Hp:N('Hp'),
+   userpts:USERPTS.map(p=>({X:p.X,Y:p.Y})),
    peds:PEDS.map(p=>({name:p.name,X:p.X,Y:p.Y,cx:p.cx,cy:p.cy,Fz:p.Fz,Mx:p.Mx,My:p.My})),
    piles:TYPE==='pile'?PILES.map(p=>({name:p.name,X:p.X,Y:p.Y,dia:p.dia})):[], ts:Date.now()};
  localStorage.setItem('pedas_layout',JSON.stringify(payload));
- toast('배치 저장됨 → Strip FEM "버스에서 불러오기"로 연계\n페데스탈 '+PEDS.length+(TYPE==='pile'?' · 말뚝 '+PILES.length:''));}
+ toast('배치 저장됨 → Strip FEM "버스에서 불러오기"로 연계\n형상 '+SHAPE_NAME[SHAPE]+' · 페데스탈 '+PEDS.length+(TYPE==='pile'?' · 말뚝 '+PILES.length:''));}
 function loadBus(){try{const o=JSON.parse(localStorage.getItem('pedas_layout'));
    if(o){applyLayout(o);toast('배치 버스 불러옴');return;}}catch(e){}
- // fallback: geometry from design moments bus
  try{const dm=JSON.parse(localStorage.getItem('pedas_design_moments'));if(dm){if(dm.B)$('Lx').value=dm.B;if(dm.L)$('Ly').value=dm.L;if(dm.H)$('hf').value=dm.H;refresh();toast('기초치수만 버스에서 불러옴(배치 없음)');return;}}catch(e){}
  toast('불러올 배치 버스가 없습니다');}
-function applyLayout(o){if(o.type){TYPE=o.type;document.querySelector(`input[name=ftype][value=${o.type}]`).checked=true;}
- if(o.Lx)$('Lx').value=o.Lx;if(o.Ly)$('Ly').value=o.Ly;if(o.hf)$('hf').value=o.hf;
+function applyLayout(o){if(o.type)TYPE=o.type; if(o.shape)SHAPE=o.shape;
+ $('ftype').value=TYPE; $('shape').value=SHAPE;
+ if(o.Lx)$('Lx').value=o.Lx;if(o.Ly)$('Ly').value=o.Ly;if(o.hf)$('hf').value=o.hf;if(o.Hp)$('Hp').value=o.Hp;
+ if(Array.isArray(o.userpts)&&o.userpts.length)USERPTS=o.userpts.map(p=>({X:+p.X||0,Y:+p.Y||0}));
  if(Array.isArray(o.peds)&&o.peds.length)PEDS=o.peds.map(p=>({name:p.name||'C',X:+p.X||0,Y:+p.Y||0,cx:+p.cx||0.8,cy:+p.cy||0.8,Fz:+p.Fz||0,Mx:+p.Mx||0,My:+p.My||0}));
  if(Array.isArray(o.piles))PILES=o.piles.map(p=>({name:p.name||'PL',X:+p.X||0,Y:+p.Y||0,dia:+p.dia||400}));
  document.querySelectorAll('.pile-only').forEach(e=>e.style.display=TYPE==='pile'?'block':'none');
- renderPed();renderPile();refresh();}
-function loadExample(){TYPE='pile';document.querySelector('input[name=ftype][value=pile]').checked=true;
- $('Lx').value=9;$('Ly').value=3;$('hf').value=1;
+ document.querySelectorAll('.user-only').forEach(e=>e.style.display=SHAPE==='user'?'block':'none');
+ renderPed();renderPile();renderUpt();refresh();}
+function loadExample(){TYPE='pile';SHAPE='rec';$('ftype').value='pile';$('shape').value='rec';
+ $('Lx').value=9;$('Ly').value=3;$('hf').value=1;$('Hp').value=0.8;
  PEDS=[{name:'C1',X:1.5,Y:1.5,cx:0.8,cy:0.8,Fz:120,Mx:0,My:0},
        {name:'C2',X:4.5,Y:1.5,cx:0.8,cy:0.8,Fz:200,Mx:0,My:0},
        {name:'C3',X:7.5,Y:1.5,cx:0.8,cy:0.8,Fz:120,Mx:0,My:0}];
  PILES=[{name:'PL1',X:0.9,Y:0.8,dia:400},{name:'PL2',X:4.5,Y:0.8,dia:400},{name:'PL3',X:8.1,Y:0.8,dia:400},
         {name:'PL4',X:0.9,Y:2.2,dia:400},{name:'PL5',X:4.5,Y:2.2,dia:400},{name:'PL6',X:8.1,Y:2.2,dia:400}];
- document.querySelectorAll('.pile-only').forEach(e=>e.style.display='block');
+ selPile=-1;document.querySelectorAll('.pile-only').forEach(e=>e.style.display='block');
+ document.querySelectorAll('.user-only').forEach(e=>e.style.display='none');
  renderPed();renderPile();refresh();toast('예제 배치 로드(3주상 + 6말뚝)');}
 
 /* ---------- shell plumbing ---------- */
 function closeDlg(){if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}}try{window.close();}catch(e){}setTimeout(()=>{if(!window.closed)toast('✓ 입력이 반영되었습니다. 단독 실행 중이라 창은 자동으로 닫히지 않습니다 — 탭을 닫거나 통합 MAIN 셸에서 사용하세요.');},60);}
 let tmr;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2800);}
 window.addEventListener('resize',resize3D);
-renderPed();renderPile();init3D();onType();refresh();
+renderPed();renderPile();renderUpt();init3D();loadCriteria(true);onShape();refresh();
 </script>
 </html>
