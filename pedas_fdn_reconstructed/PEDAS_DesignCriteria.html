@@ -418,7 +418,7 @@ function importJSON(ev){
     catch(e){ toast('JSON 형식 오류'); } }; rd.readAsText(f); ev.target.value='';
 }
 /* ---- toast ---- */
-function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}} try{window.close();}catch(e){} setTimeout(()=>{if(!window.closed)document.body.innerHTML='<div style="font:14px \'Segoe UI\',sans-serif;color:#5c6b7a;padding:48px;text-align:center">창을 닫았습니다 — 브라우저 탭을 닫으세요.</div>';},60); }
+function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}} try{window.close();}catch(e){} setTimeout(()=>{if(!window.closed)toast('✓ 입력이 반영되었습니다. 단독 실행 중이라 창은 자동으로 닫히지 않습니다 — 탭을 닫거나 통합 MAIN 셸에서 사용하세요.');},60); }
 let tmr; function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
   clearTimeout(tmr); tmr=setTimeout(()=>t.classList.remove('show'),1900); }
 

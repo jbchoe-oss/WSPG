@@ -102,6 +102,14 @@
         <div class="note">말뚝반력은 강성 말뚝군식 R=Fz/n±M·e/Σe² 로 산정(C), B는 점스프링 kp.</div>
       </div>
 
+      <div class="gb" style="background:#fbf7ec;border-color:#e3d5a8"><span class="cap" style="background:#fbf7ec">Reference Example (예제)</span>
+        <div class="note" style="margin-top:2px">다중 페데스탈 입력방법·결과를 바로 확인:</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm" onclick="loadRef('combined2')">예제① 2주상 복합기초</button>
+          <button class="btn sm" onclick="loadRef('mat3')">예제② 3주상 Mat</button>
+          <button class="btn sm" onclick="loadRef('pile4')">예제③ 4말뚝 Cap</button>
+        </div>
+      </div>
       <button class="btn sm" style="width:100%;margin-bottom:6px" onclick="pullBus()">⟲ 버스에서 제원·지반 불러오기</button>
       <div style="display:flex;gap:6px">
         <button class="btn p" style="flex:1" onclick="runOne()">▶ 현재상태 해석</button>
@@ -211,9 +219,26 @@ function stripSolve(dir, peds, piles){
   }
   return {...r,L,b,EI,method:m};
 }
-function designM(res){ // per metre width
-  let Mpos=0,Mneg=0; res.M.forEach(m=>{if(m>Mpos)Mpos=m;if(m<Mneg)Mneg=m;});
-  return {bot:Mpos/res.b, top:Math.abs(Mneg)/res.b, MposTot:Mpos, MnegTot:Mneg};
+function interpM(res,xf){ // linear interpolation of M at arbitrary x
+  const X=res.xi,M=res.M; if(xf<=X[0])return M[0]; if(xf>=X[X.length-1])return M[M.length-1];
+  for(let i=1;i<X.length;i++){if(xf<=X[i]){const t=(xf-X[i-1])/((X[i]-X[i-1])||1e-9);return M[i-1]+t*(M[i]-M[i-1]);}}
+  return M[M.length-1];
+}
+// 기둥 전면(face) 임계단면 (ACI/KDS): 기둥 폭 내부의 첨두는 제외하고 전면값·스팬값 포락
+function designM(res, peds, dir){
+  const cwid = dir==='X'? N('cx') : N('cy');   // 스트립 축방향 기둥치수
+  const ax=p=>dir==='X'?+p.X:+p.Y;
+  const inside=x=>peds.some(p=>{const xc=ax(p);return x>xc-cwid/2+1e-6 && x<xc+cwid/2-1e-6;});
+  let Mpos=0,Mneg=0, atX=0;
+  // 1) 기둥 내부를 제외한 전 스트립 (스팬 모멘트 포함)
+  for(let i=0;i<res.xi.length;i++){ if(inside(res.xi[i]))continue; const m=res.M[i];
+    if(m>Mpos){Mpos=m;atX=res.xi[i];} if(m<Mneg)Mneg=m; }
+  // 2) 각 기둥 전면(face)값을 정확히 보간하여 포함
+  const faces=[];
+  peds.forEach(p=>{const xc=ax(p); [xc-cwid/2, xc+cwid/2].forEach(xf=>{
+    if(xf<0||xf>res.L)return; const m=interpM(res,xf); faces.push({x:+xf.toFixed(3),m:+m.toFixed(1)});
+    if(m>Mpos)Mpos=m; if(m<Mneg)Mneg=m; });});
+  return {bot:Mpos/res.b, top:Math.abs(Mneg)/res.b, MposTot:Mpos, MnegTot:Mneg, faces, critX:atX};
 }
 
 /* ---------------- diagram ---------------- */
@@ -247,7 +272,7 @@ function marksFor(dir){const ax=p=>dir==='X'?+p.X:+p.Y;
 function runOne(){
   syncTables();
   const X=stripSolve('X',PEDS,PILES), Y=stripSolve('Y',PEDS,PILES);
-  const dX=designM(X), dY=designM(Y);
+  const dX=designM(X,PEDS,'X'), dY=designM(Y,PEDS,'Y');
   const mName={A_BEF:'A · Shallow BEF',A_RIG:'A · Shallow Rigid',B:'B · Pile+Soil FEM',C:'C · Pile-only'}[$('method').value];
   let h='<div class="sec">현재상태 해석 — '+mName+'</div>';
   h+='<div class="note">평형검증: Σ반력 X='+X.sumR.toFixed(1)+' / Y='+Y.sumR.toFixed(1)+' kN (≈ ΣFz '+PEDS.reduce((a,p)=>a+p.Fz,0).toFixed(1)+')</div>';
@@ -257,9 +282,11 @@ function runOne(){
   h+='<div class="card"><h4>X-strip BMD</h4>'+plot(X.xi,X.M,'#c23b3b','M','kN·m',marksFor('X'))+'</div>';
   h+='<div class="card"><h4>Y-strip SFD</h4>'+plot(Y.xi,Y.V,'#2f6fb0','V','kN',marksFor('Y'))+'</div>';
   h+='<div class="card"><h4>Y-strip BMD</h4>'+plot(Y.xi,Y.M,'#c23b3b','M','kN·m',marksFor('Y'))+'</div></div>';
-  h+='<table><tr><th>방향</th><th>L×b (m)</th><th>+M bot (kN·m/m)</th><th>−M top (kN·m/m)</th></tr>';
-  h+='<tr><td>X</td><td>'+X.L.toFixed(2)+'×'+X.b.toFixed(2)+'</td><td>'+dX.bot.toFixed(1)+'</td><td>'+dX.top.toFixed(1)+'</td></tr>';
-  h+='<tr><td>Y</td><td>'+Y.L.toFixed(2)+'×'+Y.b.toFixed(2)+'</td><td>'+dY.bot.toFixed(1)+'</td><td>'+dY.top.toFixed(1)+'</td></tr></table>';
+  h+='<table><tr><th>방향</th><th>L×b (m)</th><th>+M bot (kN·m/m)</th><th>−M top (kN·m/m)</th><th>기둥전면 M (kN·m)</th></tr>';
+  const faceTxt=d=>d.faces.length? d.faces.map(f=>f.x+'m:'+f.m).join(' · '):'–';
+  h+='<tr><td>X</td><td>'+X.L.toFixed(2)+'×'+X.b.toFixed(2)+'</td><td>'+dX.bot.toFixed(1)+'</td><td>'+dX.top.toFixed(1)+'</td><td style="font-size:10.5px">'+faceTxt(dX)+'</td></tr>';
+  h+='<tr><td>Y</td><td>'+Y.L.toFixed(2)+'×'+Y.b.toFixed(2)+'</td><td>'+dY.bot.toFixed(1)+'</td><td>'+dY.top.toFixed(1)+'</td><td style="font-size:10.5px">'+faceTxt(dY)+'</td></tr></table>';
+  h+='<div class="note">※ 설계모멘트는 <b>기둥 전면(face) 임계단면</b> 기준 — 기둥폭 cx='+N('cx')+'·cy='+N('cy')+'m 내부 첨두는 제외하고 전면·스팬값을 포락(ACI/KDS).</div>';
   $('out').innerHTML=h;
 }
 function busCombined(){try{const o=JSON.parse(localStorage.getItem('pedas_combined'));
@@ -277,7 +304,7 @@ function runAll(){
     if(PEDS.length===1){ peds=[{...PEDS[0],Fz:cFz,Mx:cMx,My:cMy}]; }   // 단일: 조합값 치환(정확)
     else { const s=cFz/baseFz; peds=PEDS.map(p=>({...p,Fz:p.Fz*s,Mx:p.Mx*s,My:p.My*s})); } // 다중: 비례
     const X=stripSolve('X',peds,PILES), Y=stripSolve('Y',peds,PILES);
-    const dX=designM(X),dY=designM(Y), mmax=Math.max(dX.bot,dX.top,dY.bot,dY.top);
+    const dX=designM(X,peds,'X'),dY=designM(Y,peds,'Y'), mmax=Math.max(dX.bot,dX.top,dY.bot,dY.top);
     tbl.push({name:r.name||'U',Fz:cFz,mBotX:dX.bot,mTopX:dX.top,mBotY:dY.bot,mTopY:dY.top});
     env.mBotX=Math.max(env.mBotX,dX.bot);env.mTopX=Math.max(env.mTopX,dX.top);
     env.mBotY=Math.max(env.mBotY,dY.bot);env.mTopY=Math.max(env.mTopY,dY.top);
@@ -321,8 +348,44 @@ function addPed(){syncTables();PEDS.push({name:'P'+(PEDS.length+1),X:N('Lx')/2,Y
 function delPed(i){syncTables();PEDS.splice(i,1);renderPed();}
 function addPile(){syncTables();PILES.push({name:'PL'+(PILES.length+1),X:N('Lx')/2,Y:N('Ly')/2});renderPile();}
 function delPile(i){syncTables();PILES.splice(i,1);renderPile();}
+/* ---------------- reference examples ---------------- */
+function loadRef(which){
+  const set=(id,v)=>{$(id).value=v;};
+  if(which==='combined2'){
+    // 2주상 복합기초(combined footing): 인접 2기둥, 편심 하중
+    set('method','A_BEF'); set('Lx',6.0); set('Ly',2.5); set('hf',0.9);
+    set('cx',0.7); set('cy',0.7); set('fck',27); set('Ec',0); set('ks',35000); set('gc',24);
+    $('selfW').checked=true;
+    PEDS=[{name:'C1',X:1.5,Y:1.25,Fz:1800,Mx:0,My:60},
+          {name:'C2',X:4.5,Y:1.25,Fz:1400,Mx:0,My:-40}];
+    PILES=[];
+  }else if(which==='mat3'){
+    // 3주상 Mat: 등간격 3기둥
+    set('method','A_BEF'); set('Lx',9.0); set('Ly',3.0); set('hf',1.0);
+    set('cx',0.8); set('cy',0.8); set('fck',24); set('Ec',0); set('ks',25000); set('gc',24);
+    $('selfW').checked=true;
+    PEDS=[{name:'C1',X:1.5,Y:1.5,Fz:1200,Mx:0,My:0},
+          {name:'C2',X:4.5,Y:1.5,Fz:2000,Mx:0,My:0},
+          {name:'C3',X:7.5,Y:1.5,Fz:1200,Mx:0,My:0}];
+    PILES=[];
+  }else if(which==='pile4'){
+    // 4말뚝 Cap: 중앙 1기둥 + 4모서리 말뚝
+    set('method','C'); set('Lx',3.6); set('Ly',3.6); set('hf',1.1);
+    set('cx',0.9); set('cy',0.9); set('fck',30); set('Ec',0); set('ks',0); set('gc',24);
+    $('selfW').checked=false;
+    PEDS=[{name:'COL',X:1.8,Y:1.8,Fz:3200,Mx:120,My:180}];
+    PILES=[{name:'P1',X:0.6,Y:0.6},{name:'P2',X:3.0,Y:0.6},
+           {name:'P3',X:0.6,Y:3.0},{name:'P4',X:3.0,Y:3.0}];
+  }
+  renderPed(); renderPile(); onMethod(); runOne();
+  const info={combined2:'예제① 2주상 복합기초 — 인접 기둥 2개(1800·1400kN), BEF Winkler.',
+    mat3:'예제② 3주상 Mat — 등간격 3기둥, 중앙 2000kN. 스팬·기둥 모멘트 확인.',
+    pile4:'예제③ 4말뚝 Cap — 중앙기둥 3200kN+모멘트, 강성 말뚝군(Method C).'}[which];
+  toast('REF '+info);
+}
+
 function onMethod(){const m=$('method').value, pile=(m==='B'||m==='C');
-  document.querySelectorAll('.pile-only').forEach(e=>e.style.display=pile?'':'none');
+  document.querySelectorAll('.pile-only').forEach(e=>e.style.display=pile?(e.classList.contains('f')?'flex':'block'):'none');
   const info={A_BEF:'얕은기초: 보-on-탄성지반(Winkler) FEM. 소일 분포스프링 kf=ks·b.',
     A_RIG:'얕은기초: 선형 지반압(사다리꼴) → 폐형식 캔틸레버(ACI 강성법).',
     B:'말뚝캡: BEF 소일스프링 + 말뚝 점스프링 kp 동시 고려(FEM).',
@@ -338,7 +401,7 @@ function pullBus(silent){
   if(PEDS.length===1){PEDS[0].X=N('Lx')/2;PEDS[0].Y=N('Ly')/2;renderPed();}
   if(!silent)toast('버스에서 기초치수·fck·지반 불러옴');
 }
-function closeDlg(){if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}}try{window.close();}catch(e){}setTimeout(()=>{if(!window.closed)document.body.innerHTML='<div style="font:14px sans-serif;color:#5c6b7a;padding:48px;text-align:center">창을 닫았습니다 — 브라우저 탭을 닫으세요.</div>';},60);}
+function closeDlg(){if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}}try{window.close();}catch(e){}setTimeout(()=>{if(!window.closed)toast('✓ 입력이 반영되었습니다. 단독 실행 중이라 창은 자동으로 닫히지 않습니다 — 탭을 닫거나 통합 MAIN 셸에서 사용하세요.');},60);}
 let tmr;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2600);}
 renderPed();renderPile();onMethod();pullBus(true);runOne();
 </script>
