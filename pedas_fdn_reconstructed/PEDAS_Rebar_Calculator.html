@@ -75,7 +75,7 @@
   </div>
 
   <div class="panel">
-   <h2>재료 · 단면 (Materials / Section)</h2>
+   <h2>재료 · 단면 (Materials / Section) <span data-dclink style="display:none;font-size:10.5px;background:#eaf3ea;color:#2f8a5a;border:1px solid #bfe0c6;border-radius:3px;padding:1px 6px;font-weight:600;vertical-align:middle">⟲ Design Criteria 연동 (f'c·fy·φ·피복)</span></h2>
    <div class="grid">
     <div class="fld"><label>f'c (MPa)</label><input id="fc" type="number" step="1" value="27"></div>
     <div class="fld"><label>fy (MPa)</label><input id="fy" type="number" step="10" value="400"></div>
@@ -1463,7 +1463,15 @@ function update3D(){
  .forEach(id=>$(id).addEventListener('input',()=>calc()));
 $('bar').addEventListener('change',()=>calc());
 
-window.addEventListener('load',()=>{ try{init3D();}catch(e){console.error('3D init',e);} loadEx(); if(localStorage.getItem('pedas_design_moments'))loadMomentsFromBus(true); });
+/* f'c·fy·φ휨·피복(상/하부)는 Design Criteria에서 설정 → 연동(읽기전용) */
+function linkDC(){try{const dc=JSON.parse(localStorage.getItem('pedas_design_criteria'));if(!dc)return false;
+  const map={fc:'fck',fy:'fy',phi:'phiFlex',covT:'coverTop',covB:'coverBot'};
+  for(const id in map){const v=dc[map[id]];if(v!==undefined&&v!==''&&$(id))$(id).value=v;}
+  ['fc','fy','phi','covT','covB'].forEach(id=>{if($(id)){$(id).readOnly=true;$(id).style.background='#eef3f8';$(id).style.color='#5c6b7a';$(id).title='Design Criteria에서 설정됨';}});
+  document.querySelectorAll('[data-dclink]').forEach(e=>e.style.display='inline-block');
+  calc();return true;}catch(e){return false;}}
+
+window.addEventListener('load',()=>{ try{init3D();}catch(e){console.error('3D init',e);} loadEx(); if(localStorage.getItem('pedas_design_moments'))loadMomentsFromBus(true); linkDC(); });
 </script>
 </body>
 </html>

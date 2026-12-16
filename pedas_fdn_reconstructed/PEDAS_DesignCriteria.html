@@ -92,7 +92,8 @@
     <!-- LEFT NAV -->
     <div class="nav" id="nav">
       <div class="ni on" data-pg="code"><span class="d"></span>Design Code</div>
-      <div class="ni" data-pg="bearing"><span class="d c2"></span>Soil Bearing Check</div>
+      <div class="ni" data-pg="material"><span class="d c2"></span>Materials &amp; Rebar</div>
+      <div class="ni" data-pg="bearing"><span class="d c3"></span>Soil Bearing Check</div>
       <div class="ni" data-pg="stability"><span class="d c3"></span>Stability</div>
       <div class="ni" data-pg="pile"><span class="d c4"></span>Pile Foundation</div>
       <div class="ni" data-pg="service"><span class="d c5"></span>Serviceability</div>
@@ -135,6 +136,28 @@
         <div class="gb"><span class="cap">Analysis Method</span>
           <label class="radio"><input type="radio" name="method" value="rigid" checked>Rigid Method (Effective Width)</label>
           <label class="radio"><input type="radio" name="method" value="fem">FEM (Plate on Elastic Support)</label>
+        </div>
+      </div>
+
+      <!-- 1b. MATERIALS & REBAR -->
+      <div class="page" id="pg-material">
+        <h2 class="pt">Materials &amp; Rebar Criteria</h2>
+        <div class="gb"><span class="cap">Concrete / Steel (재료)</span>
+          <div class="grid">
+            <div><label class="f">f'c — 콘크리트 강도 (MPa)</label><div class="r"><input type="number" id="fck" value="27" step="1"><span class="unit">f'c</span></div></div>
+            <div><label class="f">fy — 철근 항복강도 (MPa)</label><div class="r"><input type="number" id="fy" value="400" step="10"><span class="unit">fy</span></div></div>
+            <div><label class="f">γc — 콘크리트 단위중량 (kN/㎥)</label><div class="r"><input type="number" id="gc" value="24" step="0.5"><span class="unit">γc</span></div></div>
+            <div><label class="f">γs — 흙 단위중량 (kN/㎥)</label><div class="r"><input type="number" id="gs" value="18" step="0.5"><span class="unit">γs</span></div></div>
+          </div>
+          <div class="note" style="margin-top:6px;font-size:11px;color:#5c6b7a">※ 이 값들은 Stability·Rebar·Strip FEM 등 전 모듈이 공유합니다(단일 입력원).</div>
+        </div>
+        <div class="gb"><span class="cap">Reinforcement (철근 설계 기준)</span>
+          <div class="grid">
+            <div><label class="f">φ — 휨 강도감소계수 (Tension)</label><div class="r"><input type="number" id="phiFlex" value="0.85" step="0.05"><span class="unit">φ 휨</span></div></div>
+            <div><label class="f">피복 상부 (Cover Top, mm)</label><div class="r"><input type="number" id="coverTop" value="60" step="5"><span class="unit">mm</span></div></div>
+            <div><label class="f">피복 하부 (Cover Bottom, mm)</label><div class="r"><input type="number" id="coverBot" value="150" step="5"><span class="unit">mm</span></div></div>
+          </div>
+          <div class="note" style="margin-top:6px;font-size:11px;color:#5c6b7a">※ Rebar 모듈의 f'c·fy·φ휨·피복(상/하부)는 여기서 설정됩니다.</div>
         </div>
       </div>
 

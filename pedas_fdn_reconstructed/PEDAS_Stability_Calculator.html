@@ -86,7 +86,7 @@
   </div>
 
   <div class="panel">
-   <h2>② 재료 · 지반 (Materials / Soil)</h2>
+   <h2>② 재료 · 지반 (Materials / Soil) <span data-dclink style="display:none;font-size:10.5px;background:#eaf3ea;color:#2f8a5a;border:1px solid #bfe0c6;border-radius:3px;padding:1px 6px;font-weight:600;vertical-align:middle">⟲ Design Criteria 연동</span></h2>
    <div class="grid">
     <div class="fld"><label>콘크리트 γc (kN/m³)</label><input id="gc" type="number" step="0.5" value="24"></div>
     <div class="fld"><label>흙 γs (kN/m³)</label><input id="gs" type="number" step="0.5" value="18"></div>
@@ -114,7 +114,7 @@
   </div>
 
   <div class="panel">
-   <h2>④ 안전율 목표 (Required SF)</h2>
+   <h2>④ 안전율 목표 (Required SF) <span data-dclink style="display:none;font-size:10.5px;background:#eaf3ea;color:#2f8a5a;border:1px solid #bfe0c6;border-radius:3px;padding:1px 6px;font-weight:600;vertical-align:middle">⟲ Design Criteria 연동</span></h2>
    <div class="grid">
     <div class="fld"><label>전도 안전율 SF_OT</label><input id="sfOT" type="number" step="0.1" value="1.5"></div>
     <div class="fld"><label>활동 안전율 SF_SL</label><input id="sfSL" type="number" step="0.1" value="1.5"></div>
@@ -1654,7 +1654,17 @@ function update3D(){
 ['Lx','Ly','H','Df','px','py','ph','ex','ey','gc','gs','mu','Kp','Kppct','qa','gw','FZ','MX','MY','FX','FY','sfOT','sfSL']
  .forEach(id=>$(id).addEventListener('input',()=>calc()));
 
-window.addEventListener('load',()=>{ try{init3D();}catch(e){console.error('3D init',e);} loadEx(); });
+/* 재료·지반·안전율 목표는 Design Criteria에서 설정 → 여기서는 연동(읽기전용) */
+function linkDC(){try{const dc=JSON.parse(localStorage.getItem('pedas_design_criteria'));if(!dc)return false;
+  const map={gc:'gc',gs:'gs',mu:'friction',Kp:'kp',Kppct:'kpPct',qa:'qa_sls',sfOT:'sfOT',sfSL:'sfSlide'};
+  let n=0;for(const id in map){const v=dc[map[id]];if(v!==undefined&&v!==''&&$(id)){$(id).value=v;n++;}}
+  // qa 대체(qa_sls 없으면 qa_uls)
+  if((dc.qa_sls===undefined||dc.qa_sls==='')&&dc.qa_uls!==undefined&&$('qa'))$('qa').value=dc.qa_uls;
+  ['gc','gs','mu','Kp','Kppct','qa','sfOT','sfSL'].forEach(id=>{if($(id)){$(id).readOnly=true;$(id).style.background='#eef3f8';$(id).style.color='#5c6b7a';$(id).title='Design Criteria에서 설정됨';}});
+  document.querySelectorAll('[data-dclink]').forEach(e=>e.style.display='inline-block');
+  calc();return true;}catch(e){return false;}}
+
+window.addEventListener('load',()=>{ try{init3D();}catch(e){console.error('3D init',e);} loadEx(); linkDC(); });
 </script>
 </body>
 </html>
