@@ -50,7 +50,7 @@
 <div class="dialog">
   <div class="titlebar"><span class="ico"></span><span>Anchor Bolt Detail</span>
     <span class="tag">Vertical Vessel · 복원판</span><span class="sp"></span>
-    <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x">✕</span></div>
+    <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span></div>
 
   <div class="body">
     <div class="left">
@@ -92,8 +92,8 @@
     <button class="btn sm" onclick="document.getElementById('imp').click()">Import</button>
     <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
     <span class="sp"></span>
-    <button class="btn p" onclick="save(true)">OK</button>
-    <button class="btn" onclick="toast('취소')">Cancel</button>
+    <button class="btn p" onclick="save(true);closeDlg()">OK</button>
+    <button class="btn" onclick="closeDlg()">Cancel</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -153,6 +153,7 @@ function exportJSON(){const b=new Blob([JSON.stringify(collect(),null,2)],{type:
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='PEDAS_AnchorBoltVV.json';a.click();URL.revokeObjectURL(a.href);toast('내보내기 완료');}
 function importJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{fill(JSON.parse(r.result));toast('불러오기 완료');}catch(e){toast('JSON 오류');}};r.readAsText(f);ev.target.value='';}
+function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}} try{window.close();}catch(e){} setTimeout(()=>{if(!window.closed)document.body.innerHTML='<div style="font:14px \'Segoe UI\',sans-serif;color:#5c6b7a;padding:48px;text-align:center">창을 닫았습니다 — 브라우저 탭을 닫으세요.</div>';},60); }
 let tmr;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),1800);}
 /* init */
 const s=localStorage.getItem('pedas_anchorVV');if(s){try{fill(JSON.parse(s));}catch(e){draw();}}else draw();

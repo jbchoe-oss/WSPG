@@ -99,6 +99,8 @@
        <div class="rbtn" onclick="go('home')"><span class="ic t">▦</span><span class="cap">Model<br>Info</span></div>
        <div class="rbtn" onclick="go('design')"><span class="ic r">⚙</span><span class="cap">Design<br>Criteria</span></div>
        <div class="rbtn" onclick="go('equip')"><span class="ic b">▤</span><span class="cap">Equipment<br>Data</span></div>
+       <div class="rbtn" onclick="go('wind')"><span class="ic g">❋</span><span class="cap">Wind<br>Load</span></div>
+       <div class="rbtn" onclick="go('seismic')"><span class="ic r">≈</span><span class="cap">Seismic<br>Load</span></div>
        <div class="rbtn" onclick="go('loadcase')"><span class="ic o">▦</span><span class="cap">Load<br>Case</span></div>
        <div class="rbtn" onclick="go('load')"><span class="ic o">∑</span><span class="cap">Load<br>Comb.</span></div>
      </div><div class="gl">Input Option</div>
@@ -115,6 +117,7 @@
        <div class="rbtn" onclick="go('stability')"><span class="ic g">⟂</span><span class="cap">Stability<br>3D</span></div>
        <div class="rbtn" onclick="go('rebar')"><span class="ic o">≣</span><span class="cap">Rebar<br>3D</span></div>
        <div class="rbtn" onclick="go('quantity')"><span class="ic p">∛</span><span class="cap">Quantity<br>BM</span></div>
+       <div class="rbtn" onclick="go('report')"><span class="ic b">🖹</span><span class="cap">Calc<br>Sheet</span></div>
      </div><div class="gl">Design / Report</div>
    </div>
  </div>
@@ -139,20 +142,23 @@
        <div style="position:relative;flex:1;min-height:0">
          <div class="home" id="home">
            <h1>PEDAS-Foundation 통합 셸</h1>
-           <p class="sub">기초 설계 역설계 복원판 · 9개 모듈을 하나로 · 오프라인·로그인 불필요 · 입력값은 브라우저에 자동 저장되어 모듈 간 공유됩니다.</p>
+           <p class="sub">기초 설계 역설계 복원판 · 13개 모듈을 하나로 · 오프라인·로그인 불필요 · 입력값은 브라우저에 자동 저장되어 모듈 간 공유됩니다.</p>
 
            <div class="flow">
              <b style="color:#2b4a68;font-size:11.5px">권장 작업 순서 :</b>
              <span class="step" onclick="go('design')">① 설계기준</span><span class="ar">→</span>
              <span class="step" onclick="go('soil')">② 보링·토질</span><span class="ar">→</span>
              <span class="step" onclick="go('equip')">③ 장비</span><span class="ar">→</span>
-             <span class="step" onclick="go('loadcase')">④ 하중케이스</span><span class="ar">→</span>
-             <span class="step" onclick="go('load')">⑤ 하중조합</span><span class="ar">→</span>
-             <span class="step" onclick="go('anchor')">⑥ 앵커볼트</span><span class="ar">→</span>
-             <span class="step" onclick="go('baseplate')">⑦ 베이스플레이트</span><span class="ar">→</span>
-             <span class="step" onclick="go('stability')">⑧ 안정성</span><span class="ar">→</span>
-             <span class="step" onclick="go('rebar')">⑨ 철근</span><span class="ar">→</span>
-             <span class="step" onclick="go('quantity')">⑩ 물량</span>
+             <span class="step" onclick="go('wind')">④ 풍하중</span><span class="ar">→</span>
+             <span class="step" onclick="go('seismic')">⑤ 지진하중</span><span class="ar">→</span>
+             <span class="step" onclick="go('loadcase')">⑥ 하중케이스</span><span class="ar">→</span>
+             <span class="step" onclick="go('load')">⑦ 하중조합</span><span class="ar">→</span>
+             <span class="step" onclick="go('anchor')">⑧ 앵커볼트</span><span class="ar">→</span>
+             <span class="step" onclick="go('baseplate')">⑨ 베이스플레이트</span><span class="ar">→</span>
+             <span class="step" onclick="go('stability')">⑩ 안정성</span><span class="ar">→</span>
+             <span class="step" onclick="go('rebar')">⑪ 철근</span><span class="ar">→</span>
+             <span class="step" onclick="go('quantity')">⑫ 물량</span><span class="ar">→</span>
+             <span class="step" onclick="go('report')">⑬ 계산서</span>
            </div>
 
            <div class="sec">입력 (Input / Data)</div>
@@ -182,6 +188,8 @@
 const MOD={
  design   :{t:'Design Criteria (설계기준)',  f:'PEDAS_DesignCriteria.html',      g:'input',ic:'r',sym:'⚙',d:'설계코드·소일베어링·활동/전도·안전율·부력 등 설계 전역 기준'},
  equip    :{t:'Equipment Data (장비 입력)',  f:'PEDAS_EquipmentEdit.html',       g:'input',ic:'b',sym:'▤',d:'장비 8종·치수·Basic Load@COG·하중조합·앵커볼트 연결'},
+ wind     :{t:'Wind Load (풍하중 산정)',    f:'PEDAS_WindLoad.html',            g:'input',ic:'g',sym:'❋',d:'KDS 41 17 속도압·설계풍하중 → Wind 케이스(Shear/Moment) 자동 전송'},
+ seismic  :{t:'Seismic Load (지진하중 산정)',f:'PEDAS_SeismicLoad.html',         g:'input',ic:'r',sym:'≈',d:'SDS·Cs 등가정적 → Seismic(Empty/Operating) 케이스 자동 전송'},
  loadcase :{t:'Load Case (하중 케이스 값)',  f:'PEDAS_LoadCase.html',            g:'input',ic:'o',sym:'▦',d:'케이스별 Fx·Fy·Fz·Mx·My·Mz 값 (엑셀 붙여넣기) → 조합의 계수 열'},
  load     :{t:'Load Combination (하중조합)', f:'PEDAS_EditLoadCombination.html', g:'input',ic:'o',sym:'∑',d:'케이스×계수=합성하중 자동계산 → 조합 개수만큼 설계 반복'},
  soil     :{t:'Borehole & Soil Data (보링·토질)',f:'PEDAS_BoreholeSoilData.html',g:'input',ic:'g',sym:'▣',d:'다중 보링공·토질층 물성·해석법·측방 파라미터'},
@@ -190,12 +198,13 @@ const MOD={
  stability:{t:'Stability (안정성 · 3D)',     f:'PEDAS_Stability_Calculator.html',g:'calc', ic:'g',sym:'⟂',d:'전도·활동·지지력(편심)·평면/단면/3D 실시간',badge:1},
  rebar    :{t:'Rebar (철근 · 3D)',           f:'PEDAS_Rebar_Calculator.html',    g:'calc', ic:'o',sym:'≣',d:'KCI/KDS 휨철근·AsReq/AsMax·철근배근 3D (DB 8/8 검증)',badge:1},
  quantity :{t:'Quantity / BM (물량 · 3D)',   f:'PEDAS_Foundation_Calculator.html',g:'calc',ic:'p',sym:'∛',d:'콘크리트/거푸집/그라우트/버림·형상별 3D (27기초 검증)',badge:1},
+ report   :{t:'Calculation Sheet (통합 계산서)',f:'PEDAS_CalcSheet.html',          g:'calc', ic:'b',sym:'🖹',d:'전 모듈 버스 데이터 집계·지배결과 요약·인쇄/Excel 내보내기'},
 };
 /* build tree */
 function buildTree(mode){
  const t=document.getElementById('tree');
  if(mode==='flow'){
-   const order=['design','soil','equip','loadcase','load','anchor','baseplate','stability','rebar','quantity'];
+   const order=['design','soil','equip','wind','seismic','loadcase','load','anchor','baseplate','stability','rebar','quantity','report'];
    t.innerHTML='<div class="grphd">작업 순서 (Workflow)</div>'+order.map((k,i)=>node(k,i+1)).join('');
  }else{
    const inp=Object.keys(MOD).filter(k=>MOD[k].g==='input');
@@ -232,8 +241,10 @@ function go(k){
 function hiliteTree(){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.dataset.k===curK));}
 function openNew(){ if(curK==='home'){window.open(location.href);return;} window.open(MOD[curK].f,'_blank'); }
 function clearAll(){ if(!confirm('모든 모듈의 입력값(localStorage)을 초기화할까요?'))return;
- ['pedas_design_criteria','pedas_equipment','pedas_loadcases','pedas_loadcomb','pedas_combined','pedas_design_moments','pedas_borehole','pedas_anchorVV'].forEach(k=>localStorage.removeItem(k));
+ ['pedas_design_criteria','pedas_equipment','pedas_loadcases','pedas_loadcomb','pedas_combined','pedas_design_moments','pedas_borehole','pedas_anchorVV','pedas_windload','pedas_seismicload'].forEach(k=>localStorage.removeItem(k));
  const fr=document.getElementById('stage'); if(curK!=='home'){const s=fr.src;fr.src=s;} alert('초기화되었습니다.'); }
+/* 모듈(iframe)에서 Close/Cancel/OK 시 홈으로 복귀 */
+window.addEventListener('message',e=>{ if(e.data&&e.data.pedas==='close') go('home'); });
 /* explorer tabs */
 document.querySelector('.extabs').addEventListener('click',e=>{const t=e.target.closest('.extab');if(!t)return;
  document.querySelectorAll('.extab').forEach(x=>x.classList.remove('on'));t.classList.add('on');buildTree(t.dataset.t);});

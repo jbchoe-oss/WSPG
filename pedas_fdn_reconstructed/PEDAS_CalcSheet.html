@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEDAS · Calculation Sheet (복원판)</title>
+<style>
+ :root{--win:#eef1f5;--panel:#f6f8fa;--line:#c7ced8;--line2:#dfe4ea;--txt:#1d2733;--mut:#5c6b7a;--acc:#2f6fb0;--hd:#dce6f2;--ok:#1f8a4c;--ng:#c23b3b;}
+ *{box-sizing:border-box}html,body{margin:0}
+ body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12.5px;color:var(--txt);background:#9fb0c4;display:flex;justify-content:center;padding:14px}
+ .dialog{width:1000px;max-width:100%;background:var(--win);border:1px solid #6d7d90;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden}
+ .titlebar{height:34px;background:linear-gradient(#3b6ea5,#2f5c8a);color:#fff;display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:13px;gap:8px}
+ .titlebar .ico{width:16px;height:16px;background:#bcd3ea;border-radius:2px;box-shadow:inset 0 0 0 2px #7fa6cd}
+ .titlebar .sp{flex:1}.tag{font-size:10.5px;color:#fff;background:#2f8a5a;border-radius:3px;padding:1px 6px;font-weight:600}
+ .titlebar .wbtn{width:26px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#dce9f7}
+ .titlebar .wbtn.x:hover{background:#c23b3b;color:#fff;cursor:pointer}
+ .toolbar{background:var(--panel);border-bottom:1px solid var(--line);padding:7px 12px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+ .btn{height:26px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:4px;padding:0 12px;font-size:12px;cursor:pointer;color:#1d2733}
+ .btn:hover{background:linear-gradient(#fff,#dfe9f4);border-color:#6f93ba}
+ .btn.p{background:linear-gradient(#4a86c5,#2f6fb0);color:#fff;border-color:#2b5f96;font-weight:600}
+ .sheet{background:#fff;max-height:74vh;overflow:auto;padding:26px 34px}
+ .rep{max-width:900px;margin:0 auto;color:#1d2733}
+ .rep h1{font-size:19px;text-align:center;margin:0 0 2px;letter-spacing:1px}
+ .rep .subttl{text-align:center;color:var(--mut);font-size:12px;margin-bottom:18px;border-bottom:2px solid #2f5c8a;padding-bottom:10px}
+ .rep h2{font-size:14px;color:#1d3a5a;border-left:4px solid #2f6fb0;padding-left:8px;margin:20px 0 8px}
+ table{border-collapse:collapse;width:100%;font-size:11.5px;margin:4px 0 6px}
+ th,td{border:1px solid #c7ced8;padding:4px 7px;text-align:center}
+ th{background:var(--hd);color:#1d3a5a;font-weight:600}
+ td.l,th.l{text-align:left}td.r{text-align:right}
+ .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 14px;font-size:12px;margin:4px 0}
+ .kv div{padding:2px 0;border-bottom:1px dotted #dfe4ea}.kv b{color:#1d3a5a}
+ .ok{color:var(--ok);font-weight:700}.ng{color:var(--ng);font-weight:700}
+ .foot{margin-top:24px;border-top:1px solid #c7ced8;padding-top:8px;color:var(--mut);font-size:10.5px;display:flex;justify-content:space-between}
+ .miss{color:#a06a00;background:#fff6e5;border:1px solid #f0d49a;padding:3px 8px;border-radius:4px;font-size:11px;display:inline-block;margin:2px 0}
+ .note{color:var(--mut);font-size:10.5px;margin:3px 0}
+ @media print{body{background:#fff;padding:0}.dialog{border:0;box-shadow:none;width:100%}.titlebar,.toolbar,.wbtn{display:none}.sheet{max-height:none;overflow:visible;padding:0}}
+</style>
+</head>
+<body>
+<div class="dialog">
+  <div class="titlebar"><span class="ico"></span><span>Calculation Sheet</span>
+    <span class="tag">PEDAS · 복원판 (통합 계산서)</span><span class="sp"></span>
+    <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span></div>
+  <div class="toolbar">
+    <button class="btn p" onclick="build()">↻ Refresh (Contents)</button>
+    <button class="btn" onclick="window.print()">🖨 Print Preview...</button>
+    <button class="btn" onclick="exportExcel()">⬇ Export Excel</button>
+    <span style="flex:1"></span>
+    <span class="note">모든 입력·설계 모듈의 버스 데이터를 집계합니다.</span>
+  </div>
+  <div class="sheet"><div class="rep" id="rep"></div></div>
+</div>
+<div class="toast" id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263445;color:#fff;padding:9px 16px;border-radius:6px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;white-space:pre-line;text-align:center"></div>
+
+<script>
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const nz=(v,d)=>v==null||v===''||isNaN(v)?(d==null?'–':d):(+v);
+const f1=v=>v==null||isNaN(v)?'–':(+v).toFixed(1);
+const f2=v=>v==null||isNaN(v)?'–':(+v).toFixed(2);
+function miss(t){return '<span class="miss">⚠ '+t+' — 해당 모듈을 먼저 입력/실행하세요</span>';}
+
+function build(){
+ const dc=LS('pedas_design_criteria'), eq=LS('pedas_equipment'), lc=LS('pedas_loadcases'),
+       cb=LS('pedas_loadcomb'), cmbRaw=LS('pedas_combined'), bh=LS('pedas_borehole'),
+       dm=LS('pedas_design_moments'), wl=LS('pedas_windload'), sl=LS('pedas_seismicload');
+ // pedas_combined 는 {rows:[...]} 객체 또는 과거형 배열 모두 허용
+ const cmb = Array.isArray(cmbRaw) ? cmbRaw : (cmbRaw && Array.isArray(cmbRaw.rows) ? cmbRaw.rows : null);
+ const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ let h='';
+ h+='<h1>FOUNDATION DESIGN CALCULATION SHEET</h1>';
+ h+='<div class="subttl">기초 설계 통합 계산서 &nbsp;·&nbsp; '+(eq&&eq.tag?eq.tag:'EQ-VV-F1')+' &nbsp;·&nbsp; '+ds+'</div>';
+
+ // 1. Design Criteria
+ h+='<h2>1. Design Criteria / 설계기준</h2>';
+ if(dc){ h+='<div class="kv">'+
+   '<div><b>Code</b> : '+(dc.code||'KDS')+'</div>'+
+   '<div><b>fck</b> : '+nz(dc.fck,'–')+' MPa</div>'+
+   '<div><b>fy</b> : '+nz(dc.fy,'–')+' MPa</div>'+
+   '<div><b>γc</b> : '+nz(dc.gc,24)+' kN/㎥</div>'+
+   '<div><b>γs</b> : '+nz(dc.gs,18)+' kN/㎥</div>'+
+   '<div><b>마찰계수 μ</b> : '+nz(dc.mu,0.5)+'</div>'+
+   '<div><b>허용지지력</b> : '+nz(dc.qa,'–')+' kN/㎡</div>'+
+   '<div><b>SF(전도/활동)</b> : '+nz(dc.sfOT,1.5)+' / '+nz(dc.sfSL,1.5)+'</div>'+
+   '</div>'; } else h+=miss('Design Criteria');
+
+ // 2. Equipment
+ h+='<h2>2. Equipment Data / 장비제원</h2>';
+ if(eq){ h+='<div class="kv">'+
+   '<div><b>Type</b> : '+(eq.type||'Vertical Vessel')+'</div>'+
+   '<div><b>외경 D</b> : '+nz(eq.dim_d,'–')+' m</div>'+
+   '<div><b>높이 H</b> : '+nz(eq.dim_h,'–')+' m</div>'+
+   '<div><b>COG</b> : '+nz(eq.dim_cog,'–')+' m</div>'+
+   '<div><b>공시중량</b> : '+nz(eq.w_empty,'–')+' kN</div>'+
+   '<div><b>운전중량</b> : '+nz(eq.w_oper,'–')+' kN</div>'+
+   '</div>'; } else h+=miss('Equipment Data');
+
+ // 3. Wind / Seismic
+ h+='<h2>3. Environmental Loads / 환경하중</h2>';
+ h+='<table><tr><th>구분</th><th>Shear (kN)</th><th>Moment (kN·m)</th><th>Vertical (kN)</th><th>비고</th></tr>';
+ if(wl&&wl.RES){h+='<tr><td class="l">Wind</td><td>'+f1(wl.RES.F)+'</td><td>'+f1(wl.RES.M)+'</td><td>–</td><td>V0='+nz(wl.V0,'–')+' m/s, Exp '+(wl.exp||'–')+'</td></tr>';}
+ else h+='<tr><td class="l">Wind</td><td colspan="4">'+miss('Wind Load')+'</td></tr>';
+ if(sl&&sl.RES){h+='<tr><td class="l">Seismic (Empty)</td><td>'+f1(sl.RES.e.Sh)+'</td><td>'+f1(sl.RES.e.Mo)+'</td><td>±'+f1(sl.RES.e.Ve)+'</td><td rowspan="2">SDS='+f2(sl.RES.SDS)+', Cs='+f2(sl.RES.Cs)+'</td></tr>';
+   h+='<tr><td class="l">Seismic (Operating)</td><td>'+f1(sl.RES.o.Sh)+'</td><td>'+f1(sl.RES.o.Mo)+'</td><td>±'+f1(sl.RES.o.Ve)+'</td></tr>';}
+ else h+='<tr><td class="l">Seismic</td><td colspan="4">'+miss('Seismic Load')+'</td></tr>';
+ h+='</table>';
+
+ // 4. Load Cases
+ h+='<h2>4. Load Cases / 하중케이스</h2>';
+ if(lc&&lc.cases&&lc.cases.length){ h+='<table><tr><th>No</th><th class="l">Load Case</th><th>Type</th><th>Fx</th><th>Fy</th><th>Fz</th><th>Mx</th><th>My</th><th>Mz</th></tr>';
+   lc.cases.forEach((c,i)=>{h+='<tr><td>'+(i+1)+'</td><td class="l">'+(c.name||'')+'</td><td>'+(c.type||'')+'</td><td>'+f1(c.fx)+'</td><td>'+f1(c.fy)+'</td><td>'+f1(c.fz)+'</td><td>'+f1(c.mx)+'</td><td>'+f1(c.my)+'</td><td>'+f1(c.mz)+'</td></tr>';});
+   h+='</table><div class="note">단위: Force kN, Moment kN·m</div>'; } else h+=miss('Load Case');
+
+ // 5. Load Combinations (combined)
+ h+='<h2>5. Load Combinations / 하중조합</h2>';
+ if(cmb&&cmb.length){ h+='<table><tr><th>No</th><th class="l">Combination</th><th>Fx</th><th>Fy</th><th>Fz</th><th>Mx</th><th>My</th><th>Mz</th></tr>';
+   cmb.forEach((c,i)=>{h+='<tr><td>'+(i+1)+'</td><td class="l">'+(c.name||('U'+(i+1)))+'</td><td>'+f1(c.X||c.fx)+'</td><td>'+f1(c.Y||c.fy)+'</td><td>'+f1(c.Z||c.fz)+'</td><td>'+f1(c.MX||c.mx)+'</td><td>'+f1(c.MY||c.my)+'</td><td>'+f1(c.MZ||c.mz)+'</td></tr>';});
+   h+='</table><div class="note">조합 '+cmb.length+'건 — Base Plate·Stability·Rebar 설계가 이 개수만큼 반복 검토됩니다.</div>'; } else h+=miss('Load Combination');
+
+ // 6. Soil
+ h+='<h2>6. Borehole / Soil Data / 지반</h2>';
+ if(bh&&bh.holes&&bh.holes.length){ const b0=bh.holes[0];
+   h+='<div class="kv"><div><b>대표공</b> : '+(b0.name||'BH-1')+'</div><div><b>지하수위</b> : '+nz(b0.gwl,'–')+' m</div><div><b>층수</b> : '+(b0.layers?b0.layers.length:'–')+'</div></div>';
+   if(b0.layers&&b0.layers.length){h+='<table><tr><th class="l">Layer</th><th>두께(m)</th><th>γ(kN/㎥)</th><th>N값</th><th>허용지지력</th></tr>';
+     b0.layers.forEach(ly=>{h+='<tr><td class="l">'+(ly.soil||'')+'</td><td>'+f1(ly.thk)+'</td><td>'+f1(ly.gamma)+'</td><td>'+nz(ly.N,'–')+'</td><td>'+nz(ly.qa,'–')+'</td></tr>';});h+='</table>';}
+ } else h+=miss('Borehole / Soil Data');
+
+ // 7. Governing design results
+ h+='<h2>7. Design Results (Governing) / 설계결과 요약</h2>';
+ if(dm&&dm.governing){ const g=dm.governing;
+   h+='<div class="note">아래 설계모멘트·안정성은 전 하중조합 반복검토 후 <b>지배조합</b> 기준입니다.</div>';
+   h+='<div class="kv">'+
+     '<div><b>지배조합</b> : '+(g.combo||dm.governCombo||'–')+'</div>'+
+     '<div><b>기초 B×L×H</b> : '+f1(dm.B)+'×'+f1(dm.L)+'×'+f1(dm.H)+' m</div>'+
+     '<div><b>전도 SF</b> : '+(dm.sfOT!=null?('<span class="'+(dm.sfOT>=1.5?'ok':'ng')+'">'+f2(dm.sfOT)+'</span>'):'–')+'</div>'+
+     '<div><b>활동 SF</b> : '+(dm.sfSL!=null?('<span class="'+(dm.sfSL>=1.5?'ok':'ng')+'">'+f2(dm.sfSL)+'</span>'):'–')+'</div>'+
+     '<div><b>최대지반반력</b> : '+f1(dm.sigMax)+' kN/㎡</div>'+
+     '<div><b>허용지지력</b> : '+f1(dm.qa)+' kN/㎡ '+(dm.sigMax!=null&&dm.qa!=null?('<span class="'+(dm.sigMax<=dm.qa?'ok':'ng')+'">'+(dm.sigMax<=dm.qa?'OK':'NG')+'</span>'):'')+'</div>'+
+     '</div>';
+   h+='<table><tr><th>설계모멘트 (kN·m)</th><th>Mbot-X</th><th>Mbot-Y</th><th>Mtop-X</th><th>Mtop-Y</th></tr>'+
+      '<tr><td class="l">지배값 → Rebar 설계</td><td>'+f2(g.mBotX)+'</td><td>'+f2(g.mBotY)+'</td><td>'+f2(g.mTopX)+'</td><td>'+f2(g.mTopY)+'</td></tr></table>';
+   h+='<div class="note">※ 설계모멘트는 강체법 지반반력 기반 캔틸레버 근사값입니다(명시 근사). 상세 배근은 Rebar 모듈 참조.</div>';
+ } else h+=miss('Stability / Design Moments (STABILITY 모듈 전조합 검토 실행)');
+
+ h+='<div class="foot"><span>PEDAS_FDN 복원판 · 통합 계산서 (offline)</span><span>Generated '+ds+'</span></div>';
+ document.getElementById('rep').innerHTML=h;
+}
+function exportExcel(){
+ // 간이 HTML→xls 내보내기 (셀 데이터만)
+ const rep=document.getElementById('rep').cloneNode(true);
+ const html='<html><head><meta charset="UTF-8"></head><body>'+rep.innerHTML+'</body></html>';
+ const blob=new Blob(['﻿'+html],{type:'application/vnd.ms-excel'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PEDAS_CalcSheet.xls';a.click();
+ toast('Excel 내보내기 (PEDAS_CalcSheet.xls)');
+}
+function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}} try{window.close();}catch(e){} setTimeout(()=>{if(!window.closed)document.body.innerHTML='<div style="font:14px sans-serif;color:#5c6b7a;padding:48px;text-align:center">창을 닫았습니다 — 브라우저 탭을 닫으세요.</div>';},60); }
+let tmr;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2200);}
+build();
+</script>
+</body>
+</html>

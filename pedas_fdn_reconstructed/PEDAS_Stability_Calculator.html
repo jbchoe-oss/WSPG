@@ -1437,9 +1437,12 @@ function stabAll(){
  $('comboNote').innerHTML=`전체 ${rows.length}개 중 OK ${nOK}개 / NG ${rows.length-nOK}개. `+
   `아래 상세·도면·3D는 <b>지배조합(${gov.r.name})</b> 기준으로 표시됩니다. 설계모멘트는 Rebar 로 전달되었습니다.`;
  // 설계모멘트 내보내기 (지배=최대값)
- const govM={mBotX:Math.max(...dm.map(d=>d.mBotX)),mTopX:Math.max(...dm.map(d=>d.mTopX)),
+ const govM={combo:gov.r.name,mBotX:Math.max(...dm.map(d=>d.mBotX)),mTopX:Math.max(...dm.map(d=>d.mTopX)),
              mBotY:Math.max(...dm.map(d=>d.mBotY)),mTopY:Math.max(...dm.map(d=>d.mTopY))};
  localStorage.setItem('pedas_design_moments',JSON.stringify({rows:dm,governing:govM,
+   governCombo:gov.r.name, B:g.Lx, L:g.Ly, H:g.H, qa:g.qa,
+   sfOT:(gov.s.otMin>=9999?null:r2(gov.s.otMin)), sfSL:(gov.s.slMin>=9999?null:r2(gov.s.slMin)),
+   sigMax:r2(gov.s.smax), sigMin:r2(gov.s.smin),
    geom:{Lx:g.Lx,Ly:g.Ly,px:g.px,py:g.py,H:g.H},ts:Date.now()}));
  // 지배조합을 입력에 반영 후 상세/3D 갱신
  $('FZ').value=gov.L.fz;$('MX').value=gov.L.mx;$('MY').value=gov.L.my;$('FX').value=gov.L.fx;$('FY').value=gov.L.fy;
