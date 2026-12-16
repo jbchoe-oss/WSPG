@@ -105,3 +105,59 @@
 | Rebar 연계 | 지배 설계모멘트 pedas_design_moments 저장 → Rebar 자동 로드 |
 
 > 수치는 복원판 엔진(표준 변위법·강성 말뚝군) 산정값이며, 명시 근사입니다.
+
+---
+
+## 원본 Multi Point Loading 입력 ↔ 복원판 입력 매핑
+
+원본 PEDAS에서 **다중 페데스탈**은 장비입력 창의 `Analysis Type : Multi Point Loading` 에서
+점하중 오브젝트(Point Load Object)를 여러 개 추가해 입력합니다. 각 점 = 1 조인트 = 1 페데스탈(지지점)이며,
+하나의 기초판(Mat)을 공유합니다. 복원판 `PEDAS_FEMStrip.html`의 Pedestals 표가 이에 1:1 대응합니다.
+
+### 개념도 — 2D 평면
+
+![Multi Point Loading 2D 평면](multipoint_2d.svg)
+
+한 기초판 위에 P1·P2·P3 세 점(페데스탈)이 놓이고, 각 점을 X-X / Y-Y 방향 지지점으로 등록하면
+그 방향의 다지점 설계스트립이 구성됩니다(원본: *Add Selected Pedestal(s) to Section X-X Support Point*).
+
+### 개념도 — 3D 아이소메트릭
+
+![Multi Point Loading 3D](multipoint_3d.svg)
+
+세 페데스탈 기둥이 하나의 기초판을 공유하고, 각 하중(Fz, M)이 판을 통해 Winkler 지반스프링(BEF)으로
+전달됩니다. 평형: **ΣFz = Σ지반반력**(자중 포함 시 ΣFz + 자중).
+
+### 입력 항목 대응표
+
+| 원본 PEDAS (Multi Point Loading) | 복원판 FEMStrip | 비고 |
+|---|---|---|
+| `Analysis Type : Multi Point Loading` 선택 | Method A/B/C 선택 | 얕은기초=A, 말뚝캡=B/C |
+| `Add New Point Load Object` (점 추가) | Pedestals 표 **+추가** 버튼 | 1 점 = 1 행 |
+| `Edit Point Loading` / `Delete Load Point` | 행 편집 / **✕** 삭제 | |
+| 점 위치 X, Y | **X, Y** 열 (m) | 기초판 기준 좌표 |
+| `ColSize_B` / `ColSize_H` (기둥폭) | **cx / cy** (전역) | 기둥전면(face) 임계단면 |
+| 하중 `Fz` (수직) | **Fz** 열 (kN) | |
+| 하중 `Mx` / `My` (모멘트) | **Mx / My** 열 (kN·m) | |
+| `One Point Load at Pedestal Center` | 중심 1점 적용(기본) | |
+| `Equivalent Point Loads within Pedestal Perimeter` | 기둥전면 포락(cx·cy 내부 첨두 제외) | ACI/KDS 임계단면 |
+| `Add Selected Pedestal(s) to Section X-X Support Point` | `stripSolve('X', …)` 자동 지지점 구성 | `isSupportDirX_Used`, CenterX 정렬 |
+| `Add Selected Pedestal(s) to Section Y-Y Support Point` | `stripSolve('Y', …)` | CenterY 정렬 |
+| 기초판 Lx·Ly·hf, 지반계수 ks | Geometry Lx·Ly·hf + Material ks | |
+| 다방향 설계스트립(column/middle strip) | **nX·nY 폭 분할수** | 밴드별 트리뷰터리 스트립 |
+
+### 원본 데이터 모델(역설계 확인)
+
+```
+FdnInfo (기초)
+ └ GetPedestalList_Info() : List<FdnPedInfo>      ← 다중 페데스탈
+      └ JointList_info : List<Joint>              ← 점(조인트)
+           · X, Y, Z, ColSize_B, ColSize_H
+           · ParentEquipment.ModelType            ← Multi_Point_Loading → Miscellaneous
+DB: TB_FDN_JOINT (JointNo, X, Y, Z, ColSize_B/H, JointType, EquipmentID)
+    TB_FDN_JOINT_PED_REL (JointNo → PED_ID)        ← 조인트↔페데스탈 연결
+```
+
+> **요약** — Multi Point Loading은 "장비 형상에 얽매이지 않고 한 기초에 임의의 다중 지지점(페데스탈)을
+> 수동 입력"하는 범용 해석타입입니다. (Package·Pump·PEDAS_Structure 타입도 다중 페데스탈을 자동 생성.)
+> 복원판에서는 Pedestals 표에 행을 추가하는 것이 동일한 입력 행위입니다.

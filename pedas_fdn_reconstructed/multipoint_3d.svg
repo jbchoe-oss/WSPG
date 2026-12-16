@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" font-family="'Segoe UI',sans-serif">
+  <rect width="640" height="440" fill="#ffffff"/>
+  <text x="320" y="26" font-size="16" font-weight="700" fill="#1d3a5a" text-anchor="middle">3D 아이소메트릭 — 다중 페데스탈 + 지반스프링(BEF)</text>
+
+  <!-- isometric helpers: a point (x,y,z) -> screen. ox,oy origin; use simple 2:1 iso -->
+  <!-- slab top face (parallelogram) -->
+  <!-- corners: A(100,250) B(420,250) C(540,320) D(220,320) -->
+  <polygon points="100,250 420,250 540,320 220,320" fill="#dbe7f3" stroke="#2f6fb0" stroke-width="2"/>
+  <!-- slab front thickness -->
+  <polygon points="220,320 540,320 540,360 220,360" fill="#b9cfe6" stroke="#2f6fb0" stroke-width="1.5"/>
+  <polygon points="100,250 220,320 220,360 100,290" fill="#cadbec" stroke="#2f6fb0" stroke-width="1.5"/>
+  <text x="560" y="345" font-size="11" fill="#2f6fb0">hf</text>
+  <text x="330" y="300" font-size="12" fill="#2f6fb0" text-anchor="middle" font-weight="600">기초판 (Mat)</text>
+
+  <!-- soil springs under slab (coils) -->
+  <g stroke="#b07a2f" stroke-width="1.3" fill="none">
+    <path d="M250,360 l0,8 m-6,0 l12,0 m-12,8 l12,0 m-12,8 l12,0 m-6,0 l0,8"/>
+    <path d="M360,360 l0,8 m-6,0 l12,0 m-12,8 l12,0 m-12,8 l12,0 m-6,0 l0,8"/>
+    <path d="M470,360 l0,8 m-6,0 l12,0 m-12,8 l12,0 m-12,8 l12,0 m-6,0 l0,8"/>
+  </g>
+  <line x1="230" y1="398" x2="520" y2="398" stroke="#b07a2f" stroke-width="2"/>
+  <text x="375" y="414" font-size="10.5" fill="#b07a2f" text-anchor="middle">Winkler 지반스프링  ks (BEF)</text>
+
+  <!-- pedestal columns rising from slab top: base points on top face along center line -->
+  <!-- P1 base ~ (200,268) P2 ~ (320,268) P3 ~ (440,268) -->
+  <g>
+    <!-- P1 -->
+    <polygon points="188,210 212,210 224,228 200,228" fill="#c23b3b"/>
+    <polygon points="188,210 200,228 200,268 188,250" fill="#9e2f2f"/>
+    <polygon points="200,228 224,228 224,268 200,268" fill="#b23636"/>
+    <text x="206" y="245" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">P1</text>
+    <!-- P2 -->
+    <polygon points="308,210 332,210 344,228 320,228" fill="#c23b3b"/>
+    <polygon points="308,210 320,228 320,268 308,250" fill="#9e2f2f"/>
+    <polygon points="320,228 344,228 344,268 320,268" fill="#b23636"/>
+    <text x="326" y="245" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">P2</text>
+    <!-- P3 -->
+    <polygon points="428,210 452,210 464,228 440,228" fill="#c23b3b"/>
+    <polygon points="428,210 440,228 440,268 428,250" fill="#9e2f2f"/>
+    <polygon points="440,228 464,228 464,268 440,268" fill="#b23636"/>
+    <text x="446" y="245" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">P3</text>
+  </g>
+
+  <!-- load arrows Fz down onto each pedestal -->
+  <g stroke="#1d3a5a" stroke-width="2" fill="#1d3a5a">
+    <line x1="200" y1="150" x2="200" y2="204" marker-end="url(#dn)"/>
+    <line x1="320" y1="150" x2="320" y2="204" marker-end="url(#dn)"/>
+    <line x1="440" y1="150" x2="440" y2="204" marker-end="url(#dn)"/>
+    <text x="200" y="142" font-size="11" text-anchor="middle">Fz₁,M₁</text>
+    <text x="320" y="142" font-size="11" text-anchor="middle">Fz₂,M₂</text>
+    <text x="440" y="142" font-size="11" text-anchor="middle">Fz₃,M₃</text>
+  </g>
+
+  <text x="320" y="434" font-size="10.5" fill="#9fb3c8" text-anchor="middle">세 페데스탈이 하나의 기초판을 공유 — 각 하중이 판을 통해 지반스프링으로 전달(ΣFz = Σ지반반력)</text>
+
+  <defs>
+    <marker id="dn" markerWidth="10" markerHeight="10" refX="4" refY="7" orient="auto"><path d="M0,0 L4,8 L8,0 Z" fill="#1d3a5a"/></marker>
+  </defs>
+</svg>
