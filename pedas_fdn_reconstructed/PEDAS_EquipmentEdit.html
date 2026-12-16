@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEDAS · Equipment Edit (복원판)</title>
+<style>
+ :root{--win:#eef1f5;--panel:#f6f8fa;--grp:#fff;--line:#c7ced8;--line2:#dfe4ea;--txt:#1d2733;
+   --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;--navsel:#d7e7f7;}
+ *{box-sizing:border-box}html,body{margin:0}
+ body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12.5px;color:var(--txt);
+   background:#9fb0c4;display:flex;justify-content:center;padding:14px}
+ .dialog{width:1080px;max-width:100%;background:var(--win);border:1px solid #6d7d90;border-radius:6px;
+   box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden}
+ .titlebar{height:34px;background:linear-gradient(#3b6ea5,#2f5c8a);color:#fff;display:flex;align-items:center;
+   padding:0 10px;font-weight:600;font-size:13px;gap:8px}
+ .titlebar .ico{width:16px;height:16px;background:#ffd98a;border-radius:2px;box-shadow:inset 0 0 0 2px #cf9d3a}
+ .titlebar .sp{flex:1}.tag{font-size:10.5px;color:#fff;background:#2f8a5a;border-radius:3px;padding:1px 6px;font-weight:600}
+ .titlebar .wbtn{width:26px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#dce9f7}
+ .titlebar .wbtn.x:hover{background:#c23b3b;color:#fff}
+ .toolbar{background:var(--panel);border-bottom:1px solid var(--line);padding:7px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+ .toolbar label{color:var(--mut)}
+ .body{display:grid;grid-template-columns:300px 1fr;min-height:540px}
+ .left{background:var(--panel);border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
+ .schematic{background:#0e2233;border:1px solid var(--line);border-radius:4px;flex:1;min-height:300px;position:relative}
+ .schematic svg{width:100%;height:100%}
+ .schematic .lbl{position:absolute;top:6px;left:8px;color:#9fc4e6;font-size:11px}
+ .movepad{background:var(--grp);border:1px solid var(--line);border-radius:4px;padding:8px;font-size:11px;color:var(--mut)}
+ .movepad .g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:5px}
+ .movepad button{height:24px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:3px;cursor:pointer}
+ .right{display:flex;flex-direction:column}
+ .tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line);padding:6px 8px 0;gap:3px}
+ .tab{padding:7px 14px;border:1px solid var(--line);border-bottom:none;border-radius:5px 5px 0 0;background:#e6ebf1;cursor:pointer;font-size:12px;color:#44566a}
+ .tab.on{background:#fff;font-weight:600;color:#1b4e7e;position:relative;top:1px}
+ .pane{display:none;padding:14px 16px;overflow:auto;max-height:62vh}.pane.on{display:block}
+ .gb{border:1px solid var(--line);border-radius:4px;background:var(--grp);margin:0 0 14px;padding:12px;position:relative}
+ .gb>.cap{position:absolute;top:-9px;left:10px;background:var(--grp);padding:0 6px;font-weight:600;color:#2b4a68;font-size:12px}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+ .f{display:flex;align-items:center;gap:7px;margin:3px 0}
+ .f label{color:var(--mut);flex:1;font-size:11.5px}
+ input[type=text],input[type=number],select{height:25px;border:1px solid var(--line);border-radius:3px;padding:2px 7px;background:#fff;color:var(--txt);font-size:12.5px}
+ input[type=number]{text-align:right;width:92px}input[type=text]{width:150px}
+ input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
+ .unit{color:var(--mut);font-size:11px}
+ table.lt{border-collapse:collapse;width:100%;font-size:12px;margin-top:4px}
+ table.lt th,table.lt td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+ table.lt th{background:var(--hd);color:#234;font-weight:600}
+ table.lt td:first-child{text-align:left;background:#f4f7fa;font-weight:600;color:#34506c;white-space:nowrap}
+ table.lt td input{height:21px;width:100%;min-width:0;border:1px solid transparent;text-align:right;background:transparent}
+ table.lt td input:focus{border-color:var(--acc);background:#fff}
+ .btn{height:26px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:4px;padding:0 12px;font-size:12px;cursor:pointer;color:#1d2733}
+ .btn:hover{background:linear-gradient(#fff,#dfe9f4);border-color:#6f93ba}
+ .btn.sm{height:23px;padding:0 9px;font-size:11.5px}
+ .btn.p{background:linear-gradient(#4a86c5,#2f6fb0);color:#fff;border-color:#2b5f96;font-weight:600}
+ .footer{border-top:1px solid var(--line);background:var(--panel);padding:9px 14px;display:flex;gap:8px;align-items:center}
+ .footer .sp{flex:1}
+ .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263445;color:#fff;padding:9px 16px;border-radius:6px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none}
+ .toast.show{opacity:1}
+ .sub{color:var(--mut);font-size:11px;margin:-4px 0 8px}
+ .pf{color:#2f6fb0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="dialog">
+  <div class="titlebar"><span class="ico"></span><span>Equipment Edit</span>
+    <span class="tag">PEDAS · 복원판</span><span class="sp"></span>
+    <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x">✕</span></div>
+
+  <div class="toolbar">
+    <label>Equipment Name</label><input type="text" id="eqName" value="EQ-VV-F1" style="width:150px">
+    <label>Analysis Type :</label>
+    <select id="eqType" onchange="onType()">
+      <option>Vertical Vessel</option><option>Horizontal Vessel</option><option>Tank</option>
+      <option>Heat Exchanger</option><option>Pump</option><option>Package</option>
+      <option>Multi Point Loading</option><option>Pipe Sleeper</option>
+    </select>
+    <label>Foundation Type :</label>
+    <select id="fdnType"><option>Octagonal</option><option>Rectangular</option><option>Circular</option>
+      <option>Ringwall</option><option>Tiegirder</option><option>Pile Cap</option></select>
+    <label>Input Unit :</label>
+    <select id="unit"><option>kN, kN·m</option><option>kgf, kgf·m</option><option>tonf, tonf·m</option></select>
+  </div>
+
+  <div class="body">
+    <!-- LEFT : schematic + move pad -->
+    <div class="left">
+      <div class="schematic"><span class="lbl" id="schLbl">Equipment 3D / Detail View</span><svg id="sch" viewBox="0 0 220 300"></svg></div>
+      <div class="movepad"><b>Move Point</b> &nbsp;Step : <input type="number" id="step" value="100" style="width:64px;height:21px"> <span class="unit">mm</span>
+        <div class="g">
+          <button>↖</button><button>▲ +Y</button><button>↗</button>
+          <button>◀ −X</button><button>＋Z</button><button>+X ▶</button>
+          <button>↙</button><button>▼ −Y</button><button>↘</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+      <div class="tabs">
+        <div class="tab on" data-p="basic">Equipment Basic</div>
+        <div class="tab" data-p="loading">Loading &amp; Load Combination</div>
+        <div class="tab" data-p="extra">Pipe Sleeper / Thermal</div>
+      </div>
+
+      <!-- Equipment Basic -->
+      <div class="pane on" id="p-basic">
+        <div class="gb"><span class="cap">3. Equipment Information</span>
+          <div class="grid">
+            <div class="f"><label id="lb_d">1) Diameter D (m)</label><input type="number" id="dim_d" value="2.5"></div>
+            <div class="f"><label id="lb_h">2) Height H (m)</label><input type="number" id="dim_h" value="12.0"></div>
+            <div class="f"><label id="lb_cog">3) C.O.G Height (m)</label><input type="number" id="dim_cog" value="6.0"></div>
+            <div class="f"><label>4) Equipment Weight (kN)</label><input type="number" id="dim_wt" value="350"></div>
+          </div>
+          <div class="sub">장비 종류를 바꾸면 치수 입력 항목이 원본처럼 바뀝니다.</div>
+        </div>
+
+        <div class="gb"><span class="cap">1) Base Plate (or Skid)</span>
+          <div class="grid">
+            <div class="f"><label>Width W (m)</label><input type="number" id="bp_w" value="2.8"></div>
+            <div class="f"><label>Length L (m)</label><input type="number" id="bp_l" value="2.8"></div>
+            <div class="f"><label>Height (m) – only reference</label><input type="number" id="bp_ref" value="0.3"></div>
+            <div class="f"><label>Base Plate Thickness (mm)</label><input type="number" id="bp_th" value="30"></div>
+          </div>
+          <div class="f" style="margin-top:6px">
+            <button class="btn sm">A/B &amp; Plate...</button>
+            <button class="btn sm">Anchor Bolt Details...</button>
+            <button class="btn sm">Anchor Box Details...</button>
+          </div>
+        </div>
+
+        <div class="gb"><span class="cap">Offset (Distance from the Top Center of Pedestal)</span>
+          <div class="f">
+            <label style="flex:none">Offset X,Y,Z :</label>
+            <input type="number" id="off_x" value="0"> <input type="number" id="off_y" value="0"> <input type="number" id="off_z" value="0">
+            <span class="unit">[Unit : m]</span></div>
+        </div>
+
+        <div class="gb"><span class="cap">When pedestal is buried under soil</span>
+          <div class="f"><label style="flex:none">Soil exclusion area over pedestal is as follows.</label>
+            <input type="number" id="soilExcl" value="0" style="width:70px"><span class="unit">% of B.C.D Area</span></div>
+        </div>
+      </div>
+
+      <!-- Loading & Load Combination -->
+      <div class="pane" id="p-loading">
+        <div class="gb"><span class="cap">Basic Load (@ C.O.G)</span>
+          <div class="sub">Loading Input Type : <span class="pf">Input LC Value by User (kN, kN·m)</span></div>
+          <table class="lt">
+            <thead><tr><th style="width:190px">Load Case</th><th>Fz</th><th>Fx</th><th>Fy</th><th>Mx</th><th>My</th><th>Mz</th></tr></thead>
+            <tbody id="loadBody"></tbody>
+          </table>
+          <div class="f" style="margin-top:8px">
+            <button class="btn sm">Basic Load Calculation...</button>
+            <label style="flex:none">Wind :</label><select style="height:23px"><option>Calculated</option><option>User</option></select>
+            <label style="flex:none">Seismic :</label><select style="height:23px"><option>Calculated</option><option>User</option></select>
+            <button class="btn sm">Option...</button>
+          </div>
+        </div>
+
+        <div class="gb"><span class="cap">Load Combination</span>
+          <div class="f"><label style="flex:none">LC Set :</label>
+            <select id="lcSet" style="min-width:230px"><option>Vertical Vessel - KDS 14 20</option>
+              <option>General Equipment - ACI 318</option><option>User Combination Set</option></select>
+            <button class="btn sm">View...</button></div>
+          <div class="sub">Select Load Combination Set : This Equipment is Combined!</div>
+        </div>
+
+        <div class="gb"><span class="cap">Additional Point Load / User Load</span>
+          <div class="f">
+            <button class="btn sm">Add LoadPoint</button><button class="btn sm">User Load(@COG)...</button>
+            <button class="btn sm">Copy Load</button><button class="btn sm">Paste Load</button><button class="btn sm">Clone</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pipe Sleeper / Thermal -->
+      <div class="pane" id="p-extra">
+        <div class="gb"><span class="cap">1) Pipe Loading Type Name</span>
+          <div class="f"><label>Pipe Loading Type Name</label><input type="text" id="pipeName" value="PS-01"></div>
+          <div class="grid">
+            <div class="f"><label>1) X (m) (Discharge Line)</label><input type="number" value="0"></div>
+            <div class="f"><label>2) Y (m) (Discharge Line)</label><input type="number" value="0"></div>
+          </div>
+        </div>
+        <div class="gb"><span class="cap">4. Thermal (Fixed / Sliding Side)</span>
+          <div class="f">
+            <label style="flex:none">Location of Fixed Point :</label>
+            <select><option>Fixed Side</option><option>Sliding Side</option></select>
+            <label style="flex:none">Setting EL. for Fixed-Side :</label><input type="number" value="0"><span class="unit">m</span></div>
+          <div class="f"><label style="flex:none">Eccentric (m) : Longitudinal Distance from the Top Center of Pedestal</label>
+            <input type="number" value="0"></div>
+        </div>
+        <div class="gb"><span class="cap">3. Embedded Plate Size</span>
+          <div class="grid">
+            <div class="f"><label>1) Embedded Plate Size W (m)</label><input type="number" value="0.4"></div>
+            <div class="f"><label>2) Embedded Plate Size L (m)</label><input type="number" value="0.4"></div>
+            <div class="f"><label>% of Embedded Plate Area</label><input type="number" value="100"><span class="unit">%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn sm" onclick="save()">Save (localStorage)</button>
+    <button class="btn sm" onclick="exportJSON()">Export</button>
+    <button class="btn sm" onclick="document.getElementById('imp').click()">Import</button>
+    <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
+    <span class="sp"></span>
+    <button class="btn p" onclick="save(true)">OK</button>
+    <button class="btn" onclick="toast('취소')">Cancel</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* tabs */
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');document.getElementById('p-'+t.dataset.p).classList.add('on');});
+
+/* load cases (faithful to PEDAS states) */
+const LOADCASES=['Empty','Operating','Test','Wind Load','Seismic Load (Empty)','Seismic Load (Operating)','Thermal & Bundle Load'];
+function buildLoadGrid(){
+  const tb=document.getElementById('loadBody');
+  tb.innerHTML=LOADCASES.map(lc=>`<tr><td>${lc}</td>`+
+    ['fz','fx','fy','mx','my','mz'].map(c=>`<td><input type="number" data-lc="${lc}" data-c="${c}" value="0"></td>`).join('')+`</tr>`).join('');
+}
+/* equipment-type-dependent geometry labels + schematic */
+function onType(){
+  const t=document.getElementById('eqType').value;
+  const Ld=document.getElementById('lb_d'),Lh=document.getElementById('lb_h'),Lc=document.getElementById('lb_cog');
+  const map={
+    'Vertical Vessel':['1) Diameter D (m)','2) Height H (m)','3) C.O.G Height (m)'],
+    'Horizontal Vessel':['1) Diameter D (m)','2) Length L (m)','3) Saddle Spacing (m)'],
+    'Tank':['1) Tank Diameter (m)','2) Tank Height (m)','3) Liquid Height (m)'],
+    'Heat Exchanger':['1) Shell Diameter (m)','2) Length L (m)','3) Saddle Spacing (m)'],
+    'Pump':['2-2) Pump Base Size X(W)','2-3) Pump Base Size Y(L)','2-4) Pump Base Thickness (m)'],
+    'Package':['1) Base Plate Width (m)','2) Base Plate Length (m)','3) Height (m) – only ref'],
+    'Multi Point Loading':['1) Length (m)','2) Width (m)','3) Height (m)'],
+    'Pipe Sleeper':['1) Length (m)','2) Width (m)','3) Height (m)']
+  };
+  const m=map[t]||map['Vertical Vessel'];
+  Ld.textContent=m[0];Lh.textContent=m[1];Lc.textContent=m[2];
+  document.getElementById('schLbl').textContent=t+' — Detail View';
+  drawSch(t);
+}
+function drawSch(t){
+  const s=document.getElementById('sch'); const C='#5aa0e0',F='#7fd0a0',P='#9fb3c8';
+  let g=`<rect x="40" y="250" width="140" height="30" fill="#334a60" stroke="${P}"/>`; // pedestal
+  g+=`<rect x="20" y="240" width="180" height="12" fill="#2a3e52"/>`; // base plate
+  if(/Vertical|Tank|Package/.test(t)){
+    g+=`<rect x="78" y="40" width="64" height="200" rx="6" fill="${C}" opacity=".85" stroke="#8fc3ec"/>`;
+    g+=`<ellipse cx="110" cy="40" rx="32" ry="10" fill="#8fc3ec"/>`;
+    g+=`<line x1="110" y1="140" x2="190" y2="140" stroke="#ffd98a" stroke-dasharray="3 3"/><text x="150" y="134" fill="#ffd98a" font-size="9">C.O.G</text>`;
+  } else if(/Horizontal|Heat/.test(t)){
+    g+=`<rect x="40" y="120" width="140" height="70" rx="34" fill="${C}" opacity=".85" stroke="#8fc3ec"/>`;
+    g+=`<rect x="60" y="190" width="18" height="50" fill="${P}"/><rect x="142" y="190" width="18" height="50" fill="${P}"/>`;
+  } else if(/Pump/.test(t)){
+    g+=`<rect x="60" y="180" width="100" height="60" fill="${F}" opacity=".8" stroke="#a9e8c5"/><circle cx="110" cy="150" r="22" fill="${C}" stroke="#8fc3ec"/>`;
+  } else {
+    g+=`<rect x="50" y="150" width="120" height="90" fill="${F}" opacity=".75" stroke="#a9e8c5"/>`;
+  }
+  g+=`<line x1="20" y1="285" x2="200" y2="285" stroke="${P}"/><text x="95" y="297" fill="${P}" font-size="9">Pedestal / Base Plate</text>`;
+  s.innerHTML=g;
+}
+/* persistence */
+function collect(){
+  const o={};document.querySelectorAll('.toolbar input,.toolbar select,.pane input,.pane select').forEach(el=>{
+    const k=el.id; if(k&&el.type!=='file')o[k]=el.type==='checkbox'?el.checked:el.value;});
+  o._loads=[...document.querySelectorAll('#loadBody input')].map(i=>({lc:i.dataset.lc,c:i.dataset.c,v:i.value}));
+  return o;
+}
+function save(ok){localStorage.setItem('pedas_equipment',JSON.stringify(collect()));toast((ok?'OK — ':'')+'장비 데이터 저장됨');}
+function fill(o){document.querySelectorAll('.toolbar input,.toolbar select,.pane input,.pane select').forEach(el=>{
+    if(el.id&&o[el.id]!==undefined)el.value=o[el.id];});
+  if(o._loads)o._loads.forEach(L=>{const i=document.querySelector(`#loadBody input[data-lc="${L.lc}"][data-c="${L.c}"]`);if(i)i.value=L.v;});
+  onType();}
+function exportJSON(){const b=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(document.getElementById('eqName').value||'equipment')+'.json';a.click();URL.revokeObjectURL(a.href);toast('내보내기 완료');}
+function importJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{fill(JSON.parse(r.result));toast('불러오기 완료');}catch(e){toast('JSON 오류');}};r.readAsText(f);ev.target.value='';}
+let tmr;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),1800);}
+/* init */
+buildLoadGrid();onType();
+const s=localStorage.getItem('pedas_equipment');if(s){try{fill(JSON.parse(s));}catch(e){}}
+</script>
+</body>
+</html>
