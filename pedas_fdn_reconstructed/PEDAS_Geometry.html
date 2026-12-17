@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEDAS · Geometry : Foundation Location Plan (복원판)</title>
+<style>
+ :root{--win:#eef1f5;--panel:#f6f8fa;--grp:#fff;--line:#c7ced8;--line2:#dfe4ea;--txt:#1d2733;
+   --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;--sel:#cfe4fa;--red:#cf2b2b;}
+ *{box-sizing:border-box}html,body{margin:0;height:100%}
+ body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12.5px;color:var(--txt);background:var(--win);height:100vh;display:flex;flex-direction:column}
+ .titlebar{height:30px;background:linear-gradient(#3b6ea5,#2f5c8a);color:#fff;display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:12.5px;gap:8px;flex:0 0 auto}
+ .titlebar .ico{width:14px;height:14px;background:#ffd98a;border-radius:2px;box-shadow:inset 0 0 0 2px #cf9d3a}
+ .titlebar .sp{flex:1}.tag{font-size:10px;background:#2f8a5a;border-radius:3px;padding:1px 6px;font-weight:600}
+ .titlebar .wbtn{width:24px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#dce9f7;cursor:default}
+ .titlebar .wbtn.x:hover{background:#c23b3b;color:#fff;cursor:pointer}
+ .body{flex:1;display:flex;min-height:0}
+ /* left panel */
+ .side{width:264px;flex:0 0 264px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+ .side .top{padding:8px 10px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:14px}
+ .side .top b{color:#234}
+ .rad{display:flex;gap:10px;align-items:center}.rad label{display:flex;gap:3px;align-items:center;cursor:pointer}
+ .grpbox{border:1px solid var(--line);border-radius:4px;margin:8px 8px 0;padding:0;background:#fff}
+ .grpbox>.lbl{font-size:11px;color:#466;background:#eef3f8;border-bottom:1px solid var(--line2);padding:3px 8px;font-weight:600}
+ .tblwrap{flex:1;overflow:auto;margin:8px 8px 0;border:1px solid var(--line);background:#fff;min-height:0}
+ table.nd{border-collapse:collapse;width:100%;font-size:12px}
+ table.nd th,table.nd td{border:1px solid var(--line);padding:0;text-align:center}
+ table.nd thead th{background:var(--hd);color:#234;position:sticky;top:0;z-index:2;padding:4px 4px;white-space:nowrap}
+ table.nd th.xk{color:var(--red)}
+ table.nd td{height:23px}
+ table.nd td input{width:100%;height:23px;border:1px solid transparent;background:transparent;text-align:right;padding:1px 5px;font-size:12px}
+ table.nd td input:focus{border-color:var(--acc);background:#fff;outline:none}
+ table.nd td.no{width:34px;background:#f4f7fa;color:#607488;font-weight:600;cursor:pointer}
+ table.nd tr.sel td{background:var(--sel)!important}
+ table.nd tr:nth-child(even) td:not(.no){background:#f7fafd}
+ .btns{padding:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-top:1px solid var(--line2)}
+ .btns.two{grid-template-columns:1fr 1fr}
+ .imrow{padding:0 8px 8px;display:flex;gap:6px}
+ .btn{height:25px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:4px;padding:0 8px;font-size:11.5px;cursor:pointer;color:#1d2733}
+ .btn:hover{background:linear-gradient(#fff,#dfe9f4);border-color:#6f93ba}
+ .btn.p{background:linear-gradient(#4a86c5,#2f6fb0);color:#fff;border-color:#2b5f96;font-weight:600}
+ select{height:25px;border:1px solid var(--line);border-radius:3px;padding:2px 4px;background:#fff;font-size:11.5px}
+ /* canvas */
+ .draw{flex:1;position:relative;background:#fff;overflow:hidden;min-width:0}
+ #plan{width:100%;height:100%;display:block}
+ .hint{position:absolute;left:12px;bottom:10px;color:#8696a6;font-size:11px}
+ .cnt{position:absolute;right:14px;top:10px;color:#5c6b7a;font-size:11.5px;background:#f2f6fa;border:1px solid var(--line2);padding:3px 8px;border-radius:4px}
+ /* modal */
+ .mask{position:fixed;inset:0;background:rgba(20,30,45,.38);display:none;align-items:center;justify-content:center;z-index:50}
+ .mask.on{display:flex}
+ .modal{width:390px;background:var(--win);border:1px solid #6d7d90;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden}
+ .modal.wide{width:560px}
+ .modal .mh{height:30px;background:linear-gradient(#5a7ea8,#476895);color:#fff;display:flex;align-items:center;padding:0 10px;font-weight:600;gap:8px}
+ .modal .mh .sp{flex:1}.modal .mh .x{cursor:pointer;padding:2px 6px;border-radius:3px}.modal .mh .x:hover{background:#c23b3b}
+ .modal .mc{padding:12px 14px}
+ .fgrp{border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:10px;position:relative}
+ .fgrp>.cap{position:absolute;top:-9px;left:10px;background:var(--win);padding:0 6px;font-size:11px;color:#466;font-weight:600}
+ .frow{display:flex;align-items:center;gap:8px;margin:6px 0}
+ .frow label{min-width:140px;color:#334}
+ .frow input{height:24px;border:1px solid var(--line);border-radius:3px;padding:2px 6px;text-align:right;width:92px}
+ .ftbl{width:100%;border-collapse:collapse;font-size:11.5px}
+ .ftbl th,.ftbl td{border:1px solid var(--line);padding:3px 5px;text-align:center}
+ .ftbl th{background:var(--hd)}
+ .ftbl input{width:72px;height:22px;border:1px solid var(--line2);border-radius:2px;text-align:right;padding:1px 4px}
+ .mfoot{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel)}
+ textarea{width:100%;height:150px;border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-family:Consolas,monospace;font-size:11px;resize:vertical}
+ .chk{display:flex;gap:6px;align-items:center;margin:5px 0;color:#334}
+ .sub{color:var(--mut);font-size:11px;margin:2px 0 8px}
+ .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263445;color:#fff;padding:9px 16px;border-radius:6px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;white-space:pre-line;text-align:center;z-index:99}
+ .toast.show{opacity:1}
+</style>
+</head>
+<body>
+ <div class="titlebar"><span class="ico"></span><span>Geometry : Foundation Location Plan (Node Data)</span>
+   <span class="tag">PEDAS · 복원판</span><span class="sp"></span>
+   <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span></div>
+
+ <div class="body">
+   <div class="side">
+     <div class="top"><b>Units : mm</b>
+       <div class="rad"><span style="color:#466">Sort</span>
+         <label><input type="radio" name="sort" value="footing" checked onchange="draw()">Footing</label>
+         <label><input type="radio" name="sort" value="node" onchange="draw()">Node</label></div>
+     </div>
+     <div class="tblwrap">
+       <table class="nd"><thead><tr>
+         <th>No.</th><th class="xk">X Dir.</th><th class="xk">Y Dir.</th><th class="xk">Z Dir.</th>
+       </tr></thead><tbody id="ndBody"></tbody></table>
+     </div>
+     <div class="btns">
+       <button class="btn" onclick="addNode()">Add</button>
+       <button class="btn" onclick="delNode()">Delete</button>
+       <button class="btn p" onclick="saveGeom()">Save</button>
+       <button class="btn" onclick="openWizard()">Wizard (New)</button>
+       <button class="btn" onclick="closeDlg()">Close</button>
+       <button class="btn" onclick="loadExample()">예시</button>
+     </div>
+     <div class="imrow">
+       <button class="btn" style="flex:0 0 78px" onclick="openImport()">Import</button>
+       <select id="impSrc" style="flex:1"><option value="staad">Staad</option><option value="midas">Midas Gen</option><option value="csv">CSV (node,x,y,z)</option></select>
+     </div>
+   </div>
+
+   <div class="draw">
+     <svg id="plan" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid meet"></svg>
+     <div class="cnt" id="cnt">Nodes : 0</div>
+     <div class="hint">행의 No.를 클릭하면 선택됩니다 · 값 편집 후 Save</div>
+   </div>
+ </div>
+
+ <!-- ===== Wizard : Node Arrangement ===== -->
+ <div class="mask" id="mWiz"><div class="modal">
+   <div class="mh"><span>Node Arrangement (Geometry)</span><span class="sp"></span><span class="x" onclick="closeWizard()">✕</span></div>
+   <div class="mc">
+     <div class="fgrp"><span class="cap">Base Point &amp; Node No.</span>
+       <div class="frow"><label>Start Node no.</label><input id="wStart" type="number" value="1"></div>
+       <div class="frow"><label>Start X</label><input id="wX" type="number" value="0"> <span style="color:#466">mm</span></div>
+       <div class="frow"><label>Start Y</label><input id="wY" type="number" value="0"> <span style="color:#466">mm</span></div>
+     </div>
+     <div class="fgrp"><span class="cap">Array Type of Nodes</span>
+       <div class="rad">
+         <label><input type="radio" name="arr" value="rect" checked onchange="wizMode()">Rectangular Array</label>
+         <label><input type="radio" name="arr" value="circ" onchange="wizMode()">Circular Array</label>
+       </div>
+     </div>
+     <div class="fgrp" id="wRect"><span class="cap">Rectangular Array</span>
+       <table class="ftbl"><thead><tr><th>Description</th><th>Spacing (mm)</th><th>Num (EA)</th></tr></thead><tbody>
+         <tr><td>X Dir.1</td><td><input id="wXsp" type="number" value="4000"></td><td><input id="wXn" type="number" value="2"></td></tr>
+         <tr><td>Y Dir.1</td><td><input id="wYsp" type="number" value="5000"></td><td><input id="wYn" type="number" value="4"></td></tr>
+       </tbody></table>
+       <div class="sub">격자: Num 개의 노드를 Spacing 간격으로 X·Y 방향 배열 (총 Xn×Yn개)</div>
+     </div>
+     <div class="fgrp" id="wCirc" style="display:none"><span class="cap">Circular Array</span>
+       <div class="frow"><label>Number</label><input id="wCn" type="number" value="6"> <span style="color:#466">EA</span></div>
+       <div class="frow"><label>Circle Dia.</label><input id="wCd" type="number" value="6000"> <span style="color:#466">mm</span></div>
+       <div class="frow"><label>Start Angle</label><input id="wCa" type="number" value="0"> <span style="color:#466">degree</span></div>
+     </div>
+   </div>
+   <div class="mfoot"><button class="btn p" onclick="wizAdd()">Add</button><button class="btn" onclick="closeWizard()">Close</button></div>
+ </div></div>
+
+ <!-- ===== Import from Structural Analysis Program ===== -->
+ <div class="mask" id="mImp"><div class="modal wide">
+   <div class="mh"><span>Import from Structural Analysis Program</span><span class="sp"></span><span class="x" onclick="closeImport()">✕</span></div>
+   <div class="mc">
+     <div class="fgrp"><span class="cap">Mode</span>
+       <label class="chk"><input type="radio" name="imode" value="replace" checked onchange="impMode()"> <b>Replace Geometry Data</b> (노드 좌표를 새로 교체)</label>
+       <div style="margin:4px 0 4px 22px" id="impRepOpts">
+         <label class="chk"><input type="checkbox" id="impLoads"> Load Case / Combination import from calculation result</label>
+         <div class="frow" style="margin-left:22px"><label>Apply Foundation type</label>
+           <select id="impFtype" style="width:150px"><option value="">(지정 안 함)</option><option>Isolated</option><option>Combined</option><option>Strip</option><option>Mat</option><option>Pile Cap</option></select></div>
+       </div>
+       <label class="chk"><input type="radio" name="imode" value="update" onchange="impMode()"> <b>Update Load Case without Geometry Data</b> (좌표 유지, 하중만 갱신)</label>
+       <div style="margin-left:22px" id="impUpdOpts">
+         <label class="chk"><input type="checkbox" id="impInclComb" checked> Include Load Combination</label>
+       </div>
+     </div>
+     <div class="frow"><label>Start X Coordinate</label><input id="impX" type="number" value="0"> <span style="color:#466">mm</span>
+       <label style="min-width:auto;margin-left:14px">Start Y Coordinate</label><input id="impY" type="number" value="0"> <span style="color:#466">mm</span></div>
+     <div class="frow"><label>Unit in source</label>
+       <select id="impUnit"><option value="auto">Auto (UNIT 문 감지)</option><option value="m">meter → mm</option><option value="mm">mm</option></select>
+       <label style="min-width:auto;margin-left:14px">Axis map</label>
+       <select id="impAxis"><option value="xzy">STAAD X→X, Z→Y, Y→Z (기초평면)</option><option value="xyz">X→X, Y→Y, Z→Z (직접)</option></select>
+     </div>
+     <div class="sub">아래에 Staad.Pro 입력파일(.std) 또는 결과 텍스트를 붙여넣으세요. JOINT COORDINATES / SUPPORTS / JOINT LOAD / LOAD COMB 구문을 파싱합니다. (CSV 선택 시 <code>node,x,y,z</code> 행)</div>
+     <textarea id="impText" placeholder="STAAD SPACE&#10;UNIT METER KN&#10;JOINT COORDINATES&#10;1 0 0 0; 2 4 0 0; 9 0.35 0 -8; ...&#10;SUPPORTS&#10;1 2 9 11 85 FIXED&#10;LOAD 1 DL&#10;JOINT LOAD&#10;1 FY -350 ;&#10;LOAD COMB 101 ASD-1&#10;1 1.0 2 1.0"></textarea>
+   </div>
+   <div class="mfoot"><button class="btn p" onclick="runImport()">OK</button><button class="btn" onclick="closeImport()">Close</button></div>
+ </div></div>
+
+ <div class="toast" id="toast"></div>
+
+<script>
+/* ===== state ===== */
+let NODES=[];      // {no,name,x,y,z}
+let selNo=null;
+const $=id=>document.getElementById(id);
+
+/* ===== node table ===== */
+function renderTable(){
+ const tb=$('ndBody'); tb.innerHTML='';
+ NODES.forEach(n=>{
+   const tr=document.createElement('tr'); tr.dataset.no=n.no; if(n.no===selNo)tr.className='sel';
+   tr.innerHTML=`<td class="no" onclick="selectNode(${n.no})">${n.no}</td>`+
+     ['x','y','z'].map(k=>`<td><input type="number" value="${n[k]}" onchange="editCell(${n.no},'${k}',this.value)"></td>`).join('');
+   tb.appendChild(tr);
+ });
+ $('cnt').textContent='Nodes : '+NODES.length;
+}
+function editCell(no,k,v){const n=NODES.find(x=>x.no===no);if(n){n[k]=+v||0;draw();}}
+function selectNode(no){selNo=no;renderTable();draw();}
+function nextNo(){return NODES.length?Math.max(...NODES.map(n=>n.no))+1:1;}
+function addNode(){const no=nextNo();NODES.push({no,name:'F'+NODES.length,x:0,y:0,z:300});selNo=no;renderTable();draw();}
+function delNode(){ if(selNo==null){toast('삭제할 행의 No.를 먼저 클릭하세요');return;}
+ NODES=NODES.filter(n=>n.no!==selNo);selNo=null;renumberNames();renderTable();draw();}
+function renumberNames(){NODES.forEach((n,i)=>{if(!n.name||/^F\d+$/.test(n.name))n.name='F'+(i+1);});}
+
+/* ===== plan drawing (SVG) ===== */
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,at){const e=document.createElementNS(SVGNS,tag);for(const k in at)e.setAttribute(k,at[k]);return e;}
+function draw(){
+ const svg=$('plan'); svg.innerHTML='';
+ const W=900,H=640,pad=70;
+ if(!NODES.length){ svg.appendChild(txt(W/2,H/2,'노드가 없습니다 — Add / Wizard / Import 로 생성',{fill:'#9aa8b6','font-size':14,'text-anchor':'middle'})); drawAxis(svg,W,H); return; }
+ const xs=NODES.map(n=>n.x), ys=NODES.map(n=>n.y);
+ let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ let dx=(maxX-minX)||1, dy=(maxY-minY)||1;
+ const sc=Math.min((W-2*pad)/dx,(H-2*pad)/dy);
+ // map: plan X → screen x (right), plan Y → screen y (UP, so invert)
+ const cx=(W-2*pad)/2+pad - (minX+maxX)/2*sc;
+ const cy=(H-2*pad)/2+pad + (minY+maxY)/2*sc;
+ const SX=x=>cx+x*sc, SY=y=>cy-y*sc;
+ const footing=(document.querySelector('input[name="sort"]:checked')||{}).value!=='node';
+
+ // grid lines from unique X (columns A01..) and unique Y (rows 01..)
+ const ux=[...new Set(xs)].sort((a,b)=>a-b), uy=[...new Set(ys)].sort((a,b)=>a-b);
+ const g=el('g',{}); svg.appendChild(g);
+ ux.forEach((x,i)=>{ g.appendChild(el('line',{x1:SX(x),y1:pad-18,x2:SX(x),y2:H-pad+18,stroke:'#6b4ea8','stroke-width':1,'stroke-dasharray':'7 3 2 3'}));
+   const b=el('circle',{cx:SX(x),cy:pad-30,r:11,fill:'#fff',stroke:'#2f5c8a'}); g.appendChild(b);
+   g.appendChild(txt(SX(x),pad-26,'A'+String(i+1).padStart(2,'0'),{fill:'#2f5c8a','font-size':10,'text-anchor':'middle'})); });
+ uy.forEach((y,i)=>{ g.appendChild(el('line',{x1:pad-18,y1:SY(y),x2:W-pad+18,y2:SY(y),stroke:'#6b4ea8','stroke-width':1,'stroke-dasharray':'7 3 2 3'}));
+   const b=el('circle',{cx:pad-34,cy:SY(y),r:11,fill:'#fff',stroke:'#2f5c8a'}); g.appendChild(b);
+   g.appendChild(txt(pad-34,SY(y)+4,String(i+1).padStart(2,'0'),{fill:'#2f5c8a','font-size':10,'text-anchor':'middle'})); });
+ // dimensions between adjacent columns (top) and rows (left)
+ for(let i=1;i<ux.length;i++){const xa=SX(ux[i-1]),xb=SX(ux[i]),yy=pad-6;
+   g.appendChild(el('line',{x1:xa,y1:yy,x2:xb,y2:yy,stroke:'#555','stroke-width':.8}));
+   g.appendChild(txt((xa+xb)/2,yy-3,Math.round(ux[i]-ux[i-1]),{fill:'#444','font-size':9,'text-anchor':'middle'})); }
+ for(let i=1;i<uy.length;i++){const ya=SY(uy[i-1]),yb=SY(uy[i]),xx=pad-50;
+   g.appendChild(el('line',{x1:xx,y1:ya,x2:xx,y2:yb,stroke:'#555','stroke-width':.8}));
+   g.appendChild(txt(xx-4,(ya+yb)/2,Math.round(Math.abs(uy[i]-uy[i-1])),{fill:'#444','font-size':9,'text-anchor':'middle',transform:`rotate(-90 ${xx-4} ${(ya+yb)/2})`})); }
+
+ // footings
+ const fsz=Math.max(20,Math.min(46,sc*1800)); // visual square size
+ NODES.forEach(n=>{
+   const x=SX(n.x), y=SY(n.y), sel=n.no===selNo;
+   const gg=el('g',{style:'cursor:pointer'}); gg.addEventListener('click',()=>selectNode(n.no));
+   if(footing){
+     gg.appendChild(el('rect',{x:x-fsz/2,y:y-fsz/2,width:fsz,height:fsz,fill:sel?'#ffe9e0':'#fff',stroke:'#cf2b2b','stroke-width':2,rx:2}));
+     gg.appendChild(el('rect',{x:x-fsz*0.22,y:y-fsz*0.22,width:fsz*0.44,height:fsz*0.44,fill:'none',stroke:'#4a5a6a','stroke-width':1}));
+   }
+   gg.appendChild(el('circle',{cx:x,cy:y,r:sel?5:4,fill:sel?'#e67e22':'#f4c542',stroke:'#7a5a10','stroke-width':1}));
+   gg.appendChild(txt(x+fsz*0.5+3,y+3,n.no,{fill:'#333','font-size':10,'text-anchor':'start'}));
+   gg.appendChild(txt(x+fsz*0.5+3,y+fsz*0.5+6,n.name||'',{fill:'#1d4e89','font-size':10,'font-weight':700,'text-anchor':'start'}));
+   svg.appendChild(gg);
+ });
+ drawAxis(svg,W,H);
+}
+function txt(x,y,s,at){const e=el('text',Object.assign({x,y},at||{}));e.textContent=s;return e;}
+function drawAxis(svg,W,H){
+ const g=el('g',{transform:`translate(60,${H-70})`});
+ g.appendChild(el('line',{x1:0,y1:0,x2:0,y2:-46,stroke:'#222','stroke-width':2,'marker-end':'url(#ah)'}));
+ g.appendChild(el('line',{x1:0,y1:0,x2:46,y2:0,stroke:'#222','stroke-width':2,'marker-end':'url(#ah)'}));
+ g.appendChild(el('line',{x1:0,y1:0,x2:-26,y2:22,stroke:'#222','stroke-width':1.4,'marker-end':'url(#ah)'}));
+ g.appendChild(txt(4,-48,'Y',{'font-size':12,'font-weight':700}));
+ g.appendChild(txt(50,4,'X',{'font-size':12,'font-weight':700}));
+ g.appendChild(txt(-34,24,'Z',{'font-size':11,'font-weight':700}));
+ const defs=el('defs',{}); const m=el('marker',{id:'ah',markerWidth:8,markerHeight:8,refX:6,refY:3,orient:'auto'});
+ m.appendChild(el('path',{d:'M0,0 L6,3 L0,6 Z',fill:'#222'})); defs.appendChild(m); svg.appendChild(defs); svg.appendChild(g);
+}
+
+/* ===== Wizard ===== */
+function openWizard(){$('wStart').value=nextNo();$('mWiz').classList.add('on');}
+function closeWizard(){$('mWiz').classList.remove('on');}
+function wizMode(){const r=(document.querySelector('input[name="arr"]:checked')||{}).value;
+ $('wRect').style.display=r==='rect'?'':'none';$('wCirc').style.display=r==='circ'?'':'none';}
+function wizAdd(){
+ const start=+$('wStart').value||nextNo(), x0=+$('wX').value||0, y0=+$('wY').value||0;
+ const r=(document.querySelector('input[name="arr"]:checked')||{}).value;
+ let added=[];
+ if(r==='rect'){
+   const xsp=+$('wXsp').value||0, xn=Math.max(1,+$('wXn').value||1), ysp=+$('wYsp').value||0, yn=Math.max(1,+$('wYn').value||1);
+   let k=start;
+   for(let j=0;j<yn;j++)for(let i=0;i<xn;i++){ added.push({no:k++,x:x0+i*xsp,y:y0+j*ysp,z:300}); }
+ }else{
+   const cn=Math.max(1,+$('wCn').value||1), dia=+$('wCd').value||0, a0=(+$('wCa').value||0)*Math.PI/180, R=dia/2;
+   let k=start;
+   for(let i=0;i<cn;i++){const a=a0+i*2*Math.PI/cn; added.push({no:k++,x:Math.round(x0+R*Math.cos(a)),y:Math.round(y0+R*Math.sin(a)),z:300});}
+ }
+ // merge (overwrite same no)
+ added.forEach(a=>{const ex=NODES.find(n=>n.no===a.no); if(ex){Object.assign(ex,a);}else NODES.push(a);});
+ NODES.sort((a,b)=>a.no-b.no); renumberNames(); renderTable(); draw(); closeWizard();
+ toast('노드 '+added.length+'개 생성/갱신');
+}
+
+/* ===== Import (Staad / Midas / CSV) ===== */
+function openImport(){$('mImp').classList.add('on');impMode();}
+function closeImport(){$('mImp').classList.remove('on');}
+function impMode(){const m=(document.querySelector('input[name="imode"]:checked')||{}).value;
+ $('impRepOpts').style.opacity=m==='replace'?1:.4;$('impUpdOpts').style.opacity=m==='update'?1:.4;}
+function expandList(tokens){ // "1 TO 5 9 11" -> [1,2,3,4,5,9,11]
+ const out=[]; for(let i=0;i<tokens.length;i++){ const t=tokens[i].toUpperCase();
+   if(t==='TO'){const a=+tokens[i-1],b=+tokens[i+1];for(let k=a+1;k<=b;k++)out.push(k);i++;}
+   else if(/^\d+$/.test(t))out.push(+t); }
+ return [...new Set(out)];
+}
+function parseStaad(text,unitSel,axis,offX,offY){
+ const scale = unitSel==='mm'?1 : unitSel==='m'?1000 : (/UNIT\s+(METER|MMS|MM|FEET|INCH|CM)/i.exec(text)||[])[1] ?
+   ({METER:1000,MMS:1,MM:1,CM:10,FEET:304.8,INCH:25.4})[(/UNIT\s+(METER|MMS|MM|FEET|INCH|CM)/i.exec(text)[1]).toUpperCase()] : 1000;
+ const lines=text.replace(/\r/g,'').split('\n');
+ let sec=''; const joints={}; const supports=new Set(); const loads={}; const combos=[];
+ let curLoad=null, curComb=null;
+ const secRe=/^(JOINT\s+COORDINATES|SUPPORTS?|JOINT\s+LOAD|MEMBER\s+LOAD|LOAD\s+COMB|LOAD\s+COMBINATION|LOAD|DEFINE|UNIT|PERFORM|FINISH|MEMBER\s|ELEMENT\s)/i;
+ for(let raw of lines){
+   const line=raw.trim(); if(!line||line.startsWith('*'))continue;
+   let mh;
+   if(/^JOINT\s+COORDINATES/i.test(line)){sec='JC';continue;}
+   if(/^SUPPORTS?\b/i.test(line)){sec='SUP';continue;}
+   if(/^JOINT\s+LOAD/i.test(line)){sec='JL';continue;}
+   if(/^MEMBER\s+LOAD/i.test(line)){sec='ML';continue;}
+   if((mh=/^LOAD\s+COMB(?:INATION)?\s+(\S+)\s*(.*)$/i.exec(line))){sec='LC';curComb={id:mh[1],title:(mh[2]||'').trim(),terms:[]};combos.push(curComb);continue;}
+   if((mh=/^LOAD\s+(\S+)\s*(.*)$/i.exec(line))){sec='LD';curLoad={id:mh[1],title:(mh[2]||'').replace(/LOADTYPE.*?TITLE/i,'').trim()};loads[curLoad.id]=loads[curLoad.id]||{title:curLoad.title,joints:{}};continue;}
+   if(/^(PERFORM|FINISH|DEFINE|MEMBER\s|ELEMENT\s|PRINT|PARAMETER)/i.test(line)){sec='';continue;}
+   if(sec==='JC'){ // "1 0 0 0; 2 4 0 0;"
+     line.split(';').forEach(seg=>{const p=seg.trim().split(/[\s,]+/).filter(Boolean);
+       if(p.length>=4&&/^\d+$/.test(p[0]))joints[+p[0]]={x:+p[1],y:+p[2],z:+p[3]};});
+   } else if(sec==='SUP'){ const p=line.replace(/;/g,'').split(/\s+/);
+     const kwi=p.findIndex(t=>/^(FIXED|PINNED|FIXED\s*BUT|SPRING|ENFORCED)/i.test(t));
+     const list=expandList(kwi>=0?p.slice(0,kwi):p); list.forEach(n=>supports.add(n));
+   } else if(sec==='JL'&&curLoad){ line.split(';').forEach(seg=>{const p=seg.trim().split(/\s+/).filter(Boolean);
+       if(!p.length||!/^\d+$/.test(p[0]))return; const nd=+p[0]; const o=loads[curLoad.id].joints[nd]={FX:0,FY:0,FZ:0,MX:0,MY:0,MZ:0};
+       for(let i=1;i<p.length-1;i++){const k=p[i].toUpperCase();if(o[k]!==undefined)o[k]=+p[i+1];}});
+   } else if(sec==='LC'&&curComb){ const p=line.replace(/;/g,'').split(/\s+/).filter(Boolean);
+       for(let i=0;i+1<p.length;i+=2){if(/^\d/.test(p[i]))curComb.terms.push({load:p[i],f:+p[i+1]});}
+   }
+ }
+ // nodes = supports (if any) else all joints
+ const ids=(supports.size?[...supports]:Object.keys(joints).map(Number)).filter(n=>joints[n]).sort((a,b)=>a-b);
+ const map=(j)=>{ let X,Y,Z; if(axis==='xyz'){X=j.x;Y=j.y;Z=j.z;} else {X=j.x;Y=j.z;Z=j.y;}
+   return {x:Math.round(X*scale)+offX, y:Math.round(Y*scale)+offY, z:Math.round(Z*scale)}; };
+ const nodes=ids.map((n,i)=>{const m=map(joints[n]);return {no:n,name:'F'+(i+1),x:m.x,y:m.y,z:m.z};});
+ // classify combos ASD / USD
+ const asd=[],usd=[]; combos.forEach(c=>{ const t=c.title.toUpperCase();
+   const isUsd = /USD|LRFD|ULS|ULTIMATE|FACTORED|1\.[2-6]/.test(t) || c.terms.some(tm=>Math.abs(tm.f)>1.05);
+   const isAsd = /ASD|SLS|ALLOW|SERVICE|WORKING/.test(t);
+   if(isAsd&&!isUsd)asd.push(c); else if(isUsd)usd.push(c); else asd.push(c); });
+ return {nodes,loads,combos,asd,usd,supCount:supports.size};
+}
+function parseCSV(text,offX,offY){
+ const nodes=[]; text.replace(/\r/g,'').split('\n').forEach(l=>{l=l.trim();if(!l||/[a-z]/i.test(l.split(/[,\s]/)[0]))return;
+   const p=l.split(/[,\s]+/).map(Number); if(p.length>=3&&!isNaN(p[0]))nodes.push({no:p[0],x:(p[1]||0)+offX,y:(p[2]||0)+offY,z:p[3]||300});});
+ nodes.forEach((n,i)=>n.name='F'+(i+1)); return {nodes,loads:{},combos:[],asd:[],usd:[]};
+}
+function runImport(){
+ const src=$('impSrc').value, text=$('impText').value.trim();
+ if(!text){toast('붙여넣은 내용이 없습니다');return;}
+ const mode=(document.querySelector('input[name="imode"]:checked')||{}).value;
+ const offX=+$('impX').value||0, offY=+$('impY').value||0;
+ let res;
+ try{ res = src==='csv' ? parseCSV(text,offX,offY) : parseStaad(text,$('impUnit').value,$('impAxis').value,offX,offY); }
+ catch(e){toast('파싱 오류: '+e.message);return;}
+ if(mode==='replace'){
+   if(!res.nodes.length){toast('노드를 찾지 못했습니다 (JOINT COORDINATES / SUPPORTS 확인)');return;}
+   NODES=res.nodes; selNo=null;
+   const wantLoads=$('impLoads').checked;
+   persistLoads(res, wantLoads, true);
+   renderTable(); draw(); saveGeom(true);
+   toast('Import 완료 — 노드 '+res.nodes.length+'개'+(res.supCount?(' (SUPPORTS '+res.supCount+')'):'')+(wantLoads?(' · 하중/조합 '+(res.asd.length+res.usd.length)+'개'):''));
+ }else{ // update loads only
+   persistLoads(res, true, $('impInclComb').checked);
+   toast('Load Case'+($('impInclComb').checked?' / Combination':'')+' 갱신 완료 (노드 좌표 유지)');
+ }
+ closeImport();
+}
+function persistLoads(res, wantLoads, wantComb){
+ if(!wantLoads)return;
+ const pack={ asOf:new Date().toISOString(), source:$('impSrc').value,
+   loads:res.loads, combos:wantComb?{asd:res.asd,usd:res.usd}:{asd:[],usd:[]} };
+ localStorage.setItem('pedas_staad_import',JSON.stringify(pack));
+}
+
+/* ===== persistence ===== */
+function saveGeom(silent){
+ const sort=(document.querySelector('input[name="sort"]:checked')||{}).value;
+ localStorage.setItem('pedas_geometry',JSON.stringify({units:'mm',sort,nodes:NODES,asOf:new Date().toISOString()}));
+ if(!silent)toast('✓ Geometry 저장됨 ('+NODES.length+' nodes) — Structure Group 에서 사용');
+}
+function restore(){ try{const o=JSON.parse(localStorage.getItem('pedas_geometry')); if(o&&o.nodes){NODES=o.nodes;return true;}}catch(e){} return false; }
+function loadExample(){
+ NODES=[{no:1,name:'F1',x:350,y:0,z:300},{no:2,name:'F2',x:4000,y:0,z:300},
+   {no:9,name:'F4',x:350,y:-8000,z:300},{no:11,name:'F2',x:4000,y:-5000,z:300},
+   {no:85,name:'F3',x:4000,y:-12000,z:300}];
+ selNo=null;renderTable();draw();toast('예시 노드 로드 (원본 Foundation Location Plan 대응)');
+}
+
+/* ===== close / toast ===== */
+function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}}
+ try{window.close();}catch(e){} setTimeout(()=>{if(!window.closed)toast('✓ 입력이 반영되었습니다. 단독 실행 중 — 탭을 닫거나 MAIN 셸에서 사용하세요.');},60); }
+let tmr;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* init */
+if(!restore())loadExample(); else {renderTable();draw();}
+addEventListener('resize',draw);
+</script>
+</body>
+</html>

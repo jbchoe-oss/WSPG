@@ -107,6 +107,8 @@
      <div class="items">
        <div class="rbtn" onclick="go('home')"><span class="ic t">▦</span><span class="cap">Model<br>Info</span></div>
        <div class="rbtn" onclick="go('design')"><span class="ic r">⚙</span><span class="cap">Design<br>Criteria</span></div>
+       <div class="rbtn" onclick="go('geometry')"><span class="ic g">▦</span><span class="cap">Geometry<br>Plan</span></div>
+       <div class="rbtn" onclick="go('structgrp')"><span class="ic b">◫</span><span class="cap">Structure<br>Group</span></div>
        <div class="rbtn" onclick="go('layout')"><span class="ic b">▦</span><span class="cap">Layout<br>2D/3D</span></div>
        <div class="rbtn" onclick="go('equip')"><span class="ic b">▤</span><span class="cap">Equipment<br>Data</span></div>
        <div class="rbtn" onclick="go('wind')"><span class="ic g">❋</span><span class="cap">Wind<br>Load</span></div>
@@ -169,20 +171,22 @@
            <div class="flow">
              <b style="color:#2b4a68;font-size:11.5px">권장 작업 순서 :</b>
              <span class="step" onclick="go('design')">① 설계기준</span><span class="ar">→</span>
-             <span class="step" onclick="go('layout')">② 배치도 2D/3D</span><span class="ar">→</span>
-             <span class="step" onclick="go('soil')">③ 보링·토질</span><span class="ar">→</span>
-             <span class="step" onclick="go('equip')">④ 장비</span><span class="ar">→</span>
-             <span class="step" onclick="go('wind')">⑤ 풍하중</span><span class="ar">→</span>
-             <span class="step" onclick="go('seismic')">⑥ 지진하중</span><span class="ar">→</span>
-             <span class="step" onclick="go('loadcase')">⑦ 하중케이스</span><span class="ar">→</span>
-             <span class="step" onclick="go('load')">⑧ 하중조합</span><span class="ar">→</span>
-             <span class="step" onclick="go('anchor')">⑨ 앵커볼트</span><span class="ar">→</span>
-             <span class="step" onclick="go('baseplate')">⑩ 베이스플레이트</span><span class="ar">→</span>
-             <span class="step" onclick="go('stability')">⑪ 안정성</span><span class="ar">→</span>
-             <span class="step" onclick="go('femstrip')">⑫ Strip FEM</span><span class="ar">→</span>
-             <span class="step" onclick="go('rebar')">⑬ 철근</span><span class="ar">→</span>
-             <span class="step" onclick="go('quantity')">⑭ 물량</span><span class="ar">→</span>
-             <span class="step" onclick="go('report')">⑮ 계산서</span>
+             <span class="step" onclick="go('geometry')">② 배치평면(Geometry)</span><span class="ar">→</span>
+             <span class="step" onclick="go('structgrp')">③ 그룹구성</span><span class="ar">→</span>
+             <span class="step" onclick="go('layout')">④ 배치도 2D/3D</span><span class="ar">→</span>
+             <span class="step" onclick="go('soil')">⑤ 보링·토질</span><span class="ar">→</span>
+             <span class="step" onclick="go('equip')">⑥ 장비</span><span class="ar">→</span>
+             <span class="step" onclick="go('wind')">⑦ 풍하중</span><span class="ar">→</span>
+             <span class="step" onclick="go('seismic')">⑧ 지진하중</span><span class="ar">→</span>
+             <span class="step" onclick="go('loadcase')">⑨ 하중케이스</span><span class="ar">→</span>
+             <span class="step" onclick="go('load')">⑩ 하중조합</span><span class="ar">→</span>
+             <span class="step" onclick="go('anchor')">⑪ 앵커볼트</span><span class="ar">→</span>
+             <span class="step" onclick="go('baseplate')">⑫ 베이스플레이트</span><span class="ar">→</span>
+             <span class="step" onclick="go('stability')">⑬ 안정성</span><span class="ar">→</span>
+             <span class="step" onclick="go('femstrip')">⑭ Strip FEM</span><span class="ar">→</span>
+             <span class="step" onclick="go('rebar')">⑮ 철근</span><span class="ar">→</span>
+             <span class="step" onclick="go('quantity')">⑯ 물량</span><span class="ar">→</span>
+             <span class="step" onclick="go('report')">⑰ 계산서</span>
            </div>
 
            <div class="sec">입력 · 데이터 (Input / Data)</div>
@@ -1265,7 +1269,9 @@
 </script>
 <script>
 const MOD={
- design   :{t:'Design Criteria (설계기준)',  f:'PEDAS_DesignCriteria.html',      g:'input',ic:'r',sym:'⚙',d:'설계코드·소일베어링·활동/전도·안전율·부력 등 설계 전역 기준'},
+ design   :{t:'Design Criteria (설계기준)',  f:'PEDAS_DesignCriteria.html',      g:'input',ic:'r',sym:'⚙',d:'설계코드·재료·소일베어링·활동/전도·안전율·부력 등 설계 전역 기준'},
+ geometry :{t:'Geometry (기초 배치 평면)',   f:'PEDAS_Geometry.html',            g:'input',ic:'g',sym:'▦',d:'Foundation Location Plan · 다중 기초 Node(X/Y/Z) 테이블·Wizard(사각/원형 배열)·Staad.Pro Import(Node·하중케이스·조합 ASD/USD) → 한 화면에서 전체 기초'},
+ structgrp:{t:'Structure Group (그룹 구성)', f:'PEDAS_StructureGroup.html',      g:'input',ic:'b',sym:'◫',d:'Geometry 노드로 그룹 구성·Foundation Shape/Type 지정·Same size 그룹(동일 size·철근)으로 묶어 1회 해석/설계'},
  equip    :{t:'Equipment Data (장비 입력)',  f:'PEDAS_EquipmentEdit.html',       g:'input',ic:'b',sym:'▤',d:'장비 8종·치수·Basic Load@COG·하중조합·앵커볼트 연결'},
  wind     :{t:'Wind Load (풍하중 산정)',    f:'PEDAS_WindLoad.html',            g:'input',ic:'g',sym:'❋',d:'KDS 41 17 속도압·설계풍하중 → Wind 케이스(Shear/Moment) 자동 전송'},
  seismic  :{t:'Seismic Load (지진하중 산정)',f:'PEDAS_SeismicLoad.html',         g:'input',ic:'r',sym:'≈',d:'SDS·Cs 등가정적 → Seismic(Empty/Operating) 케이스 자동 전송'},
@@ -1283,7 +1289,7 @@ const MOD={
 };
 /* Work Tree 3그룹: 입력·데이터 / 설계 / 계산 (원본 yrBOM Work Tree 구성 대응) */
 const WT={
- input :['design','layout','soil','equip','wind','seismic','loadcase','load'],
+ input :['design','geometry','structgrp','layout','soil','equip','wind','seismic','loadcase','load'],
  design:['anchor','baseplate','stability','femstrip','rebar'],
  calc  :['quantity','report']
 };
@@ -1291,7 +1297,7 @@ const WT={
 function buildTree(mode){
  const t=document.getElementById('tree');
  if(mode==='flow'){
-   const order=['design','layout','soil','equip','wind','seismic','loadcase','load','anchor','baseplate','stability','femstrip','rebar','quantity','report'];
+   const order=['design','geometry','structgrp','layout','soil','equip','wind','seismic','loadcase','load','anchor','baseplate','stability','femstrip','rebar','quantity','report'];
    t.innerHTML='<div class="grphd">작업 순서 (Workflow)</div>'+order.map((k,i)=>node(k,i+1)).join('');
  }else{
    const g=key=>WT[key].map(k=>node(k)).join('');
