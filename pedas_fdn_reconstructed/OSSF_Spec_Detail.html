@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSSF 상세 명세서 (Detailed Spec) · 캡처 기반 1차</title>
+<style>
+ :root{--ink:#1d2733;--mut:#5c6b7a;--acc:#2f6fb0;--line:#d4dae2;--hd:#e8f0f8;--bg:#f4f7fb;--ok:#1d7a44;--part:#b5820f;--miss:#c0392b;}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:"Segoe UI","Malgun Gothic",Tahoma,system-ui,sans-serif;font-size:12.8px;color:var(--ink);background:var(--bg);line-height:1.5}
+ .wrap{max-width:1080px;margin:0 auto;padding:24px 28px 70px}
+ header.cover{background:linear-gradient(135deg,#243b57,#2f5c8a);color:#fff;border-radius:12px;padding:24px 28px;margin-bottom:20px}
+ header.cover h1{margin:0 0 6px;font-size:23px}
+ header.cover .sub{opacity:.93;font-size:13px}
+ header.cover .meta{margin-top:12px;font-size:11.5px;opacity:.85;border-top:1px solid rgba(255,255,255,.25);padding-top:9px}
+ h2{font-size:17px;margin:30px 0 10px;padding:7px 12px;background:#20486f;color:#fff;border-radius:7px}
+ h3{font-size:14.5px;margin:18px 0 7px;color:#20486f;border-bottom:1.5px solid var(--acc);padding-bottom:4px}
+ h4{font-size:13px;margin:13px 0 5px;color:#2a4c6e}
+ .card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 7px rgba(40,60,90,.05)}
+ table{width:100%;border-collapse:collapse;font-size:11.8px;margin:9px 0;background:#fff;border-radius:7px;overflow:hidden}
+ th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+ th{background:var(--hd);color:#20486f;font-weight:700}
+ tr:nth-child(even) td{background:#fafcfe}
+ .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9px;white-space:nowrap}
+ .t-ok{background:#e4f5ea;color:var(--ok);border:1px solid #abdcbd}
+ .t-part{background:#fdf3df;color:var(--part);border:1px solid #ecd49a}
+ .t-miss{background:#fde8e5;color:var(--miss);border:1px solid #f1b7ae}
+ .pill{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:#eef2f7;color:#415468;border:1px solid #dde4ec;margin:1px 2px 1px 0}
+ ul{margin:5px 0;padding-left:18px}li{margin:2px 0}
+ code{background:#eef2f7;padding:1px 4px;border-radius:3px;font-size:11.5px}
+ .tree{font-size:12px;line-height:1.7}
+ .tree .lv1{font-weight:700;color:#20486f}
+ .tree .lv2{margin-left:18px}
+ .tree .lv3{margin-left:38px;color:#44576a}
+ .note{background:#fff8e6;border:1px solid #f0dca0;border-radius:7px;padding:10px 13px;font-size:12px;color:#6b541a;margin:8px 0}
+ .ok{background:#eaf6ee;border:1px solid #b2ddc1;border-radius:7px;padding:10px 13px;font-size:12px;color:#1b5e34;margin:8px 0}
+ .src{font-size:10.5px;color:#8a99a8;font-style:italic}
+ @media print{body{background:#fff}.wrap{max-width:none;padding:0}.card,table{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <h1>OSSF 상세 명세서 (Detailed Spec) — 캡처 기반 1차</h1>
+  <div class="sub">실제 PEDAS 화면 캡처 20장 + 계산서 PDF(81p)에서 탭·필드·옵션·수식·하중케이스·리포트 구조를 전사한 복원 명세</div>
+  <div class="meta">대상: Model Information · Design Criteria(전 탭) · Optimizing Parameters · Calc Sheet(출력 리포트) · Load Case/Combination<br>
+  이 문서 = 해당 화면들을 "추측 없이" 복원하기 위한 필드 단위 설계서 · 캡처 미제공 화면은 <span class="tag t-miss">캡처필요</span>로 표시</div>
+</header>
+
+<div class="card">
+  <b>자료 출처</b> — ① 화면 캡처 20장(Model Info, Design Criteria 전 탭, Optimizing, Support Type, 참조창) ② Calc_Sheet PDF 81p(출력 리포트 전체 구조·하중케이스 43종·하중조합 119+개).
+  <div class="note" style="margin-top:8px">※ 벤더 UI 캡처 원본은 저장소에 올리지 않습니다. 이 문서는 캡처에서 읽어낸 <b>필드·옵션을 제가 텍스트로 전사한 명세</b>입니다.</div>
+</div>
+
+<!-- ============ A. MODEL INFORMATION ============ -->
+<h2>A. Model Information (모델 정보)</h2>
+<div class="card">
+  <p><b>최상위 탭:</b> <span class="pill">General</span> <span class="pill">Memo</span> · 하단 버튼 <span class="pill">OK</span> <span class="pill">Cancel</span></p>
+  <h4>General 탭 구성</h4>
+  <table>
+   <tr><th>그룹</th><th>필드</th><th>비고</th></tr>
+   <tr><td>Project Information</td><td>Project Name / Unit Name / Model Name</td><td>텍스트 입력 (예: New Project)</td></tr>
+   <tr><td>H.P.P EL.</td><td>Finishing Level (= Mean Sea Level, + 기준)</td><td>기초 상단 기준 표고 · 다이어그램 포함</td></tr>
+   <tr><td>Plant</td><td>Unit / Rotation / Model Origin / Origin X / Unit Origin / Plant Origin</td><td>플랜트↔유닛↔모델 좌표계 관계 다이어그램</td></tr>
+   <tr><td>In Model Coord.</td><td>X, Y (m)</td><td>모델 좌표</td></tr>
+   <tr><td>In Plant Coord.</td><td>X, Y (m)</td><td>플랜트 좌표</td></tr>
+   <tr><td>North Direction</td><td>Plant North dr.(θ) from +Y / True North dr.(θ) from PN / True North dr.(θ) from PN</td><td>방위각(도) · 나침반 다이어그램</td></tr>
+  </table>
+  <p class="src">출처: 캡처 #38 · 복원현황 <span class="tag t-part">△ 부분(Main 홈 일부)</span> → 독립 모델정보 창으로 신설 필요</p>
+</div>
+
+<!-- ============ B. DESIGN CRITERIA ============ -->
+<h2>B. Design Criteria (설계기준) — 핵심·최대 모듈</h2>
+<div class="card">
+  <p><b>최상위 탭 6개:</b> <span class="pill">Design Code</span> <span class="pill">Support Type</span> <span class="pill">Rebar</span> <span class="pill">Rebar Arrangement</span> <span class="pill">STAAD FEM</span> <span class="pill">Eq. Design Spec.</span></p>
+  <p><b>공통 영역:</b> Code Selection(Design Code 드롭다운 + <code>Set…</code>) · Global Loading Increase Factor(기본 1, 범위 0.1~10.0) · 하단 <span class="pill">Import &amp; Export</span> <span class="pill">Init. Value</span> <span class="pill">Apply</span> <span class="pill">OK</span> <span class="pill">Cancel</span></p>
+  <div class="tree">
+    <div class="lv1">① Design Code</div>
+    <div class="lv2">├ Material · Design Basis · Soil · Analysis Option · Footing Forces</div>
+    <div class="lv1">② Support Type</div>
+    <div class="lv2">├ Shallow Foundation(Soil Bearing · Sliding) · Pile Foundation · Serviceability · [Borehole &amp; Soil Data]</div>
+    <div class="lv1">③ Rebar &nbsp; ④ Rebar Arrangement &nbsp; ⑤ STAAD FEM &nbsp; ⑥ Eq. Design Spec. &nbsp;<span class="tag t-miss">캡처필요</span></div>
+  </div>
+</div>
+
+<h3>① Design Code 탭</h3>
+
+<h4>Design Code 선택창 (Set… 버튼)</h4>
+<div class="card">
+  <p>Nation + Code &amp; Version 선택. <b>지원 코드 24종:</b></p>
+  <table>
+   <tr><th>Nation</th><th>Code List</th></tr>
+   <tr><td>Korean</td><td>KDS 14 20 : 2021(2022) · KDS 14 20 : 2016 · KCI 2012 · KCI 2007</td></tr>
+   <tr><td>American</td><td>ACI 318M-19(22) · <b>ACI 318M-14</b>(기본) · ACI 318M-11 · ACI 318M-08 · ACI 318M-05</td></tr>
+   <tr><td>Euro</td><td>EN 1992-2004</td></tr>
+   <tr><td>British</td><td>BS 8110-2002</td></tr>
+   <tr><td>Russian</td><td>SP 63.13330-2018 · SP 63.13330-2012(upgrading) · SP 63.13330-2012 · SNP 2.03.01-84</td></tr>
+   <tr><td>Indian</td><td>IS 456-2000, LSD</td></tr>
+  </table>
+  <p class="src">출처: 캡처 #41</p>
+</div>
+
+<h4>Material (재료)</h4>
+<div class="card">
+  <table>
+   <tr><th>구분</th><th>항목</th><th>기본값·단위</th></tr>
+   <tr><td rowspan="4">Concrete</td><td>f'c (Structural)</td><td>25 MPa</td></tr>
+   <tr><td>f'c (Lean Concrete)</td><td>15 MPa</td></tr>
+   <tr><td>γc (Unit Weight)</td><td>24 kN/m³</td></tr>
+   <tr><td>Ec</td><td>23500 MPa (Equation… 버튼으로 산정)</td></tr>
+   <tr><td rowspan="3">Rebar</td><td>fy</td><td>420 MPa</td></tr>
+   <tr><td>fyt (Shear Reinforcement)</td><td>300 MPa</td></tr>
+   <tr><td>Es</td><td>200000 MPa</td></tr>
+  </table>
+  <p class="src">출처: 캡처 #40 · <span class="tag t-ok">✓ 복원됨(Design Criteria)</span> — 값 대조만</p>
+</div>
+
+<h4>Design Basis</h4>
+<div class="card">
+  <ul>
+    <li><b>Min. &amp; Max. Ratio of Rebar</b> — Footing: fy&lt;420 → <code>0.002</code>, fy≥420 → Greater of <code>0.0018×420/fy</code> 또는 <code>0.0014</code></li>
+    <li><b>Minimum Rebar Ratio</b>: 0.0018</li>
+    <li><b>Flexural Reinforcement</b>: "Apply Min. Ratio to each of Top and Bottom" (모멘트 0이면 Shrinkage &amp; Temp. 적용)</li>
+    <li><b>Shrinkage &amp; Temp. Reinforcement</b>: Total Check Top &amp; Bottom Gross 100% / Individually Check(TOP 50·50·50% / BOT 50·50·50%)</li>
+    <li><b>b = 100 cm</b> — Unit Width for Footing Strip</li>
+    <li><b>Vertical Rebar of Pedestal</b>: P-M Column 0.01~0.08 Design Rebar Ratio · Vertical Vessel(Octagon) 0.0015 Min · Horizontal Vessel = footing rebar ratio</li>
+    <li><b>K-Values for P-M Column</b>: Nonsway Frames(Effective Length K: Fixed/Pinned/Equipment) · Sway Frames(Fixed 1.5 / Pinned 2 / Equipment)</li>
+    <li><b>Strength Reduction Factor Φ</b>: Tension 0.65~0.9(Compression-Controlled) · ΦK 0.75(Column Stiffness Reduction) · Shear 0.75 · Plain Concrete 0.6 · Bearing 0.65</li>
+  </ul>
+  <p class="src">출처: 캡처 #42</p>
+</div>
+
+<h4>Soil</h4>
+<div class="card">
+  <ul>
+    <li>Soil: γd = 19 kN/m³ (Dry Soil)</li>
+    <li>Buoyancy: Rs,w = 12 kN/m³ (for submerged) · H.W.L = -0.7 m (From H.P.P)</li>
+    <li>Underground Water Level: 다이어그램(H.P.P / H.W.L) · -0.7 m (From H.P.P) 또는 None</li>
+  </ul>
+  <p class="src">출처: 캡처 #43</p>
+</div>
+
+<h4>Analysis Option (하위탭: General · 1-Way Shear · 2-Way Shear · Block Foundation)</h4>
+<div class="card">
+  <p><b>General</b></p>
+  <ul>
+    <li>Effective Depth[d] of Footing Design: Average[d1,d2] for Both Top&amp;Bottom / Min[d1,d2] / 4 Exact Values[d1x,d1y,d2x,d2y]</li>
+    <li>Shear Design: Average[d1,d2] / Min / Average for Each Dr. (다이어그램: Top Rebar d1, Bot Rebar d2)</li>
+    <li>Shear Reinforcement: Pedestal(P-M/Cantilever Analysis) · Tie-Girder · Footing — 각 Option(Pedestal/Tie-Girder/Footing); Analysis Section(along length / at bottom), at bottom 3 Space @ 100mm; Reinforcement(tie-bar only / tie-bar + cross tie)</li>
+  </ul>
+  <p><b>2-Way Shear of Footing</b></p>
+  <ul>
+    <li>Include Footing self wt. to Dead wt. of 'Punching Force'</li>
+    <li>Opposite Force for Punch Force: Shallow('Soil Reaction' considered) · Pile(Punching by Pedestal: 'Pile Reaction' Type A/Type B; Punching by Pile; Pile Option CRSI: Traditional / Modified(CRSI))</li>
+    <li>VV &amp; Tank Two-way Shear: Vertical/Tank · Ring-wall · <code>0.083(2+αs·d/bo)√f'c·bo·d</code></li>
+    <li>Two-Way Shear: Shear Reinforcement</li>
+  </ul>
+  <p><b>1-Way Shear · Block Foundation</b> — 탭 존재 <span class="tag t-miss">세부 캡처필요</span></p>
+  <p class="src">출처: 캡처 #44, #45</p>
+</div>
+
+<h4>Footing Forces (하위탭: Shallow Foundation · Pile Foundation)</h4>
+<div class="card">
+  <ul>
+    <li><b>Apply Soil &amp; Footing Wt.</b> for Footing Strip &amp; STAAD FEM Analysis: General-Type(Soil Weight / Footing Weight) · Block-Type(Method-D)(Footing Weight) · Ringwall-Type(Soil Weight / Footing Weight)</li>
+    <li><b>Section Strip Specifying Type</b>: [Type 1] in Entire Footing Width</li>
+    <li><b>Strip Beam Analysis Type</b>: Rigid Method-A(Conventional, with Max Soil σ[A1] / Actual Soil σ[A2]) · Rigid Method-B(Modification with Pedestal Moment) · Rigid Method-C(Modification with Equilibrium Equation)</li>
+    <li><b>Block Foundation</b>: Min. Reinforcement[As] without Analysis / Rigid Method-D(Virtual Ends Support)</li>
+  </ul>
+  <p><b>참조창 — Rigid Methods 비교표</b> (Method-A Conventional / B +Pedestal Moment / C +Equilibrium / D Block전용): Concept, Continuous Beam Analysis Type(Shallow Max/Actual Soil Pressure, Pile), Section-Strip Type, Support Point, Apply Pedestal Moment, Calculate SFD/BMD, Remark 비교</p>
+  <p class="src">출처: 캡처 #46, #47 · <span class="tag t-ok">✓ FEM 복원됨(FEMStrip)</span> — Method 옵션 대조</p>
+</div>
+
+<h3>② Support Type 탭</h3>
+<h4>Shallow Foundation — Soil Bearing</h4>
+<div class="card">
+  <ul>
+    <li>검토방식: Elastic Check Only / Elastic(SLS)·Ultimate(ULS) Check</li>
+    <li>Soil Bearing Capacity Value(qa): [T1] Single Value 120 kN/m² / [T2] Auto Calc with Geo-Table(<code>Geo-Table…</code>) / [T3] Auto Calc with Actual Fdn Size / [T4] Auto Calc with Geo-Table (+ <code>Setup Equation…</code>)</li>
+    <li><b>Secondary-Calculation of Base Stress when not in Full-Contact</b>: Check Pressure Contact Area Ratio Limit(Permissible 70%) · [Method-1] Mark Fintel's Method / [Method-2] Simple Area Reducing / [Method-3] Finding Full-Contact(Trial &amp; Error)</li>
+    <li>For Concrete Member Design: Perform Secondary-Calc with Ultimate Load Combination</li>
+  </ul>
+  <p class="src">출처: 캡처 #48 · 참조창 #55(3법 비교: 적용형상·모멘트방향·특성·참고문헌)</p>
+</div>
+<h4>Shallow Foundation — Sliding</h4>
+<div class="card">
+  <ul>
+    <li>Sliding Check Directions: 'Fx'&amp;'Fy' Respectively / Resultant Force √(Fx²+Fy²)</li>
+    <li>Friction Coefficient = 0.4 (for Sliding)</li>
+    <li>'Passive Earth Pressure' considered during sliding — Kp-Value 100%</li>
+  </ul>
+  <p class="src">출처: 캡처 #56</p>
+</div>
+<h4>Pile Foundation</h4>
+<div class="card">
+  <ul>
+    <li>Minimum Pile Distance: Edge to Pile 1.5 D · Pile to Pile 3.5 D</li>
+    <li>Pile Cut-Off EL. From Bottom of Foundation: 100 mm</li>
+    <li>Pile Lateral Check Directions: 'Fx'&amp;'Fy' / Resultant √(Fx²+Fy²)</li>
+    <li>Pile Group Effect: Eg. Pile Group Efficiency 3.5 D (Compression / Tension / Lateral)</li>
+    <li><b>Pile Types [3]</b> 표: Property, Description, Pile Type(User), Material(Concrete Pile), Manufacturing(Cast-In-Situ), Pile Shape(Circle), Inside(Solid), Dia.(D) mm, Length mm(10000), Thickness, Head Type(Hinge) — 예: D350 / D400 / D450</li>
+    <li>Allowable Pile Capacity: [T1] Single Value(Input Pile Capacity Value…) / [T3] Auto Calc with Geo-Table(Setup Equation…)</li>
+  </ul>
+  <p class="src">출처: 캡처 #49, #57</p>
+</div>
+<h4>Borehole &amp; Soil Data → Soil Bearing Capacity Table</h4>
+<div class="card">
+  <ul>
+    <li>BH별(BH-1…) 탭: Rectangular[L/B≤10] · Strip[L/B&gt;10] · Circular/Octagon/Ring · Elastic(SLS)</li>
+    <li>표 구성: Foundation Depth(Df)=1/2/2.5m × B(1~3.5m) × L/B(1·2·3·4·10) → q(kPa) 매트릭스 (선형보간)</li>
+    <li><b>Make Footing Type using Size Matrix</b> 팝업: B / L/B Ratio / Df 값을 콤마로 입력(예 1,2,3)하여 표 자동 생성</li>
+    <li><b>Setup Equation for Soil Bearing</b> 팝업: 산정식 BS 8004:2015 / AASHTO / Terzaghi / Meyerhof / Hansen · Consider by Settlement(Target Settlement Se,t=50mm) · Result Method=Minimum · Sub-layer Strength(c,Φ)=Weighted Average · Safety Factor=3</li>
+  </ul>
+  <p class="src">출처: 캡처 #50~54 · <span class="tag t-part">△ 부분(BoreholeSoilData)</span> — Size Matrix·Equation 팝업 신설 필요</p>
+</div>
+
+<!-- ============ C. OPTIMIZING ============ -->
+<h2>C. Optimizing Parameters (최적화 설정)</h2>
+<div class="card">
+  <p><b>탭:</b> <span class="pill">General Option</span> <span class="pill">Min. Pedestal Size</span> <span class="pill">Load Distribution Ratio for Horizontal Eq.</span> <span class="pill">Optimizing Design Ratio</span> · 하단 <span class="pill">Import &amp; Export</span> <span class="pill">Init.</span> <span class="pill">Apply</span> <span class="pill">OK</span> <span class="pill">Close</span></p>
+  <h4>Optimizing Design Ratio</h4>
+  <table>
+   <tr><th>분류</th><th>항목</th><th>기본값</th></tr>
+   <tr><td rowspan="2">Stability (Resisting/Allowable)</td><td>Shallow Foundation (Soil Bearing, Sliding, Overturning)</td><td>70 %</td></tr>
+   <tr><td>Pile Foundation (Lateral, Compression, Tension)</td><td>90 %</td></tr>
+   <tr><td rowspan="2">Strength — Shear (Required/Designed)</td><td>Footing</td><td>90 %</td></tr>
+   <tr><td>Pedestal</td><td>90 %</td></tr>
+   <tr><td rowspan="3">Strength — Rebar</td><td>Footing</td><td>90 %</td></tr>
+   <tr><td>Pedestal</td><td>90 %</td></tr>
+   <tr><td>Tie-Girder</td><td>90 %</td></tr>
+  </table>
+  <p class="src">출처: 캡처 #39 · <span class="tag t-miss">✗ 미복원</span> — 신설 필요 (자동 size 최적화 핵심)</p>
+</div>
+
+<!-- ============ D. CALC SHEET ============ -->
+<h2>D. Calc Sheet (출력 리포트) — 전체 구조</h2>
+<div class="card">
+  <p>81페이지 계산서의 장-절 구조 (기초 1기 기준, 다수 기초면 반복):</p>
+  <table>
+   <tr><th>장</th><th>절 / 내용</th></tr>
+   <tr><td><b>1 MODELING</b></td><td>1.2 3D VIEW (3D 입체·치수) · 1.3 PLAN &amp; SECTION (평면 COG 치수 + 단면 Hs/Hf/Lx)</td></tr>
+   <tr><td><b>2 LOADING DATA &amp; DESIGN FORCE</b></td><td>2.1 GEOMETRIC DATA(Footing Shape·Lx·Ly·Hs·Hf·WL·wc, Area·Wt·I·Z 수식) · 2.2 LOAD CASE(43종 정의+Fx~My) · 2.3 LOAD COMBINATION(Stability 119 / Strength) · 2.4 LOADING DATA(Footing·Pedestal·Soil 환산 집계) · 2.5 DESIGN FORCE FOR STABILITY · 2.6 DESIGN FORCE FOR ULTIMATE</td></tr>
+   <tr><td><b>3 STABILITY REQUIREMENT</b></td><td>3.1 ALLOWABLE BEARING CAPACITY · 3.2 SLIDING · 3.3 OVERTURNING</td></tr>
+   <tr><td><b>4 DESIGN OF PIER</b></td><td>4.1 Joint n (기둥 P-M 설계)</td></tr>
+   <tr><td><b>5 DESIGN OF FOOTING</b></td><td>5.1 DESIGN FORCE DIAGRAM(SFD/BMD) · 5.2 REQUIRED REBAR · 5.3 ONE WAY SHEAR · 5.4 TWO WAY SHEAR</td></tr>
+   <tr><td><b>6 SKETCH OF REINFORCEMENT</b></td><td>6.1 FOOTING · 6.2 PIER (배근 스케치)</td></tr>
+  </table>
+  <h4>2.4 Loading Data 집계표 (복원 핵심 수식)</h4>
+  <ul>
+    <li>Footing Summary: Name·Shape·Lx·Ly·Hs·Hf·ex·ey·Area·Wt·Eccentric Moment(Mxe·Mye)</li>
+    <li>Pedestal 환산: <code>Ped.Area=dx×dy</code>, <code>Ped.Wt=Ped.Area×Hp×γc</code>, <code>Mxe=Ped.Wt×ey</code>, <code>Mye=Ped.Wt×ex</code></li>
+    <li>Soil 환산: <code>Soil Wt=Soil Area×Hs×γsoil</code> (Soil Area = Footing Area − ΣPedestal Area)</li>
+    <li>Dead Load Summary → All Pedestal / Footing / Soil / Total(Fz·Mxe·Mye)</li>
+    <li>Joint별 Stability: Loads on Top Center of Pedestal(Fx·Fy·Fz) + Moment by Shear(Mxs·Mys) + Eccentric(Mxe·Mye) = Total Moment(ΣMx·ΣMy)</li>
+  </ul>
+  <p class="src">출처: Calc_Sheet PDF p.1~13 · <span class="tag t-ok">✓ 복원됨(CalcSheet)</span> — 장-절 양식·수식 대조</p>
+</div>
+
+<!-- ============ E. LOAD CASE / COMBINATION ============ -->
+<h2>E. Load Case (43종) &amp; Load Combination</h2>
+<div class="card">
+  <h4>Load Case 마스터 — 43종 (Acronym)</h4>
+  <table>
+   <tr><th>#</th><th>명칭</th><th>약어</th><th>#</th><th>명칭</th><th>약어</th></tr>
+   <tr><td>1</td><td>SELFWEIGHT (STEEL)</td><td>DS1</td><td>23</td><td>WIND LOAD X-</td><td>WX-</td></tr>
+   <tr><td>2</td><td>SELFWEIGHT (CONCRETE)</td><td>DS2</td><td>24</td><td>WIND LOAD Z+</td><td>WZ+</td></tr>
+   <tr><td>3</td><td>SOIL WEIGHT</td><td>SW</td><td>25</td><td>WIND LOAD Z-</td><td>WZ-</td></tr>
+   <tr><td>4</td><td>SOIL PRESSURE</td><td>SP</td><td>26</td><td>TEMPERATURE +</td><td>T+</td></tr>
+   <tr><td>5</td><td>LIQUID PRESSURE</td><td>LP</td><td>28</td><td>BUNDLE PULL</td><td>BP</td></tr>
+   <tr><td>6</td><td>EQUIPMENT MAIN BODY</td><td>EB</td><td>29~38</td><td>CRANE LOAD 1~10</td><td>CR1~CR10</td></tr>
+   <tr><td>7</td><td>EQUIPMENT INSULATION</td><td>EI</td><td>39</td><td>MAINTENANCE</td><td>M</td></tr>
+   <tr><td>8</td><td>EQUIPMENT OPERATING</td><td>EL</td><td>40</td><td>ACCIDENTAL LOAD</td><td>AC</td></tr>
+   <tr><td>9</td><td>PIPING EMPTY</td><td>PE</td><td>41</td><td>BLAST LOAD</td><td>B</td></tr>
+   <tr><td>10</td><td>PIPING OPERATING</td><td>PO</td><td>42</td><td>LIVE LOAD (REDUCED)</td><td>LR</td></tr>
+   <tr><td>11</td><td>CABLE WEIGHT</td><td>C</td><td>43</td><td>BUNDLE PULL -</td><td>BP-</td></tr>
+   <tr><td>12</td><td>LIVE LOAD &lt; 2.0KN</td><td>L1</td><td>18</td><td>EQUIPMENT TEST WEIGHT</td><td>ET</td></tr>
+   <tr><td>13</td><td>LIVE LOAD ≥ 2.0KN</td><td>L2</td><td>19</td><td>PIPING TEST</td><td>PT</td></tr>
+   <tr><td>14</td><td>DYNAMIC</td><td>DYN</td><td>20</td><td>SNOW LOAD</td><td>S1</td></tr>
+   <tr><td>15</td><td>FRICTION +</td><td>F+</td><td>17</td><td>ANCHOR</td><td>A</td></tr>
+   <tr><td>16</td><td>FRICTION -</td><td>F-</td><td>22</td><td>WIND LOAD X+</td><td>WX+</td></tr>
+  </table>
+  <p class="src">각 케이스 값: Fx·Fy·Fz·Mx·My [kN,m] · Joint별 입력 · 출처 Calc_Sheet p.4~6</p>
+  <h4>Load Combination 구조</h4>
+  <ul>
+    <li><b>Stability용</b>(예 119개, LC#701~): Dead Load Factor(Soil 1.0 / Fdn 1.0) · Safety Factor for Sliding 1.5 · for Overturning 1.5 · Soil Bearing Increasing Factor 1.0</li>
+    <li><b>Strength용</b>(LC#101~): Dead Load Factor(Soil·Fdn) 예 0.99 / 1.27·1.21 / 0.90 등 코드별 계수</li>
+    <li>→ 복원본 Load Combination(ASD/USD 분리)과 직접 대응 · 계수 열 자동계산</li>
+  </ul>
+  <p class="src">출처: Calc_Sheet p.7~11 · <span class="tag t-ok">✓ 복원됨(LoadCase, EditLoadCombination)</span></p>
+</div>
+
+<!-- ============ F. 정리 ============ -->
+<h2>F. 이번 캡처로 확정된 것 / 아직 필요한 것</h2>
+<div class="card">
+  <div class="ok"><b>확정(이 캡처로 상세화 완료):</b> Model Information · Design Criteria(Design Code 전 하위탭 + Support Type Shallow/Pile) · Optimizing Parameters · Calc Sheet 리포트 구조 · Load Case 43종 · Load Combination 계수체계</div>
+  <h4 style="margin-top:12px">추가 캡처가 필요한 화면 <span class="tag t-miss">캡처필요</span></h4>
+  <table>
+   <tr><th>모듈/탭</th><th>필요 캡처</th></tr>
+   <tr><td>Design Criteria — Rebar / Rebar Arrangement / STAAD FEM / Eq. Design Spec. 탭</td><td>각 탭 전체 (4장)</td></tr>
+   <tr><td>Design Criteria — Analysis Option의 1-Way Shear / Block Foundation 하위탭</td><td>각 1장</td></tr>
+   <tr><td>Support Type — Serviceability 탭</td><td>1장</td></tr>
+   <tr><td>Geometry · Structure Group · Foundation Layout</td><td>입력창 + 2D/3D 뷰 (원본 Eyeshot 표현 확인용)</td></tr>
+   <tr><td>Equipment · Wind · Seismic · Anchor Bolt · Base Plate · Stability · Rebar 입력/결과 화면</td><td>입력+출력 쌍</td></tr>
+   <tr><td><b>Quantity / BM (물량)</b></td><td>전체 화면 (미복원)</td></tr>
+   <tr><td>리본 메뉴 / 전체 트리 / 우클릭 메뉴</td><td>프로그램 전경 1~2장</td></tr>
+  </table>
+  <div class="note" style="margin-top:10px"><b>다음 단계 제안:</b> ① 이 명세로 Design Criteria·Model Info·Optimizing을 원본과 1:1로 맞춰 보강 복원 → ② 나머지 탭/모듈 캡처를 받아 같은 깊이로 확장 → ③ 미복원 Quantity 신설. 캡처는 위 표 순서로 올려주시면 됩니다.</div>
+</div>
+
+<p class="src" style="text-align:center;margin-top:26px">OSSF Detailed Spec · 캡처 20장 + Calc Sheet 81p 기반 1차 · 추가 캡처 수신 시 확장</p>
+
+</div>
+</body>
+</html>
