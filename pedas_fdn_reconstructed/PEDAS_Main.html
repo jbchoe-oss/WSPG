@@ -1340,7 +1340,7 @@ function clearAll(){ if(!confirm('모든 모듈의 입력값(localStorage)을 �
 /* 모듈(iframe)에서 Close/Cancel/OK 시 홈으로 복귀 */
 window.addEventListener('message',e=>{ if(e.data&&e.data.pedas==='close') go('home'); });
 /* Geometry·Structure Group 변경 시 홈 3D 자동 갱신 */
-window.addEventListener('storage',e=>{ if(curK==='home' && (!e.key||e.key==='pedas_geometry'||e.key==='pedas_struct_groups')) setTimeout(home3D,30); });
+window.addEventListener('storage',e=>{ if(curK==='home' && (!e.key||e.key==='pedas_geometry'||e.key==='pedas_struct_groups'||e.key==='pedas_tiegirders')) setTimeout(home3D,30); });
 /* explorer tabs */
 document.querySelector('.extabs').addEventListener('click',e=>{const t=e.target.closest('.extab');if(!t)return;
  document.querySelectorAll('.extab').forEach(x=>x.classList.remove('on'));t.classList.add('on');buildTree(t.dataset.t);});
@@ -1387,8 +1387,15 @@ function readFoundations(){
    const nxs=mem.map(m=>m.x/1000-cx), nzs=mem.map(m=>-m.y/1000-cz), ov=matOverhangM(g.size), sz=parseSize(g.size);
    const x1=Math.min(...nxs)-ov,x2=Math.max(...nxs)+ov,z1=Math.min(...nzs)-ov,z2=Math.max(...nzs)+ov;
    return {cx:(x1+x2)/2, cz:(z1+z2)/2, B:x2-x1, L:z2-z1, H:sz.H, pile:!!g.pile, name:g.name};}).filter(Boolean);
+ // Tie-girder (node ↔ node 연결보) : pedas_tiegirders
+ let tg=null; try{tg=JSON.parse(localStorage.getItem('pedas_tiegirders'));}catch(e){}
+ const nodeById=no=>geo.nodes.find(n=>n.no===no);
+ const ties=((tg&&tg.ties)||[]).map(t=>{ const na=nodeById(t.a),nb=nodeById(t.b); if(!na||!nb)return null;
+   const ax=na.x/1000-cx, az=-na.y/1000-cz, bx=nb.x/1000-cx, bz=-nb.y/1000-cz;
+   return {cx:(ax+bx)/2, cz:(az+bz)/2, len:Math.hypot(bx-ax,bz-az), ang:-Math.atan2(bz-az,bx-ax),
+     width:(t.width||400)/1000, height:(t.height||600)/1000, dist:(t.dist||0)/1000, name:t.name}; }).filter(Boolean);
  const span=Math.max(Math.max(...xm)-Math.min(...xm), Math.max(...zm)-Math.min(...zm), 4);
- return {items, mats, structure:geo.structure||'', count:items.length, assignedCount:items.filter(i=>i.assigned).length, span};
+ return {items, mats, ties, structure:geo.structure||'', count:items.length, assignedCount:items.filter(i=>i.assigned).length, span};
 }
 function slabOutline(shape,B,L){ const hx=B/2,hy=L/2;
  if(shape==='cir'||shape==='ring'){const p=[];for(let i=0;i<40;i++){const a=i/40*2*Math.PI;p.push([hx*Math.cos(a),hy*Math.sin(a)]);}return p;}
@@ -1433,6 +1440,15 @@ function addNodeMarker(g,f){
  const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.55,8),new THREE.MeshStandardMaterial({color:0x8a6a1a}));
  pin.position.set(f.x,0.28,f.z); g.add(pin);
 }
+/* Tie-girder → 두 node를 잇는 보(beam). 폭=width, 길이=node to node, 높이=height, 바닥=footing top + dist */
+function addTieGirder(g,t){
+ const geo=new THREE.BoxGeometry(t.len,t.height,t.width);
+ const cy=t.dist + t.height/2;
+ const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9bbfa8,roughness:.92,metalness:.03}));
+ m.position.set(t.cx,cy,t.cz); m.rotation.y=t.ang; g.add(m);
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x3c6b50}));
+ ed.position.set(t.cx,cy,t.cz); ed.rotation.y=t.ang; g.add(ed);
+}
 function home3D(){
  const host=document.getElementById('homeGL'); if(!host||!window.THREE) return;
  if(!H3D){
@@ -1458,10 +1474,11 @@ function home3D(){
  if(FS && FS.items.length){
    (FS.mats||[]).forEach(m=>addMat(g,m));   // Mat/Combined/Strip 단일 슬래브 먼저
    FS.items.forEach(f=> f.kind==='iso' ? addFoundation(g,f) : f.kind==='matped' ? addPedestal(g,f) : addNodeMarker(g,f));
+   (FS.ties||[]).forEach(t=>addTieGirder(g,t));   // tie-girder (node↔node 연결보)
    const gh=new THREE.GridHelper(Math.max(FS.span*1.5,6),20,0x32516b,0x24405a); gh.position.y=-0.65; g.add(gh);
    const R=Math.max(FS.span,4); cam.position.set(R*0.85,R*0.8,R*1.15); ctr.target.set(0,0,0); ctr.update();
    if(note) note.textContent=(FS.structure?('Structure '+FS.structure+' · '):'')+'기초 '+FS.count+'개'
-     +(FS.assignedCount?(' (그룹지정 '+FS.assignedCount+')'):' (미지정)')+' · Geometry/Structure Group 연동 · 드래그 회전 / 휠 확대';
+     +(FS.assignedCount?(' (그룹지정 '+FS.assignedCount+')'):' (미지정)')+((FS.ties&&FS.ties.length)?(' · Tie-girder '+FS.ties.length):'')+' · Geometry/Structure Group 연동 · 드래그 회전 / 휠 확대';
    return;
  }
  /* ② 단일 기초 데모 (Geometry 미입력 시) */

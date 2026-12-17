@@ -51,6 +51,17 @@
  .legend .sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px;border:1px solid #889}
  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263445;color:#fff;padding:9px 16px;border-radius:6px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;white-space:pre-line;text-align:center;z-index:99}
  .toast.show{opacity:1}
+ .tierow{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px;padding:3px 4px;border-bottom:1px solid var(--line2)}
+ .tierow a{cursor:pointer;color:var(--acc);text-decoration:underline;margin-left:5px}
+ .modal-ov{position:fixed;inset:0;background:rgba(20,30,45,.42);display:none;align-items:center;justify-content:center;z-index:200}
+ .modal-ov.show{display:flex}
+ .modal{width:380px;background:var(--panel);border:1px solid #9bb0c6;border-radius:8px;box-shadow:0 12px 44px rgba(0,0,0,.34)}
+ .modal .mhd{background:linear-gradient(#3b6ea5,#2f5c8a);color:#fff;padding:9px 14px;font-weight:600;border-radius:7px 7px 0 0}
+ .modal .mbody{padding:12px 14px}
+ .modal .mbody .frow label{min-width:140px}
+ .modal .mfoot{display:flex;gap:8px;justify-content:flex-end;padding:2px 14px 14px}
+ .modal .unit{color:#466;font-size:11px}
+ .modal input[readonly]{background:#eef3f8;color:#334}
 </style>
 </head>
 <body>
@@ -96,6 +107,13 @@
        <div class="sub" style="color:var(--mut);font-size:11px">Same size 그룹: 동일 B×L×H로 묶어 1회 해석·설계 → 그룹 전체에 적용 · 철근(Rebar)은 별도 창에서 입력</div>
      </div>
 
+     <div class="sect" id="tieSect" style="display:none">
+       <div class="h">Tie-girder (연결보)</div>
+       <div class="sub" style="color:var(--mut);font-size:11px;margin-bottom:6px">Foundation Shape = Tiegirder · 우측 평면도에서 <b>node → node 2개</b>를 클릭하면 제원 입력창이 뜹니다. 길이는 node to node 자동 산정됩니다.</div>
+       <div id="tieList" style="max-height:160px;overflow:auto;border:1px solid var(--line2);border-radius:4px;background:#fff;padding:2px"></div>
+       <div class="sub" style="color:var(--mut);font-size:10.5px;margin-top:5px">선택 진행: <b id="tiePickLbl">첫 번째 node 클릭…</b></div>
+     </div>
+
      <div class="sect">
        <div class="h">Assigned Nodes</div>
        <div class="lists">
@@ -137,9 +155,25 @@
      <div class="legend"><span class="sw" style="background:#9aa3ac"></span>현재 그룹(저장) — 지정 형상<br>
        <span class="sw" style="background:#d7dde3"></span>타 그룹(저장) — 지정 형상<br>
        <span class="sw" style="background:#f4c542;border-radius:50%;border-color:#7a5a10"></span>미지정 node (점만 표시)<br>
-       <span class="sw" style="background:#fff;border-color:#9aa3ac;border-style:dashed"></span>지정·미저장 (Save 시 형상 확정)</div>
+       <span class="sw" style="background:#fff;border-color:#9aa3ac;border-style:dashed"></span>지정·미저장 (Save 시 형상 확정)<br>
+       <span class="sw" style="background:#cfe0d6;border-color:#2f8a5a"></span>Tie-girder (node↔node 연결보)</div>
      <div class="cnt" id="cnt">Group : 0 nodes</div>
      <div class="hint">Using/Assigned 리스트 또는 평면도 노드를 클릭해 선택 → &lt; 추가 / &gt; 제거</div>
+   </div>
+ </div>
+
+ <div class="modal-ov" id="tieModal">
+   <div class="modal">
+     <div class="mhd">Tie-girder 제원 입력</div>
+     <div class="mbody">
+       <div class="frow"><label>연결 Node (node → node)</label><input id="tieNodes" type="text" readonly></div>
+       <div class="frow"><label>Name (이름)</label><input id="tieName" type="text"></div>
+       <div class="frow"><label>Width (폭)</label><input id="tieW" type="number" value="400"> <span class="unit">mm</span></div>
+       <div class="frow"><label>Length (node→node, 자동)</label><input id="tieL" type="number" readonly> <span class="unit">mm</span></div>
+       <div class="frow"><label>Height (높이)</label><input id="tieH" type="number" value="600"> <span class="unit">mm</span></div>
+       <div class="frow"><label>설치위치<br>(footing top → girder bottom)</label><input id="tieD" type="number" value="0"> <span class="unit">mm</span></div>
+     </div>
+     <div class="mfoot"><button class="btn" onclick="tieCancel()">취소</button><button class="btn p" onclick="tieOK()">확인 (반영)</button></div>
    </div>
  </div>
 
@@ -151,11 +185,15 @@ let NODES=[];                 // from pedas_geometry
 let GROUPS=[];                // {name,type,shape,pile,sameSize,sizeN,size,soilh,block,nodes:[no,...]}
 const DEF=()=>({name:'NewFdn',type:'Isolated',shape:'rec',pile:false,sameSize:true,sizeN:'1',size:'2400 x 2400 x 600',soilh:800,block:false,nodes:[]});
 let cur=DEF();
+let TIES=[];                  // from pedas_tiegirders : [{name,a,b,width,length,height,dist}]
+let tieMode=false, tiePick=[], tieEdit=-1;
 
 /* ===== load nodes/groups ===== */
 function loadNodes(){ try{const o=JSON.parse(localStorage.getItem('pedas_geometry')); NODES=(o&&o.nodes)?o.nodes:[]; if(o&&o.structure)$('struct').value=o.structure;}catch(e){NODES=[];} }
 function loadGroups(){ try{const o=JSON.parse(localStorage.getItem('pedas_struct_groups')); GROUPS=(o&&o.groups)?o.groups:[];}catch(e){GROUPS=[];} }
-function reloadNodes(){loadNodes();refreshLists();draw();populatePier();toast('Geometry 반영: '+($('struct').value)+' · 노드 '+NODES.length+'개');}
+function loadTies(){ try{const o=JSON.parse(localStorage.getItem('pedas_tiegirders')); TIES=(o&&o.ties)?o.ties:[];}catch(e){TIES=[];}
+ TIES.forEach(t=>{ const d=nodeDist(t.a,t.b); if(d)t.length=d; }); }   // 길이는 node to node 자동 산정
+function reloadNodes(){loadNodes();loadTies();refreshLists();refreshTieList();draw();populatePier();toast('Geometry 반영: '+($('struct').value)+' · 노드 '+NODES.length+'개');}
 
 /* ===== group CRUD ===== */
 function groupSelect(){ const s=$('gsel'); s.innerHTML=GROUPS.map(g=>`<option>${g.name}</option>`).join('')||'<option>(none)</option>';
@@ -201,16 +239,58 @@ function moveSel(dir){
  else { const v=selectedVals('assigned'); if(!v.length){toast('Assigned 목록에서 노드를 선택하세요');return;}
    cur.nodes=cur.nodes.filter(x=>!v.includes(x)); }
  refreshLists(); draw(); }
-function togglePlanNode(no){ const i=cur.nodes.indexOf(no); if(i>=0)cur.nodes.splice(i,1); else cur.nodes.push(no);
+function togglePlanNode(no){
+ if(tieMode){ // Tiegirder: 평면도 node → node 2개 선택 → 제원 입력창
+   const i=tiePick.indexOf(no);
+   if(i>=0){ tiePick.splice(i,1); } else { tiePick.push(no); if(tiePick.length>2)tiePick.shift(); }
+   if(tiePick.length===2){ openTieDialog(tiePick[0],tiePick[1]); }
+   setTiePickLbl(); draw(); return;
+ }
+ const i=cur.nodes.indexOf(no); if(i>=0)cur.nodes.splice(i,1); else cur.nodes.push(no);
  cur.nodes.sort((a,b)=>a-b); refreshLists(); draw(); }
+function setTiePickLbl(){ const el=$('tiePickLbl'); if(!el)return;
+ el.textContent = tiePick.length===0?'첫 번째 node 클릭…' : tiePick.length===1?('첫 node = '+tiePick[0]+' · 두 번째 node 클릭…') : (tiePick[0]+' → '+tiePick[1]); }
 function assignAll(){ cur.nodes=NODES.map(n=>n.no); refreshLists(); draw(); toast('전체 '+cur.nodes.length+'개 노드를 이 그룹에 지정'); }
+
+/* ===== Tie-girder (연결보) ===== */
+function nodeDist(a,b){ const na=NODES.find(n=>n.no===a),nb=NODES.find(n=>n.no===b); if(!na||!nb)return 0; return Math.round(Math.hypot(nb.x-na.x,nb.y-na.y)); }
+function nextTieName(){ let i=1; while(TIES.find(t=>t.name==='TG'+i))i++; return 'TG'+i; }
+function persistTies(){ localStorage.setItem('pedas_tiegirders',JSON.stringify({structure:$('struct').value,ties:TIES,asOf:new Date().toISOString()})); }
+function openTieDialog(a,b,editIdx){
+ tieEdit=(editIdx!=null)?editIdx:-1; const ex=tieEdit>=0?TIES[tieEdit]:null;
+ const m=$('tieModal'); m.dataset.a=a; m.dataset.b=b;
+ $('tieNodes').value=a+'  →  '+b;
+ $('tieName').value=ex?ex.name:nextTieName();
+ $('tieW').value=ex?ex.width:400;
+ $('tieL').value=nodeDist(a,b);
+ $('tieH').value=ex?ex.height:600;
+ $('tieD').value=ex?ex.dist:0;
+ m.classList.add('show'); setTimeout(()=>$('tieName').focus(),30);
+}
+function tieCancel(){ $('tieModal').classList.remove('show'); tiePick=[]; setTiePickLbl(); draw(); }
+function tieOK(){
+ const m=$('tieModal'), a=+m.dataset.a, b=+m.dataset.b;
+ const t={name:($('tieName').value.trim()||nextTieName()),a,b,width:+$('tieW').value||400,length:nodeDist(a,b),height:+$('tieH').value||600,dist:+$('tieD').value||0};
+ if(tieEdit>=0){ TIES[tieEdit]=t; }
+ else { const dup=TIES.findIndex(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a)); if(dup>=0)TIES[dup]=t; else TIES.push(t); }
+ persistTies(); m.classList.remove('show'); tiePick=[]; tieEdit=-1; setTiePickLbl(); refreshTieList(); draw();
+ toast('✓ Tie-girder "'+t.name+'" ('+a+'→'+b+', L='+t.length+'mm) 저장 — 3화면 반영');
+}
+function refreshTieList(){ const el=$('tieList'); if(!el)return;
+ if(!TIES.length){ el.innerHTML='<div style="color:#9aa8b6;font-size:11px;padding:5px">등록된 tie-girder 없음 — 평면도에서 node→node 2개 클릭</div>'; return; }
+ el.innerHTML=TIES.map((t,i)=>`<div class="tierow"><span><b>${t.name}</b> : ${t.a}→${t.b} · L${t.length}×W${t.width}×H${t.height}</span><span><a onclick="editTie(${i})">편집</a><a onclick="delTie(${i})" style="color:#b02a2a">삭제</a></span></div>`).join('');
+}
+function editTie(i){ const t=TIES[i]; openTieDialog(t.a,t.b,i); }
+function delTie(i){ if(!confirm('tie-girder "'+TIES[i].name+'" 삭제?'))return; TIES.splice(i,1); persistTies(); refreshTieList(); draw(); toast('tie-girder 삭제됨'); }
 
 /* ===== dynamic UI ===== */
 const SHAPE_NAME=s=>({rec:'Rectangular',oct:'Octagonal',cir:'Circular',ring:'Ringwall',tie:'Tiegirder',user:'User'}[s]||s);
 function onType(){ $('typeLbl').textContent='- Type : '+$('gtype').value; }
 function blockAllowed(){ return ['rec','oct'].includes($('gshape').value); }
 function onShape(){ const ok=blockAllowed(); const b=$('block'); b.disabled=!ok; if(!ok)b.checked=false;
- $('blockRow').style.opacity=ok?1:.5; $('blockNote').textContent=ok?'(Rec/Oct 전용)':'(Rec/Oct에서만 선택 가능)'; draw(); }
+ $('blockRow').style.opacity=ok?1:.5; $('blockNote').textContent=ok?'(Rec/Oct 전용)':'(Rec/Oct에서만 선택 가능)';
+ tieMode=($('gshape').value==='tie'); $('tieSect').style.display=tieMode?'block':'none'; tiePick=[]; setTiePickLbl();
+ if(tieMode)refreshTieList(); draw(); }
 function onSizeMode(){ const same=(document.querySelector('input[name="size"]:checked')||{}).value==='same';
  $('sizeN').disabled=!same; $('sizeRow').style.opacity=same?1:.5; draw(); }
 function populatePier(){ $('pier').innerHTML=NODES.map((n,i)=>`<option value="${n.no}">${n.no} (${n.name||('F'+(i+1))})</option>`).join('')||'<option>(none)</option>'; }
@@ -267,6 +347,15 @@ function draw(){
    const isCur=gp.name===cur.name; drawMat(mem,gp.size,gp.shape,isCur?'#aeb9c2':'#dde2e7','#cf2b2b',false,gp.name+' ('+gp.type+')'); });
  if(isMat(cur.type)&&cur.nodes.length&&!GROUPS.find(g=>g.name===cur.name&&isMat(g.type))){
    const mem=cur.nodes.map(no=>NODES.find(n=>n.no===no)).filter(Boolean); drawMat(mem,cur.size,cur.shape,'none','#9aa3ac',true,cur.name+' (미저장)'); }
+ // ── Tie-girders : node ↔ node 연결보 (폭=width, 길이=node to node) ──
+ TIES.forEach(t=>{
+   const na=NODES.find(n=>n.no===t.a),nb=NODES.find(n=>n.no===t.b); if(!na||!nb)return;
+   const x1=SX(na.x),y1=SY(na.y),x2=SX(nb.x),y2=SY(nb.y);
+   const ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI, len=Math.hypot(x2-x1,y2-y1), hw=Math.max(3,(t.width/2)*sc);
+   const mx=(x1+x2)/2,my=(y1+y2)/2, tf=`rotate(${ang} ${mx} ${my})`;
+   svg.appendChild(elx('rect',{x:mx-len/2,y:my-hw,width:len,height:2*hw,fill:'#cfe0d6',stroke:'#2f8a5a','stroke-width':1.6,transform:tf,rx:1}));
+   svg.appendChild(txt(mx,my-hw-3,t.name+' ('+t.length+')',{fill:'#1d6f3a','font-size':9,'text-anchor':'middle',transform:tf}));
+ });
  NODES.forEach(n=>{
    const x=SX(n.x),y=SY(n.y),isPier=n.no===pier;
    const savedGrp=savedGroupOf(n.no);          // 저장된 그룹 (형상·크기 확정)
@@ -274,6 +363,7 @@ function draw(){
    const isCurGroup=savedGrp&&savedGrp.name===cur.name;
    const gg=elx('g',{style:'cursor:pointer'});
    gg.addEventListener('click',()=>togglePlanNode(n.no));   // 평면도 클릭으로 Assigned 추가/제거
+   if(tieMode&&tiePick.includes(n.no)) gg.appendChild(elx('circle',{cx:x,cy:y,r:12,fill:'none',stroke:'#2f8a5a','stroke-width':2.2,'stroke-dasharray':'3 2'}));
    const strokeC=isPier?'#2f6fb0':'#cf2b2b', strokeW=isPier?2.5:2;
    let off=8;
 
@@ -320,10 +410,11 @@ function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent
 let tmr;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2200);}
 
 /* ===== init ===== */
-loadNodes(); loadGroups(); populatePier();
+loadNodes(); loadGroups(); loadTies(); populatePier();
 if(GROUPS.length){ loadGroup(GROUPS[0].name); } else { writeForm(); refreshLists(); draw(); }
-groupSelect();
+groupSelect(); refreshTieList();
 addEventListener('resize',draw);
+addEventListener('storage',e=>{ if(['pedas_geometry','pedas_struct_groups','pedas_tiegirders'].includes(e.key)){ loadNodes();loadGroups();loadTies();refreshLists();refreshTieList();draw(); } });
 </script>
 </body>
 </html>

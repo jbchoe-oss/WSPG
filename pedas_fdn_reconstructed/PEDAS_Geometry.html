@@ -186,6 +186,8 @@ const $=id=>document.getElementById(id);
 let SGROUPS=[];
 function loadGroups(){ try{const o=JSON.parse(localStorage.getItem('pedas_struct_groups')); SGROUPS=(o&&o.groups)?o.groups:[];}catch(e){SGROUPS=[];} }
 function groupOf(no){ return SGROUPS.find(g=>g.nodes&&g.nodes.includes(no)); }
+let STIES=[]; // Structure Group 에서 등록된 tie-girder 연동
+function loadTies(){ try{const o=JSON.parse(localStorage.getItem('pedas_tiegirders')); STIES=(o&&o.ties)?o.ties:[];}catch(e){STIES=[];} }
 /* 실제 기초 크기 (mm) — 3D 바탕화면과 동일 규칙 */
 function parseSize(s){const m=(s||'2400 x 2400 x 600').split(/[x×*]/).map(v=>parseFloat(v));return {B:m[0]||2400,L:m[1]||m[0]||2400,H:m[2]||600};}
 const MATTYPES=['Mat','Combined','Strip'];
@@ -218,7 +220,7 @@ function renumberNames(){NODES.forEach((n,i)=>{if(!n.name||/^F\d+$/.test(n.name)
 const SVGNS='http://www.w3.org/2000/svg';
 function el(tag,at){const e=document.createElementNS(SVGNS,tag);for(const k in at)e.setAttribute(k,at[k]);return e;}
 function draw(){
- loadGroups();  // Structure Group 지정 형상 최신 반영
+ loadGroups(); loadTies();  // Structure Group 지정 형상·tie-girder 최신 반영
  const svg=$('plan'); svg.innerHTML='';
  const W=900,H=640,pad=70;
  if(!NODES.length){ svg.appendChild(txt(W/2,H/2,'노드가 없습니다 — Add / Wizard / Import 로 생성',{fill:'#9aa8b6','font-size':14,'text-anchor':'middle'})); drawAxis(svg,W,H); return; }
@@ -258,6 +260,17 @@ function draw(){
    const x1=SX(Math.min(...nx)-ov), x2=SX(Math.max(...nx)+ov), y1=SY(Math.max(...ny)+ov), y2=SY(Math.min(...ny)-ov);
    svg.appendChild(el('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:'#eef1f3',stroke:'#cf2b2b','stroke-width':2.4,rx:3}));
    svg.appendChild(txt(x1+4,y1+13,gp.name+' ('+gp.type+')',{fill:'#1d6f3a','font-size':11,'font-weight':700})); });
+
+ // ── Tie-girders : node ↔ node 연결보 (Structure Group 등록) ──
+ if(footing) STIES.forEach(t=>{
+   const na=NODES.find(n=>n.no===t.a),nb=NODES.find(n=>n.no===t.b); if(!na||!nb)return;
+   const x1=SX(na.x),y1=SY(na.y),x2=SX(nb.x),y2=SY(nb.y);
+   const ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI, len=Math.hypot(x2-x1,y2-y1), hw=Math.max(3,(t.width/2)*sc);
+   const lenMM=Math.round(Math.hypot(nb.x-na.x,nb.y-na.y));   // node to node (자동)
+   const mx=(x1+x2)/2,my=(y1+y2)/2, tf=`rotate(${ang} ${mx} ${my})`;
+   svg.appendChild(el('rect',{x:mx-len/2,y:my-hw,width:len,height:2*hw,fill:'#cfe0d6',stroke:'#2f8a5a','stroke-width':1.6,transform:tf,rx:1}));
+   svg.appendChild(txt(mx,my-hw-3,t.name+' ('+lenMM+')',{fill:'#1d6f3a','font-size':9,'text-anchor':'middle',transform:tf}));
+ });
 
  // footings — Isolated 지정 노드는 실제 B×L 형상, Mat 노드는 pedestal, 미지정은 node(점)
  NODES.forEach(n=>{
@@ -434,10 +447,10 @@ function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent
 let tmr;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2200);}
 
 /* init */
-loadGroups();
+loadGroups(); loadTies();
 if(!restore())loadExample(); else {renderTable();draw();}
 addEventListener('resize',draw);
-addEventListener('storage',e=>{ if(!e.key||e.key==='pedas_struct_groups'){loadGroups();draw();} });  // Structure Group 저장 시 즉시 반영
+addEventListener('storage',e=>{ if(!e.key||e.key==='pedas_struct_groups'||e.key==='pedas_tiegirders'){loadGroups();loadTies();draw();} });  // Structure Group·tie-girder 저장 시 즉시 반영
 </script>
 </body>
 </html>
