@@ -220,6 +220,10 @@ const SVGNS='http://www.w3.org/2000/svg';
 function elx(t,a){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
 function txt(x,y,s,a){const e=elx('text',Object.assign({x,y},a||{}));e.textContent=s;return e;}
 function parseSize(s){const m=(s||'2400 x 2400 x 600').split(/[x×*]/).map(v=>parseFloat(v));return {B:m[0]||2400,L:m[1]||m[0]||2400,H:m[2]||600};}
+const MATTYPES=['Mat','Combined','Strip'];
+function isMat(t){return MATTYPES.includes(t);}            // 여러 노드를 한 기초로 묶는 타입
+function matOverhang(size){return Math.max(600,parseSize(size).B/2);}  // 외곽 노드 바깥 내민 길이(mm)
+function matPedHalf(size){const s=parseSize(size);return {hx:Math.max(300,s.B*0.3),hy:Math.max(300,s.L*0.3)};} // pedestal 반폭(mm)
 function octPtsR(cx,cy,hx,hy){const c=Math.min(hx,hy)*0.58;return [[cx-hx+c,cy-hy],[cx+hx-c,cy-hy],[cx+hx,cy-hy+c],[cx+hx,cy+hy-c],[cx+hx-c,cy+hy],[cx-hx+c,cy+hy],[cx-hx,cy+hy-c],[cx-hx,cy-hy+c]].map(p=>p.join(',')).join(' ');}
 function drawShapeAt(gg,shape,x,y,hx,hy,fill,strokeC,strokeW){
  if(shape==='cir'||shape==='ring'){ gg.appendChild(elx('ellipse',{cx:x,cy:y,rx:hx,ry:hy,fill,stroke:strokeC,'stroke-width':strokeW}));
@@ -233,7 +237,8 @@ function draw(){
  const xs=NODES.map(n=>n.x),ys=NODES.map(n=>n.y);
  let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
  let dx=(maxX-minX)||1,dy=(maxY-minY)||1;
- const maxHalfMM=Math.max(0,...NODES.map(n=>{const g=savedGroupOf(n.no);if(!g)return 0;const s=parseSize(g.size);return Math.max(s.B,s.L)/2;}),(parseSize(cur.size).B)/2*(cur.nodes.length?1:0));
+ const maxHalfMM=Math.max(0,...NODES.map(n=>{const g=savedGroupOf(n.no);if(!g)return 0;return isMat(g.type)?matOverhang(g.size):Math.max(parseSize(g.size).B,parseSize(g.size).L)/2;}),
+   (cur.nodes.length?(isMat(cur.type)?matOverhang(cur.size):parseSize(cur.size).B/2):0));
  let sc=Math.min((W-2*pad)/dx,(H-2*pad)/dy);
  const pad2=pad+maxHalfMM*sc*0.9; sc=Math.min((W-2*pad2)/dx,(H-2*pad2)/dy);
  const cx0=W/2-(minX+maxX)/2*sc, cy0=H/2+(minY+maxY)/2*sc;
@@ -247,6 +252,21 @@ function draw(){
  const pier=+$('pier').value;
  const pendingSet=new Set(cur.nodes);
  const curSz=parseSize(cur.size);
+ // ── Mat/Combined/Strip 타입: 그룹의 여러 노드를 감싸는 단일 기초(mat) 1개 ──
+ function drawMat(mem,size,shape,fillMat,strokeMat,dashed,label){
+   if(!mem.length)return;
+   const ovX=matOverhang(size), pedH=matPedHalf(size);
+   const nx=mem.map(m=>m.x), ny=mem.map(m=>m.y);
+   const x1=SX(Math.min(...nx)-ovX), x2=SX(Math.max(...nx)+ovX), y1=SY(Math.max(...ny)+ovX), y2=SY(Math.min(...ny)-ovX);
+   const at={x:x1,y:y1,width:x2-x1,height:y2-y1,fill:fillMat,stroke:strokeMat,'stroke-width':2.4,rx:3};
+   if(dashed)at['stroke-dasharray']='6 4';
+   const r=elx('rect',at); svg.appendChild(r);
+   if(label)svg.appendChild(txt(x1+4,y1+13,label,{fill:'#1d6f3a','font-size':11,'font-weight':700}));
+ }
+ GROUPS.forEach(gp=>{ if(!isMat(gp.type))return; const mem=gp.nodes.map(no=>NODES.find(n=>n.no===no)).filter(Boolean); if(!mem.length)return;
+   const isCur=gp.name===cur.name; drawMat(mem,gp.size,gp.shape,isCur?'#aeb9c2':'#dde2e7','#cf2b2b',false,gp.name+' ('+gp.type+')'); });
+ if(isMat(cur.type)&&cur.nodes.length&&!GROUPS.find(g=>g.name===cur.name&&isMat(g.type))){
+   const mem=cur.nodes.map(no=>NODES.find(n=>n.no===no)).filter(Boolean); drawMat(mem,cur.size,cur.shape,'none','#9aa3ac',true,cur.name+' (미저장)'); }
  NODES.forEach(n=>{
    const x=SX(n.x),y=SY(n.y),isPier=n.no===pier;
    const savedGrp=savedGroupOf(n.no);          // 저장된 그룹 (형상·크기 확정)
@@ -257,8 +277,15 @@ function draw(){
    const strokeC=isPier?'#2f6fb0':'#cf2b2b', strokeW=isPier?2.5:2;
    let off=8;
 
-   if(savedGrp){
-     // 저장된 그룹 → 그 그룹의 Foundation Shape · 실제 B×L 크기로 렌더
+   const inMat = savedGrp && isMat(savedGrp.type);
+   const pendMat = !savedGrp && pending && isMat(cur.type);
+   if(inMat || pendMat){
+     // Mat/Combined/Strip → 노드는 단일 기초 위의 pedestal(작은 사각형)로 표시
+     const ph=matPedHalf((savedGrp||cur).size); const hx=Math.max(5,ph.hx*sc), hy=Math.max(5,ph.hy*sc); off=hx;
+     gg.appendChild(elx('rect',{x:x-hx,y:y-hy,width:2*hx,height:2*hy,fill:'#eef1f3',stroke:isPier?'#2f6fb0':'#4a5a6a','stroke-width':isPier?2:1.3}));
+     gg.appendChild(elx('circle',{cx:x,cy:y,r:3,fill:'#f4c542',stroke:'#7a5a10','stroke-width':.8}));
+   } else if(savedGrp){
+     // Isolated 등 → 그룹 Foundation Shape · 실제 B×L 크기로 렌더
      const sz=parseSize(savedGrp.size), shape=savedGrp.shape||'rec';
      const hx=Math.max(7,(sz.B/2)*sc), hy=Math.max(7,(sz.L/2)*sc); off=hx;
      const fill=isCurGroup?'#9aa3ac':'#d7dde3';
@@ -269,7 +296,7 @@ function draw(){
      gg.appendChild(txt(x+off+4,y+25,sz.B+'×'+sz.L,{fill:'#6b7a88','font-size':9}));
    } else {
      // 미지정 node → 기초 형상 없이 node(점)로만 표시
-     if(pending){ // 현재 그룹에 지정했으나 아직 Save 전 → 실제 크기 점선 미리보기 (Save 시 형상 확정)
+     if(pending){ // Isolated 현재그룹 지정·미저장 → 실제 크기 점선 미리보기
        const hx=Math.max(7,(curSz.B/2)*sc), hy=Math.max(7,(curSz.L/2)*sc); off=hx;
        gg.appendChild(elx('rect',{x:x-hx,y:y-hy,width:2*hx,height:2*hy,fill:'none',stroke:'#9aa3ac','stroke-width':1.3,'stroke-dasharray':'4 3',rx:2}));
      }

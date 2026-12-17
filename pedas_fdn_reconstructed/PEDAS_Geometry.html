@@ -188,6 +188,10 @@ function loadGroups(){ try{const o=JSON.parse(localStorage.getItem('pedas_struct
 function groupOf(no){ return SGROUPS.find(g=>g.nodes&&g.nodes.includes(no)); }
 /* 실제 기초 크기 (mm) — 3D 바탕화면과 동일 규칙 */
 function parseSize(s){const m=(s||'2400 x 2400 x 600').split(/[x×*]/).map(v=>parseFloat(v));return {B:m[0]||2400,L:m[1]||m[0]||2400,H:m[2]||600};}
+const MATTYPES=['Mat','Combined','Strip'];
+function isMat(t){return MATTYPES.includes(t);}
+function matOverhang(size){return Math.max(600,parseSize(size).B/2);}
+function matPedHalf(size){const s=parseSize(size);return {hx:Math.max(300,s.B*0.3),hy:Math.max(300,s.L*0.3)};}
 /* 비정방형 팔각 꼭짓점 (반폭 hx,hy) */
 function octPtsR(cx,cy,hx,hy){const c=Math.min(hx,hy)*0.58;return [[cx-hx+c,cy-hy],[cx+hx-c,cy-hy],[cx+hx,cy-hy+c],[cx+hx,cy+hy-c],[cx+hx-c,cy+hy],[cx-hx+c,cy+hy],[cx-hx,cy+hy-c],[cx-hx,cy-hy+c]].map(p=>p.join(',')).join(' ');}
 
@@ -222,7 +226,7 @@ function draw(){
  let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
  let dx=(maxX-minX)||1, dy=(maxY-minY)||1;
  // 실제 기초 크기를 고려한 여백 보정 (경계 기초가 잘리지 않도록)
- const maxHalfMM=Math.max(0,...NODES.map(n=>{const g=groupOf(n.no);if(!g)return 0;const s=parseSize(g.size);return Math.max(s.B,s.L)/2;}));
+ const maxHalfMM=Math.max(0,...NODES.map(n=>{const g=groupOf(n.no);if(!g)return 0;return isMat(g.type)?matOverhang(g.size):Math.max(parseSize(g.size).B,parseSize(g.size).L)/2;}));
  let sc=Math.min((W-2*pad)/dx,(H-2*pad)/dy);
  const pad2=pad+maxHalfMM*sc*0.9; sc=Math.min((W-2*pad2)/dx,(H-2*pad2)/dy);
  // map: plan X → screen x (right), plan Y → screen y (UP, so invert)
@@ -248,14 +252,26 @@ function draw(){
    g.appendChild(el('line',{x1:xx,y1:ya,x2:xx,y2:yb,stroke:'#555','stroke-width':.8}));
    g.appendChild(txt(xx-4,(ya+yb)/2,Math.round(Math.abs(uy[i]-uy[i-1])),{fill:'#444','font-size':9,'text-anchor':'middle',transform:`rotate(-90 ${xx-4} ${(ya+yb)/2})`})); }
 
- // footings — 지정(그룹) 노드는 실제 B×L 크기·그룹 형상, 미지정 노드는 node(점)로만
+ // ── Mat/Combined/Strip 그룹: 여러 노드를 감싸는 단일 기초(mat) 1개 (Footing 정렬일 때) ──
+ if(footing) SGROUPS.forEach(gp=>{ if(!isMat(gp.type))return; const mem=(gp.nodes||[]).map(no=>NODES.find(n=>n.no===no)).filter(Boolean); if(!mem.length)return;
+   const ov=matOverhang(gp.size), nx=mem.map(m=>m.x), ny=mem.map(m=>m.y);
+   const x1=SX(Math.min(...nx)-ov), x2=SX(Math.max(...nx)+ov), y1=SY(Math.max(...ny)+ov), y2=SY(Math.min(...ny)-ov);
+   svg.appendChild(el('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:'#eef1f3',stroke:'#cf2b2b','stroke-width':2.4,rx:3}));
+   svg.appendChild(txt(x1+4,y1+13,gp.name+' ('+gp.type+')',{fill:'#1d6f3a','font-size':11,'font-weight':700})); });
+
+ // footings — Isolated 지정 노드는 실제 B×L 형상, Mat 노드는 pedestal, 미지정은 node(점)
  NODES.forEach(n=>{
    const x=SX(n.x), y=SY(n.y), sel=n.no===selNo, grp=groupOf(n.no);
    const gg=el('g',{style:'cursor:pointer'}); gg.addEventListener('click',()=>selectNode(n.no));
    const stroke=sel?'#e67e22':'#cf2b2b', sw=sel?2.5:2;
    const assigned = footing && grp;          // Footing 정렬 + 그룹 지정일 때만 기초 형상
+   const matNode = assigned && isMat(grp.type);
    let off=8;
-   if(assigned){
+   if(matNode){
+     // Mat → 단일 기초 위의 pedestal(작은 사각형)
+     const ph=matPedHalf(grp.size), hx=Math.max(5,ph.hx*sc), hy=Math.max(5,ph.hy*sc); off=hx;
+     gg.appendChild(el('rect',{x:x-hx,y:y-hy,width:2*hx,height:2*hy,fill:sel?'#ffe9e0':'#dfe5ea',stroke:sel?'#e67e22':'#4a5a6a','stroke-width':sel?2:1.3}));
+   } else if(assigned){
      const sz=parseSize(grp.size), shape=grp.shape||'rec';
      const hx=Math.max(7,(sz.B/2)*sc), hy=Math.max(7,(sz.L/2)*sc); off=hx;
      const fill=sel?'#ffe9e0':'#eaf0f5';
@@ -268,8 +284,8 @@ function draw(){
    }
    gg.appendChild(el('circle',{cx:x,cy:y,r:sel?5:4,fill:sel?'#e67e22':'#f4c542',stroke:'#7a5a10','stroke-width':1}));
    gg.appendChild(txt(x+off+4,y+3,n.no,{fill:'#333','font-size':10,'text-anchor':'start'}));
-   gg.appendChild(txt(x+off+4,y+14,grp?grp.name:(n.name||''),{fill:grp?'#1d6f3a':'#1d4e89','font-size':10,'font-weight':700,'text-anchor':'start'}));
-   if(assigned){ const sz=parseSize(grp.size); gg.appendChild(txt(x+off+4,y+25,sz.B+'×'+sz.L,{fill:'#6b7a88','font-size':9,'text-anchor':'start'})); }
+   gg.appendChild(txt(x+off+4,y+14,(grp&&!matNode)?grp.name:(matNode?'':(n.name||'')),{fill:grp?'#1d6f3a':'#1d4e89','font-size':10,'font-weight':700,'text-anchor':'start'}));
+   if(assigned&&!matNode){ const sz=parseSize(grp.size); gg.appendChild(txt(x+off+4,y+25,sz.B+'×'+sz.L,{fill:'#6b7a88','font-size':9,'text-anchor':'start'})); }
    svg.appendChild(gg);
  });
  drawAxis(svg,W,H);

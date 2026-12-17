@@ -1367,6 +1367,10 @@ function readLayout(){
 /* ===== 다중 기초: Geometry + Structure Group 연동 ===== */
 function parseSize(s){ const m=(s||'').split(/[x×*]/).map(v=>parseFloat(v));
  return {B:(m[0]||2400)/1000, L:(m[1]||m[0]||2400)/1000, H:(m[2]||600)/1000}; }
+const MATTYPES=['Mat','Combined','Strip'];
+function isMat(t){return MATTYPES.includes(t);}
+function matOverhangM(s){return Math.max(600,(parseSize(s).B*1000)/2)/1000;}       // 내민 길이(m)
+function matPedM(s){const z=parseSize(s);return {B:Math.max(0.6,z.B*0.6),L:Math.max(0.6,z.L*0.6)};} // pedestal 폭(m)
 function readFoundations(){
  let geo=null,sg=null; try{geo=JSON.parse(localStorage.getItem('pedas_geometry'));}catch(e){} try{sg=JSON.parse(localStorage.getItem('pedas_struct_groups'));}catch(e){}
  if(!geo||!geo.nodes||!geo.nodes.length) return null;
@@ -1374,9 +1378,17 @@ function readFoundations(){
  const xm=geo.nodes.map(n=>n.x/1000), zm=geo.nodes.map(n=>-n.y/1000);
  const cx=(Math.min(...xm)+Math.max(...xm))/2, cz=(Math.min(...zm)+Math.max(...zm))/2;
  const items=geo.nodes.map(n=>{const g=gof(n.no),sz=parseSize(g&&g.size);
-   return {x:n.x/1000-cx, z:-n.y/1000-cz, B:sz.B,L:sz.L,H:sz.H, shape:g?(g.shape||'rec'):'rec', pile:!!(g&&g.pile), assigned:!!g, name:g?g.name:(n.name||('N'+n.no))};});
+   const base={x:n.x/1000-cx, z:-n.y/1000-cz, name:g?g.name:(n.name||('N'+n.no))};
+   if(g&&isMat(g.type)) return {...base, kind:'matped', ped:matPedM(g.size), pile:!!g.pile, H:sz.H, assigned:true};
+   if(g) return {...base, kind:'iso', B:sz.B,L:sz.L,H:sz.H, shape:g.shape||'rec', pile:!!g.pile, assigned:true};
+   return {...base, kind:'node', assigned:false};});
+ // Mat/Combined/Strip 그룹 → 여러 노드를 감싸는 단일 슬래브 1개
+ const mats=groups.filter(g=>isMat(g.type)).map(g=>{ const mem=g.nodes.map(no=>geo.nodes.find(n=>n.no===no)).filter(Boolean); if(!mem.length)return null;
+   const nxs=mem.map(m=>m.x/1000-cx), nzs=mem.map(m=>-m.y/1000-cz), ov=matOverhangM(g.size), sz=parseSize(g.size);
+   const x1=Math.min(...nxs)-ov,x2=Math.max(...nxs)+ov,z1=Math.min(...nzs)-ov,z2=Math.max(...nzs)+ov;
+   return {cx:(x1+x2)/2, cz:(z1+z2)/2, B:x2-x1, L:z2-z1, H:sz.H, pile:!!g.pile, name:g.name};}).filter(Boolean);
  const span=Math.max(Math.max(...xm)-Math.min(...xm), Math.max(...zm)-Math.min(...zm), 4);
- return {items, structure:geo.structure||'', count:items.length, assignedCount:items.filter(i=>i.assigned).length, span};
+ return {items, mats, structure:geo.structure||'', count:items.length, assignedCount:items.filter(i=>i.assigned).length, span};
 }
 function slabOutline(shape,B,L){ const hx=B/2,hy=L/2;
  if(shape==='cir'||shape==='ring'){const p=[];for(let i=0;i<40;i++){const a=i/40*2*Math.PI;p.push([hx*Math.cos(a),hy*Math.sin(a)]);}return p;}
@@ -1396,6 +1408,23 @@ function addFoundation(g,f){
  if(f.pile){const len=Math.max(3,f.H*4);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{
    const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,len,12),new THREE.MeshStandardMaterial({color:0x6b7f74,roughness:.95}));
    c.position.set(f.x+a*f.B*0.32,-f.H-len/2,f.z+b*f.L*0.32); g.add(c);});}
+}
+/* Mat/Combined/Strip → 여러 노드를 감싸는 단일 슬래브 */
+function addMat(g,m){
+ const geo=new THREE.BoxGeometry(m.B,m.H,m.L); geo.translate(0,-m.H/2,0);
+ const slab=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xbcd0c6,roughness:.95,metalness:.02}));
+ slab.position.set(m.cx,0,m.cz); g.add(slab);
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x5a6b7a})); ed.position.set(m.cx,0,m.cz); g.add(ed);
+ if(m.pile){const len=Math.max(3,m.H*4);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{
+   const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,len,12),new THREE.MeshStandardMaterial({color:0x6b7f74,roughness:.95}));
+   c.position.set(m.cx+a*m.B*0.42,-m.H-len/2,m.cz+b*m.L*0.42); g.add(c);});}
+}
+/* Mat 위 각 노드의 pedestal(기둥) */
+function addPedestal(g,f){
+ const ph=Math.max(0.7,f.H*1.4);
+ const ped=new THREE.Mesh(new THREE.BoxGeometry(f.ped.B,ph,f.ped.L),new THREE.MeshStandardMaterial({color:0x7f93a6,roughness:.9}));
+ ped.position.set(f.x,ph/2,f.z); g.add(ped);
+ g.add(new THREE.LineSegments(new THREE.EdgesGeometry(ped.geometry),new THREE.LineBasicMaterial({color:0x33465a})).translateX(f.x).translateY(ph/2).translateZ(f.z));
 }
 /* 미지정 노드 → 기초 없이 node(점) 마커로만 표시 */
 function addNodeMarker(g,f){
@@ -1427,7 +1456,8 @@ function home3D(){
  /* ① Geometry 노드 + Structure Group 지정 형상 → 다중 기초 */
  const FS=readFoundations();
  if(FS && FS.items.length){
-   FS.items.forEach(f=> f.assigned ? addFoundation(g,f) : addNodeMarker(g,f));
+   (FS.mats||[]).forEach(m=>addMat(g,m));   // Mat/Combined/Strip 단일 슬래브 먼저
+   FS.items.forEach(f=> f.kind==='iso' ? addFoundation(g,f) : f.kind==='matped' ? addPedestal(g,f) : addNodeMarker(g,f));
    const gh=new THREE.GridHelper(Math.max(FS.span*1.5,6),20,0x32516b,0x24405a); gh.position.y=-0.65; g.add(gh);
    const R=Math.max(FS.span,4); cam.position.set(R*0.85,R*0.8,R*1.15); ctr.target.set(0,0,0); ctr.update();
    if(note) note.textContent=(FS.structure?('Structure '+FS.structure+' · '):'')+'기초 '+FS.count+'개'
