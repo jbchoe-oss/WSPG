@@ -30,9 +30,9 @@
  .lists{display:flex;gap:6px;align-items:stretch}
  .lcol{flex:1;display:flex;flex-direction:column}
  .lcol .cap{font-size:10.5px;color:#466;margin-bottom:3px;text-align:center}
- .lbox{border:1px solid var(--line);background:#fff;height:150px;overflow:auto;border-radius:3px}
- .lbox .it{padding:3px 8px;cursor:pointer;border-bottom:1px solid #f0f3f6;font-size:12px}
- .lbox .it:hover{background:#eef5fd}.lbox .it.on{background:var(--sel)}
+ .lsel{border:1px solid var(--line);background:#fff;height:150px;border-radius:3px;font-size:12px;padding:2px;width:100%}
+ .lsel option{padding:2px 7px;border-radius:2px}
+ .lsel option:checked{background:var(--sel) linear-gradient(0deg,var(--sel),var(--sel));color:#143}
  .mid{display:flex;flex-direction:column;justify-content:center;gap:6px;align-items:center}
  .mbtn{width:34px;height:26px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:4px;cursor:pointer;font-weight:700}
  .mbtn:hover{background:#fff;border-color:#6f93ba}
@@ -59,7 +59,7 @@
    <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span></div>
 
  <div class="topbar">
-   <label>Structure</label><input id="struct" type="text" value="S1308" style="width:140px">
+   <label>Structure</label><input id="struct" type="text" value="S1308" style="width:140px;background:#eef3f8;color:#334;cursor:not-allowed" readonly title="Geometry 창에서 입력됩니다 (읽기전용)">
    <label>Group</label><select id="gsel" style="width:170px" onchange="loadGroup(this.value)"></select>
    <span class="type" id="typeLbl">- Type : Isolated</span>
    <label>Pier</label><select id="pier" style="width:150px" onchange="draw()"></select>
@@ -69,15 +69,16 @@
    <div class="side">
      <div class="sect">
        <div class="h">Group Description</div>
-       <div class="frow"><label>Group name</label><input id="gname" type="text" value="NEWFDN"></div>
+       <div class="frow"><label>Group name</label><input id="gname" type="text" value="NewFdn" placeholder="NewFdn"></div>
        <div class="frow"><label>Group type</label>
          <select id="gtype" onchange="onType()">
            <option>Isolated</option><option>Combined</option><option>Strip</option><option>Mat</option><option>Pile Cap</option></select></div>
        <div class="frow"><label>Foundation Shape</label>
-         <select id="gshape" onchange="draw()">
+         <select id="gshape" onchange="onShape()">
            <option value="rec">Rectangular</option><option value="oct">Octagonal</option><option value="cir">Circular</option>
            <option value="ring">Ringwall</option><option value="tie">Tiegirder</option><option value="user">User Shape</option></select></div>
-       <label class="chk"><input type="checkbox" id="block"> Block foundation</label>
+       <label class="chk" id="blockRow"><input type="checkbox" id="block"> Block foundation
+         <span id="blockNote" style="color:#9aa8b6;font-size:10px">(Rec/Oct 전용)</span></label>
      </div>
 
      <div class="sect">
@@ -88,25 +89,29 @@
          <label><input type="radio" name="size" value="diff" onchange="onSizeMode()">Different size (Each foundation)</label></div>
        <div class="rad"><label><input type="radio" name="size" value="same" checked onchange="onSizeMode()">Same size</label>
          <select id="sizeN" style="width:70px;display:inline-block" onchange="draw()"><option>1</option><option>2</option><option>3</option></select></div>
-       <div class="frow" id="sizeRow"><label>Size B×L×H</label>
+       <div class="frow" id="sizeRow"><label>Default size B×L×H</label>
          <input id="gsize" type="text" value="2400 x 2400 x 600" style="flex:1"></div>
-       <div class="frow"><label>Rebar set</label><input id="grebar" type="text" value="D22@150 (공통)" style="flex:1"></div>
-       <div class="sub" style="color:var(--mut);font-size:11px">Same size 그룹: 동일 B×L×H·동일 철근으로 묶어 1회 해석·설계 → 그룹 전체에 적용</div>
+       <div class="frow"><label>Soil Height</label>
+         <input id="gsoilh" type="number" value="800" style="width:92px"> <span style="color:#466">mm</span></div>
+       <div class="sub" style="color:var(--mut);font-size:11px">Same size 그룹: 동일 B×L×H로 묶어 1회 해석·설계 → 그룹 전체에 적용 · 철근(Rebar)은 별도 창에서 입력</div>
      </div>
 
      <div class="sect">
        <div class="h">Assigned Nodes</div>
        <div class="lists">
-         <div class="lcol"><div class="cap">Using node list</div><div class="lbox" id="using"></div></div>
+         <div class="lcol"><div class="cap">Using node list</div>
+           <select id="using" class="lsel" multiple size="8"></select></div>
          <div class="mid">
-           <button class="mbtn" title="그룹에 추가 (INSERT)" onclick="moveSel('add')">&lt;</button>
+           <button class="mbtn" title="선택 노드를 그룹에 추가 (INSERT)" onclick="moveSel('add')">&lt;</button>
            <span class="vlabel">INSERT</span>
-           <button class="mbtn" title="그룹에서 제거 (REMOVE)" onclick="moveSel('rem')">&gt;</button>
+           <button class="mbtn" title="선택 노드를 그룹에서 제거 (REMOVE)" onclick="moveSel('rem')">&gt;</button>
            <span class="vlabel">REMOVE</span>
          </div>
-         <div class="lcol"><div class="cap">Assigned node list</div><div class="lbox" id="assigned"></div></div>
+         <div class="lcol"><div class="cap">Assigned node list</div>
+           <select id="assigned" class="lsel" multiple size="8"></select></div>
        </div>
-       <div class="btnrow full" style="margin-top:8px"><button class="btn" onclick="assignAll()">전체 지정 (Assign all to this group)</button></div>
+       <div class="sub" style="color:var(--mut);font-size:10.5px;margin-top:5px">리스트에서 마우스로 드래그(또는 Ctrl/Shift)하여 여러 노드 선택 → &lt; 추가 · 우측 평면도의 노드를 직접 클릭해도 추가/제거됩니다</div>
+       <div class="btnrow full" style="margin-top:6px"><button class="btn" onclick="assignAll()">전체 지정 (Assign all to this group)</button></div>
      </div>
 
      <div class="sect">
@@ -129,9 +134,10 @@
 
    <div class="draw">
      <svg id="plan" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid meet"></svg>
-     <div class="legend"><span class="sw" style="background:#9aa3ac"></span>현재 그룹 지정 노드<br>
-       <span class="sw" style="background:#fff"></span>미지정 / 타 그룹<br>
-       <span class="sw" style="background:#fff;border-color:#2f6fb0;border-width:2px"></span>Pier 미리보기</div>
+     <div class="legend"><span class="sw" style="background:#9aa3ac"></span>현재 그룹(저장) — 지정 형상<br>
+       <span class="sw" style="background:#d7dde3"></span>타 그룹(저장) — 지정 형상<br>
+       <span class="sw" style="background:#f4c542;border-radius:50%;border-color:#7a5a10"></span>미지정 node (점만 표시)<br>
+       <span class="sw" style="background:#fff;border-color:#9aa3ac;border-style:dashed"></span>지정·미저장 (Save 시 형상 확정)</div>
      <div class="cnt" id="cnt">Group : 0 nodes</div>
      <div class="hint">Using/Assigned 리스트 또는 평면도 노드를 클릭해 선택 → &lt; 추가 / &gt; 제거</div>
    </div>
@@ -142,60 +148,69 @@
 <script>
 const $=id=>document.getElementById(id);
 let NODES=[];                 // from pedas_geometry
-let GROUPS=[];                // {name,type,shape,pile,sameSize,sizeN,size,rebar,block,nodes:[no,...]}
-let cur={name:'NEWFDN',type:'Isolated',shape:'rec',pile:false,sameSize:true,sizeN:'1',size:'2400 x 2400 x 600',rebar:'D22@150 (공통)',block:false,nodes:[]};
-let selUsing=null, selAssigned=null;
+let GROUPS=[];                // {name,type,shape,pile,sameSize,sizeN,size,soilh,block,nodes:[no,...]}
+const DEF=()=>({name:'NewFdn',type:'Isolated',shape:'rec',pile:false,sameSize:true,sizeN:'1',size:'2400 x 2400 x 600',soilh:800,block:false,nodes:[]});
+let cur=DEF();
 
 /* ===== load nodes/groups ===== */
-function loadNodes(){ try{const o=JSON.parse(localStorage.getItem('pedas_geometry')); NODES=(o&&o.nodes)?o.nodes:[];}catch(e){NODES=[];} }
-function loadGroups(){ try{const o=JSON.parse(localStorage.getItem('pedas_struct_groups')); GROUPS=(o&&o.groups)?o.groups:[]; if(o&&o.structure)$('struct').value=o.structure;}catch(e){GROUPS=[];} }
-function reloadNodes(){loadNodes();refreshLists();draw();populatePier();toast('Geometry 노드 '+NODES.length+'개 반영');}
+function loadNodes(){ try{const o=JSON.parse(localStorage.getItem('pedas_geometry')); NODES=(o&&o.nodes)?o.nodes:[]; if(o&&o.structure)$('struct').value=o.structure;}catch(e){NODES=[];} }
+function loadGroups(){ try{const o=JSON.parse(localStorage.getItem('pedas_struct_groups')); GROUPS=(o&&o.groups)?o.groups:[];}catch(e){GROUPS=[];} }
+function reloadNodes(){loadNodes();refreshLists();draw();populatePier();toast('Geometry 반영: '+($('struct').value)+' · 노드 '+NODES.length+'개');}
 
 /* ===== group CRUD ===== */
 function groupSelect(){ const s=$('gsel'); s.innerHTML=GROUPS.map(g=>`<option>${g.name}</option>`).join('')||'<option>(none)</option>';
  if(GROUPS.find(g=>g.name===cur.name))s.value=cur.name; }
-function readForm(){ cur.name=$('gname').value.trim()||'GROUP'; cur.type=$('gtype').value; cur.shape=$('gshape').value;
+function readForm(){ cur.name=$('gname').value.trim()||'NewFdn'; cur.type=$('gtype').value; cur.shape=$('gshape').value;
  cur.pile=(document.querySelector('input[name="pile"]:checked')||{}).value==='pile';
  cur.sameSize=(document.querySelector('input[name="size"]:checked')||{}).value==='same';
- cur.sizeN=$('sizeN').value; cur.size=$('gsize').value; cur.rebar=$('grebar').value; cur.block=$('block').checked; }
-function writeForm(){ $('gname').value=cur.name; $('gtype').value=cur.type; $('gshape').value=cur.shape||'rec';
+ cur.sizeN=$('sizeN').value; cur.size=$('gsize').value; cur.soilh=+$('gsoilh').value||0;
+ cur.block=blockAllowed()?$('block').checked:false; }
+function writeForm(){ $('gname').value=cur.name||'NewFdn'; $('gtype').value=cur.type; $('gshape').value=cur.shape||'rec';
  (document.querySelector(`input[name="pile"][value="${cur.pile?'pile':'non'}"]`)||{}).checked=true;
  (document.querySelector(`input[name="size"][value="${cur.sameSize?'same':'diff'}"]`)||{}).checked=true;
- $('sizeN').value=cur.sizeN||'1'; $('gsize').value=cur.size||''; $('grebar').value=cur.rebar||''; $('block').checked=!!cur.block;
- onType(); onSizeMode(); }
-function newGroup(){ cur={name:nextName(),type:'Isolated',shape:'rec',pile:false,sameSize:true,sizeN:'1',size:'2400 x 2400 x 600',rebar:'D22@150 (공통)',block:false,nodes:[]};
- selUsing=selAssigned=null; writeForm(); refreshLists(); draw(); }
-function nextName(){let i=1;while(GROUPS.find(g=>g.name==='G'+i))i++;return 'G'+i;}
-function saveGroup(){ readForm(); const i=GROUPS.findIndex(g=>g.name===cur.name);
+ $('sizeN').value=cur.sizeN||'1'; $('gsize').value=cur.size||''; $('gsoilh').value=cur.soilh!=null?cur.soilh:800; $('block').checked=!!cur.block;
+ onType(); onSizeMode(); onShape(); }
+function newGroup(){ cur=DEF(); cur.name=nextName(); writeForm(); refreshLists(); draw();
+ toast('새 그룹 생성 — 이름·Type·Shape 지정 후 노드 지정, Save'); }
+function nextName(){ if(!GROUPS.find(g=>g.name==='NewFdn'))return 'NewFdn'; let i=2; while(GROUPS.find(g=>g.name==='NewFdn'+i))i++; return 'NewFdn'+i; }
+function saveGroup(){ readForm(); if(!cur.name)cur.name='NewFdn'; const i=GROUPS.findIndex(g=>g.name===cur.name);
  const copy=JSON.parse(JSON.stringify(cur)); if(i>=0)GROUPS[i]=copy; else GROUPS.push(copy);
- persist(); groupSelect(); $('gsel').value=cur.name; toast('✓ Group "'+cur.name+'" 저장 ('+cur.nodes.length+' nodes)'); }
+ persist(); groupSelect(); $('gsel').value=cur.name; draw(); /* Save 시 Assigned 노드 기초형상 반영 */
+ toast('✓ Group "'+cur.name+'" 저장 ('+cur.nodes.length+' nodes) — 지정노드 형상 '+SHAPE_NAME(cur.shape)+' 적용'); }
 function saveAsGroup(){ const nm=prompt('새 그룹 이름:',cur.name+'_copy'); if(!nm)return; cur.name=nm.trim(); $('gname').value=cur.name; saveGroup(); }
 function delGroup(){ const nm=$('gsel').value; if(!confirm('그룹 "'+nm+'" 삭제?'))return;
- GROUPS=GROUPS.filter(g=>g.name!==nm); persist(); if(GROUPS.length)loadGroup(GROUPS[0].name); else newGroup(); groupSelect(); toast('삭제됨'); }
+ GROUPS=GROUPS.filter(g=>g.name!==nm); persist(); if(GROUPS.length)loadGroup(GROUPS[0].name); else newGroup(); groupSelect(); draw(); toast('삭제됨'); }
 function loadGroup(nm){ const g=GROUPS.find(x=>x.name===nm); if(!g){newGroup();return;} cur=JSON.parse(JSON.stringify(g));
- selUsing=selAssigned=null; writeForm(); refreshLists(); draw(); groupSelect(); }
+ writeForm(); refreshLists(); draw(); groupSelect(); }
 
 /* ===== node assignment ===== */
 function assignedElsewhere(no){ return GROUPS.some(g=>g.name!==cur.name && g.nodes.includes(no)); }
+function savedGroupOf(no){ return GROUPS.find(g=>g.nodes.includes(no)); }   // 저장된 그룹 기준 (형상 결정)
 function refreshLists(){
  const used=new Set(cur.nodes);
- const using=NODES.filter(n=>!used.has(n.no));
- $('using').innerHTML=using.map(n=>itemHTML(n,selUsing)).join('')||'<div class="it" style="color:#aaa">(없음)</div>';
- $('assigned').innerHTML=cur.nodes.map(no=>{const n=NODES.find(x=>x.no===no)||{no,name:''};return itemHTML(n,selAssigned);}).join('')||'<div class="it" style="color:#aaa">(없음)</div>';
- $('using').querySelectorAll('.it[data-no]').forEach(e=>e.onclick=()=>{selUsing=+e.dataset.no;selAssigned=null;refreshLists();draw();});
- $('assigned').querySelectorAll('.it[data-no]').forEach(e=>e.onclick=()=>{selAssigned=+e.dataset.no;selUsing=null;refreshLists();draw();});
+ const opt=(n)=>{ const other=assignedElsewhere(n.no);
+   return `<option value="${n.no}">${n.no}${n.name?(' ('+n.name+')'):''}${other?'  · 타그룹':''}</option>`; };
+ $('using').innerHTML=NODES.filter(n=>!used.has(n.no)).map(opt).join('');
+ $('assigned').innerHTML=cur.nodes.map(no=>{const n=NODES.find(x=>x.no===no)||{no,name:''};return opt(n);}).join('');
  $('cnt').textContent='Group : '+cur.nodes.length+' nodes';
 }
-function itemHTML(n,sel){ const other=assignedElsewhere(n.no); const on=n.no===sel?' on':'';
- return `<div class="it${on}" data-no="${n.no}">${n.no}${n.name?(' ('+n.name+')'):''}${other?' · <span style="color:#b07; font-size:10px">타그룹</span>':''}</div>`; }
-function moveSel(dir){ if(dir==='add'){ if(selUsing==null){toast('Using 목록에서 노드를 선택하세요');return;}
-   if(!cur.nodes.includes(selUsing))cur.nodes.push(selUsing); cur.nodes.sort((a,b)=>a-b); selUsing=null; }
- else { if(selAssigned==null){toast('Assigned 목록에서 노드를 선택하세요');return;} cur.nodes=cur.nodes.filter(x=>x!==selAssigned); selAssigned=null; }
+function selectedVals(sel){ return [...$(sel).selectedOptions].map(o=>+o.value); }
+function moveSel(dir){
+ if(dir==='add'){ const v=selectedVals('using'); if(!v.length){toast('Using 목록에서 노드를 선택(드래그/Ctrl)하세요');return;}
+   v.forEach(no=>{ if(!cur.nodes.includes(no))cur.nodes.push(no); }); cur.nodes.sort((a,b)=>a-b); }
+ else { const v=selectedVals('assigned'); if(!v.length){toast('Assigned 목록에서 노드를 선택하세요');return;}
+   cur.nodes=cur.nodes.filter(x=>!v.includes(x)); }
  refreshLists(); draw(); }
+function togglePlanNode(no){ const i=cur.nodes.indexOf(no); if(i>=0)cur.nodes.splice(i,1); else cur.nodes.push(no);
+ cur.nodes.sort((a,b)=>a-b); refreshLists(); draw(); }
 function assignAll(){ cur.nodes=NODES.map(n=>n.no); refreshLists(); draw(); toast('전체 '+cur.nodes.length+'개 노드를 이 그룹에 지정'); }
 
 /* ===== dynamic UI ===== */
+const SHAPE_NAME=s=>({rec:'Rectangular',oct:'Octagonal',cir:'Circular',ring:'Ringwall',tie:'Tiegirder',user:'User'}[s]||s);
 function onType(){ $('typeLbl').textContent='- Type : '+$('gtype').value; }
+function blockAllowed(){ return ['rec','oct'].includes($('gshape').value); }
+function onShape(){ const ok=blockAllowed(); const b=$('block'); b.disabled=!ok; if(!ok)b.checked=false;
+ $('blockRow').style.opacity=ok?1:.5; $('blockNote').textContent=ok?'(Rec/Oct 전용)':'(Rec/Oct에서만 선택 가능)'; draw(); }
 function onSizeMode(){ const same=(document.querySelector('input[name="size"]:checked')||{}).value==='same';
  $('sizeN').disabled=!same; $('sizeRow').style.opacity=same?1:.5; draw(); }
 function populatePier(){ $('pier').innerHTML=NODES.map((n,i)=>`<option value="${n.no}">${n.no} (${n.name||('F'+(i+1))})</option>`).join('')||'<option>(none)</option>'; }
@@ -223,21 +238,36 @@ function draw(){
  uy.forEach((y,i)=>{svg.appendChild(elx('line',{x1:pad-18,y1:SY(y),x2:W-pad+18,y2:SY(y),stroke:'#6b4ea8','stroke-width':1,'stroke-dasharray':'7 3 2 3'}));
    svg.appendChild(elx('circle',{cx:pad-34,cy:SY(y),r:11,fill:'#fff',stroke:'#2f5c8a'}));svg.appendChild(txt(pad-34,SY(y)+4,String(i+1).padStart(2,'0'),{fill:'#2f5c8a','font-size':10,'text-anchor':'middle'}));});
  const pier=+$('pier').value;
- const assignedSet=new Set(cur.nodes);
+ const pendingSet=new Set(cur.nodes);
  const fsz=Math.max(22,Math.min(50,sc*1900));
  NODES.forEach(n=>{
-   const x=SX(n.x),y=SY(n.y),inGrp=assignedSet.has(n.no),other=assignedElsewhere(n.no),isPier=n.no===pier;
-   const gg=elx('g',{style:'cursor:pointer'}); gg.addEventListener('click',()=>{ if(inGrp){selAssigned=n.no;selUsing=null;} else {selUsing=n.no;selAssigned=null;} refreshLists(); draw(); });
-   const fill=inGrp?'#9aa3ac':(other?'#eef1f3':'#fff');
-   const oct=footOutlinePts(cur.shape,x,y,fsz);
-   if(cur.shape==='cir'||cur.shape==='ring'){ gg.appendChild(elx('circle',{cx:x,cy:y,r:fsz/2,fill,stroke:isPier?'#2f6fb0':'#cf2b2b','stroke-width':isPier?2.5:2}));
-     if(cur.shape==='ring')gg.appendChild(elx('circle',{cx:x,cy:y,r:fsz*0.28,fill:'#fff',stroke:'#4a5a6a','stroke-width':1})); }
-   else if(oct){ gg.appendChild(elx('polygon',{points:oct.map(p=>p.join(',')).join(' '),fill,stroke:isPier?'#2f6fb0':'#cf2b2b','stroke-width':isPier?2.5:2})); }
-   else { gg.appendChild(elx('rect',{x:x-fsz/2,y:y-fsz/2,width:fsz,height:fsz,fill,stroke:isPier?'#2f6fb0':'#cf2b2b','stroke-width':isPier?2.5:2,rx:2})); }
-   gg.appendChild(elx('rect',{x:x-fsz*0.16,y:y-fsz*0.16,width:fsz*0.32,height:fsz*0.32,fill:'none',stroke:'#4a5a6a','stroke-width':1}));
-   if(cur.pile){ [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>gg.appendChild(elx('circle',{cx:x+a*fsz*0.3,cy:y+b*fsz*0.3,r:3.2,fill:'#f4c542',stroke:'#7a5a10','stroke-width':.8}))); }
+   const x=SX(n.x),y=SY(n.y),isPier=n.no===pier;
+   const savedGrp=savedGroupOf(n.no);          // 저장된 그룹 (형상 확정)
+   const pending=pendingSet.has(n.no);          // 현재 편집 그룹에 지정됨 (미저장 가능)
+   const isCurGroup=savedGrp&&savedGrp.name===cur.name;
+   const gg=elx('g',{style:'cursor:pointer'});
+   gg.addEventListener('click',()=>togglePlanNode(n.no));   // 평면도 클릭으로 Assigned 추가/제거
+   const strokeC=isPier?'#2f6fb0':'#cf2b2b', strokeW=isPier?2.5:2;
+
+   if(savedGrp){
+     // 저장된 그룹 → 그 그룹의 Foundation Shape으로 렌더
+     const shape=savedGrp.shape||'rec';
+     const fill=isCurGroup?'#9aa3ac':'#d7dde3';
+     if(shape==='cir'||shape==='ring'){ gg.appendChild(elx('circle',{cx:x,cy:y,r:fsz/2,fill,stroke:strokeC,'stroke-width':strokeW}));
+       if(shape==='ring')gg.appendChild(elx('circle',{cx:x,cy:y,r:fsz*0.28,fill:'#fff',stroke:'#4a5a6a','stroke-width':1})); }
+     else if(shape==='oct'){ const o=footOutlinePts('oct',x,y,fsz); gg.appendChild(elx('polygon',{points:o.map(p=>p.join(',')).join(' '),fill,stroke:strokeC,'stroke-width':strokeW})); }
+     else { gg.appendChild(elx('rect',{x:x-fsz/2,y:y-fsz/2,width:fsz,height:fsz,fill,stroke:strokeC,'stroke-width':strokeW,rx:2})); }
+     gg.appendChild(elx('rect',{x:x-fsz*0.16,y:y-fsz*0.16,width:fsz*0.32,height:fsz*0.32,fill:'none',stroke:'#4a5a6a','stroke-width':1}));
+     if(savedGrp.pile){ [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>gg.appendChild(elx('circle',{cx:x+a*fsz*0.3,cy:y+b*fsz*0.3,r:3.2,fill:'#f4c542',stroke:'#7a5a10','stroke-width':.8}))); }
+     gg.appendChild(txt(x+fsz*0.5+3,y+fsz*0.5+6,savedGrp.name,{fill:'#1d4e89','font-size':9.5,'font-weight':700}));
+   } else {
+     // 미지정 node → 기초 형상 없이 node(점)로만 표시
+     if(pending){ // 현재 그룹에 지정했으나 아직 Save 전 → 점선 미리보기 (Save 시 형상 확정)
+       gg.appendChild(elx('rect',{x:x-fsz*0.42,y:y-fsz*0.42,width:fsz*0.84,height:fsz*0.84,fill:'none',stroke:'#9aa3ac','stroke-width':1.3,'stroke-dasharray':'4 3',rx:2}));
+     }
+     gg.appendChild(elx('circle',{cx:x,cy:y,r:isPier?6:5,fill:'#f4c542',stroke:isPier?'#2f6fb0':'#7a5a10','stroke-width':isPier?2:1.2}));
+   }
    gg.appendChild(txt(x+fsz*0.5+3,y+3,n.no,{fill:'#333','font-size':10}));
-   gg.appendChild(txt(x+fsz*0.5+3,y+fsz*0.5+6,n.name||'',{fill:'#1d4e89','font-size':10,'font-weight':700}));
    svg.appendChild(gg);
  });
 }

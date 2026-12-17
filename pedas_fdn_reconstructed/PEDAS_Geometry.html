@@ -77,10 +77,17 @@
 
  <div class="body">
    <div class="side">
-     <div class="top"><b>Units : mm</b>
-       <div class="rad"><span style="color:#466">Sort</span>
-         <label><input type="radio" name="sort" value="footing" checked onchange="draw()">Footing</label>
-         <label><input type="radio" name="sort" value="node" onchange="draw()">Node</label></div>
+     <div class="top" style="flex-direction:column;align-items:stretch;gap:6px">
+       <div style="display:flex;align-items:center;gap:8px">
+         <b style="min-width:66px">Structure</b>
+         <input id="struct" type="text" value="S1308" style="flex:1;height:24px;border:1px solid var(--line);border-radius:3px;padding:2px 6px" onchange="saveGeom(true)">
+       </div>
+       <div style="display:flex;align-items:center;gap:14px">
+         <b>Units : mm</b>
+         <div class="rad"><span style="color:#466">Sort</span>
+           <label><input type="radio" name="sort" value="footing" checked onchange="draw()">Footing</label>
+           <label><input type="radio" name="sort" value="node" onchange="draw()">Node</label></div>
+       </div>
      </div>
      <div class="tblwrap">
        <table class="nd"><thead><tr>
@@ -371,10 +378,11 @@ function persistLoads(res, wantLoads, wantComb){
 /* ===== persistence ===== */
 function saveGeom(silent){
  const sort=(document.querySelector('input[name="sort"]:checked')||{}).value;
- localStorage.setItem('pedas_geometry',JSON.stringify({units:'mm',sort,nodes:NODES,asOf:new Date().toISOString()}));
- if(!silent)toast('✓ Geometry 저장됨 ('+NODES.length+' nodes) — Structure Group 에서 사용');
+ const structure=($('struct').value||'').trim()||'S0000';
+ localStorage.setItem('pedas_geometry',JSON.stringify({units:'mm',structure,sort,nodes:NODES,asOf:new Date().toISOString()}));
+ if(!silent)toast('✓ Geometry 저장됨 ('+NODES.length+' nodes, '+structure+') — Structure Group 에서 사용');
 }
-function restore(){ try{const o=JSON.parse(localStorage.getItem('pedas_geometry')); if(o&&o.nodes){NODES=o.nodes;return true;}}catch(e){} return false; }
+function restore(){ try{const o=JSON.parse(localStorage.getItem('pedas_geometry')); if(o){ if(o.structure)$('struct').value=o.structure; if(o.nodes){NODES=o.nodes;return true;} }}catch(e){} return false; }
 function loadExample(){
  NODES=[{no:1,name:'F1',x:350,y:0,z:300},{no:2,name:'F2',x:4000,y:0,z:300},
    {no:9,name:'F4',x:350,y:-8000,z:300},{no:11,name:'F2',x:4000,y:-5000,z:300},
