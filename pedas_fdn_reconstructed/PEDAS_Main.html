@@ -1397,6 +1397,29 @@ function readFoundations(){
  const span=Math.max(Math.max(...xm)-Math.min(...xm), Math.max(...zm)-Math.min(...zm), 4);
  return {items, mats, ties, structure:geo.structure||'', count:items.length, assignedCount:items.filter(i=>i.assigned).length, span};
 }
+/* ===== 3D 재질·환경 (Eyeshot급 콘크리트 룩 — 환경광 IBL + 콘크리트 질감) ===== */
+const _ei=0.75;
+const MAT3D={
+ concrete:()=>new THREE.MeshStandardMaterial({color:0xb3afa4,roughness:.85,metalness:.0,envMapIntensity:_ei}),
+ matslab:()=>new THREE.MeshStandardMaterial({color:0xbab6ab,roughness:.84,metalness:.0,envMapIntensity:_ei}),
+ pedestal:()=>new THREE.MeshStandardMaterial({color:0xa6a196,roughness:.8,metalness:.0,envMapIntensity:_ei}),
+ tie:()=>new THREE.MeshStandardMaterial({color:0xafaba0,roughness:.84,metalness:.0,envMapIntensity:_ei}),
+ pile:()=>new THREE.MeshStandardMaterial({color:0x767b80,roughness:.5,metalness:.45,envMapIntensity:.9})
+};
+const EDGE=0x6b7682;
+function setShadow(o){ o.castShadow=true; o.receiveShadow=true; return o; }
+/* 절차적 스튜디오 → PMREM 환경맵(외부 파일 0) */
+function studioEnvScene(){ const s=new THREE.Scene();
+ const flat=(hex,mul)=>new THREE.MeshBasicMaterial({color:new THREE.Color(hex).multiplyScalar(mul),side:THREE.DoubleSide});
+ s.add(new THREE.Mesh(new THREE.BoxGeometry(40,26,40),new THREE.MeshBasicMaterial({color:new THREE.Color(0x8e98a4).multiplyScalar(.3),side:THREE.BackSide})));
+ const ceil=new THREE.Mesh(new THREE.PlaneGeometry(20,20),flat(0xfff3e4,1.9)); ceil.position.set(0,12.9,0); ceil.rotation.x=Math.PI/2; s.add(ceil);
+ const l1=new THREE.Mesh(new THREE.PlaneGeometry(14,11),flat(0xdbe7ff,1.0)); l1.position.set(-19.9,5,0); l1.rotation.y=Math.PI/2; s.add(l1);
+ const l2=new THREE.Mesh(new THREE.PlaneGeometry(14,11),flat(0xfff0db,0.7)); l2.position.set(19.9,4,4); l2.rotation.y=-Math.PI/2; s.add(l2);
+ return s; }
+/* 그라데이션 배경 */
+function makeGradientBg(){ const c=document.createElement('canvas'); c.width=4; c.height=256; const x=c.getContext('2d');
+ const grd=x.createLinearGradient(0,0,0,256); grd.addColorStop(0,'#eef3f9'); grd.addColorStop(.5,'#d3dde8'); grd.addColorStop(1,'#b4c3d3');
+ x.fillStyle=grd; x.fillRect(0,0,4,256); const t=new THREE.CanvasTexture(c); if('sRGBEncoding' in THREE)t.encoding=THREE.sRGBEncoding; return t; }
 function slabOutline(shape,B,L){ const hx=B/2,hy=L/2;
  if(shape==='cir'||shape==='ring'){const p=[];for(let i=0;i<40;i++){const a=i/40*2*Math.PI;p.push([hx*Math.cos(a),hy*Math.sin(a)]);}return p;}
  if(shape==='oct'){const c=Math.min(B,L)*0.29;return [[-hx+c,-hy],[hx-c,-hy],[hx,-hy+c],[hx,hy-c],[hx-c,hy],[-hx+c,hy],[-hx,hy-c],[-hx,-hy+c]];}
@@ -1406,32 +1429,33 @@ function addFoundation(g,f){
  const shp=new THREE.Shape(); out.forEach((q,i)=>i?shp.lineTo(q[0],q[1]):shp.moveTo(q[0],q[1])); shp.closePath();
  if(f.shape==='ring'){const hole=new THREE.Path();const rx=f.B*0.3,ry=f.L*0.3;for(let i=0;i<40;i++){const a=i/40*2*Math.PI;const x=rx*Math.cos(a),y=ry*Math.sin(a);i?hole.lineTo(x,y):hole.moveTo(x,y);}shp.holes.push(hole);}
  const sg=new THREE.ExtrudeGeometry(shp,{depth:f.H,bevelEnabled:false}); sg.rotateX(-Math.PI/2); sg.translate(0,-f.H,0);
- const slab=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:f.assigned?0xbcd0c6:0xc6ced6,roughness:.95,metalness:.02}));
+ const slab=setShadow(new THREE.Mesh(sg,MAT3D.concrete()));
  slab.position.set(f.x,0,f.z); g.add(slab);
- const ed=new THREE.LineSegments(new THREE.EdgesGeometry(sg),new THREE.LineBasicMaterial({color:0x5a6b7a})); ed.position.set(f.x,0,f.z); g.add(ed);
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(sg),new THREE.LineBasicMaterial({color:EDGE})); ed.position.set(f.x,0,f.z); g.add(ed);
  const ph=Math.max(0.6,f.H*1.3), pw=Math.min(f.B,f.L)*0.32;
- const ped=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pw),new THREE.MeshStandardMaterial({color:0x7f93a6,roughness:.9}));
+ const ped=setShadow(new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pw),MAT3D.pedestal()));
  ped.position.set(f.x,ph/2,f.z); g.add(ped);
+ g.add(new THREE.LineSegments(new THREE.EdgesGeometry(ped.geometry),new THREE.LineBasicMaterial({color:EDGE})).translateX(f.x).translateY(ph/2).translateZ(f.z));
  if(f.pile){const len=Math.max(3,f.H*4);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{
-   const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,len,12),new THREE.MeshStandardMaterial({color:0x6b7f74,roughness:.95}));
+   const c=setShadow(new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,len,12),MAT3D.pile()));
    c.position.set(f.x+a*f.B*0.32,-f.H-len/2,f.z+b*f.L*0.32); g.add(c);});}
 }
 /* Mat/Combined/Strip → 여러 노드를 감싸는 단일 슬래브 */
 function addMat(g,m){
  const geo=new THREE.BoxGeometry(m.B,m.H,m.L); geo.translate(0,-m.H/2,0);
- const slab=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xbcd0c6,roughness:.95,metalness:.02}));
+ const slab=setShadow(new THREE.Mesh(geo,MAT3D.matslab()));
  slab.position.set(m.cx,0,m.cz); g.add(slab);
- const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x5a6b7a})); ed.position.set(m.cx,0,m.cz); g.add(ed);
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:EDGE})); ed.position.set(m.cx,0,m.cz); g.add(ed);
  if(m.pile){const len=Math.max(3,m.H*4);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{
-   const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,len,12),new THREE.MeshStandardMaterial({color:0x6b7f74,roughness:.95}));
+   const c=setShadow(new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,len,12),MAT3D.pile()));
    c.position.set(m.cx+a*m.B*0.42,-m.H-len/2,m.cz+b*m.L*0.42); g.add(c);});}
 }
 /* Mat 위 각 노드의 pedestal(기둥) */
 function addPedestal(g,f){
  const ph=Math.max(0.7,f.H*1.4);
- const ped=new THREE.Mesh(new THREE.BoxGeometry(f.ped.B,ph,f.ped.L),new THREE.MeshStandardMaterial({color:0x7f93a6,roughness:.9}));
+ const ped=setShadow(new THREE.Mesh(new THREE.BoxGeometry(f.ped.B,ph,f.ped.L),MAT3D.pedestal()));
  ped.position.set(f.x,ph/2,f.z); g.add(ped);
- g.add(new THREE.LineSegments(new THREE.EdgesGeometry(ped.geometry),new THREE.LineBasicMaterial({color:0x33465a})).translateX(f.x).translateY(ph/2).translateZ(f.z));
+ g.add(new THREE.LineSegments(new THREE.EdgesGeometry(ped.geometry),new THREE.LineBasicMaterial({color:EDGE})).translateX(f.x).translateY(ph/2).translateZ(f.z));
 }
 /* 미지정 노드 → 기초 없이 node(점) 마커로만 표시 */
 function addNodeMarker(g,f){
@@ -1444,9 +1468,9 @@ function addNodeMarker(g,f){
 function addTieGirder(g,t){
  const geo=new THREE.BoxGeometry(t.len,t.height,t.width);
  const cy=t.dist + t.height/2;
- const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9bbfa8,roughness:.92,metalness:.03}));
+ const m=setShadow(new THREE.Mesh(geo,MAT3D.tie()));
  m.position.set(t.cx,cy,t.cz); m.rotation.y=t.ang; g.add(m);
- const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x3c6b50}));
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:EDGE}));
  ed.position.set(t.cx,cy,t.cz); ed.rotation.y=t.ang; g.add(ed);
 }
 function home3D(){
@@ -1454,14 +1478,24 @@ function home3D(){
  if(!H3D){
    const W=host.clientWidth||700,Hh=host.clientHeight||360;
    const sc=new THREE.Scene();
+   sc.background=makeGradientBg();                               // 그라데이션 배경
    const cam=new THREE.PerspectiveCamera(42,W/Hh,0.1,500);
-   const rn=new THREE.WebGLRenderer({antialias:true,alpha:true});
-   rn.setPixelRatio(Math.min(devicePixelRatio||1,2)); rn.setSize(W,Hh); host.appendChild(rn.domElement);
+   const rn=new THREE.WebGLRenderer({antialias:true,alpha:false});
+   rn.setPixelRatio(Math.min(devicePixelRatio||1,2)); rn.setSize(W,Hh);
+   if('sRGBEncoding' in THREE)rn.outputEncoding=THREE.sRGBEncoding;           // sRGB 출력
+   if('ACESFilmicToneMapping' in THREE){rn.toneMapping=THREE.ACESFilmicToneMapping; rn.toneMappingExposure=0.98;} // 톤매핑
+   rn.shadowMap.enabled=true; rn.shadowMap.type=THREE.PCFSoftShadowMap;       // 부드러운 그림자
+   host.appendChild(rn.domElement);
    const ctr=new THREE.OrbitControls(cam,rn.domElement); ctr.enableDamping=true; ctr.dampingFactor=.08;
-   sc.add(new THREE.AmbientLight(0xffffff,.62));
-   const d1=new THREE.DirectionalLight(0xffffff,.85); d1.position.set(6,12,8); sc.add(d1);
-   const d2=new THREE.DirectionalLight(0x88aacc,.35); d2.position.set(-8,6,-6); sc.add(d2);
-   H3D={sc,cam,rn,ctr,grp:null,host};
+   // 환경광(IBL) — 절차적 스튜디오를 PMREM으로 → 콘크리트가 "렌더링된" 질감
+   try{ const pmrem=new THREE.PMREMGenerator(rn); sc.environment=pmrem.fromScene(studioEnvScene(),0.04).texture; }catch(e){}
+   // 조명 (환경광이 채움 → 직사광 1개 + 반구광)
+   sc.add(new THREE.HemisphereLight(0xeaf1f8,0x3a4250,.28));
+   const key=new THREE.DirectionalLight(0xfff6ec,1.35); key.position.set(8,15,9);
+   key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.normalBias=0.02;
+   const csm=key.shadow.camera; csm.near=1; csm.far=90; csm.left=csm.bottom=-26; csm.right=csm.top=26; sc.add(key);
+   sc.add(new THREE.DirectionalLight(0xbcd0ea,.22).translateX(-10).translateY(7).translateZ(-8));
+   H3D={sc,cam,rn,ctr,grp:null,host,ground:null};
    (function loop(){H3D._raf=requestAnimationFrame(loop); if(host.offsetParent){ctr.update();rn.render(sc,cam);}})();
    addEventListener('resize',()=>{const w=host.clientWidth||700,h=host.clientHeight||360;cam.aspect=w/h;cam.updateProjectionMatrix();rn.setSize(w,h);});
  }
@@ -1475,8 +1509,13 @@ function home3D(){
    (FS.mats||[]).forEach(m=>addMat(g,m));   // Mat/Combined/Strip 단일 슬래브 먼저
    FS.items.forEach(f=> f.kind==='iso' ? addFoundation(g,f) : f.kind==='matped' ? addPedestal(g,f) : addNodeMarker(g,f));
    (FS.ties||[]).forEach(t=>addTieGirder(g,t));   // tie-girder (node↔node 연결보)
-   const gh=new THREE.GridHelper(Math.max(FS.span*1.5,6),20,0x32516b,0x24405a); gh.position.y=-0.65; g.add(gh);
-   const R=Math.max(FS.span,4); cam.position.set(R*0.85,R*0.8,R*1.15); ctr.target.set(0,0,0); ctr.update();
+   // 지반(soil) — 그림자를 받는 바닥 + 참조 그리드
+   const hs=[]; FS.items.forEach(i=>{if(i.H)hs.push(i.H);}); (FS.mats||[]).forEach(m=>hs.push(m.H));
+   const groundY=-(hs.length?Math.max(...hs):1.0), gsz=Math.max(FS.span*2.6,24);
+   const gr=new THREE.Mesh(new THREE.PlaneGeometry(gsz,gsz),new THREE.MeshStandardMaterial({color:0xbcc5d0,roughness:1,metalness:0,envMapIntensity:.3}));
+   gr.rotation.x=-Math.PI/2; gr.position.y=groundY-0.01; gr.receiveShadow=true; g.add(gr);
+   const gh=new THREE.GridHelper(gsz,24,0x90a2b4,0xaab8c6); gh.position.y=groundY+0.003; gh.material.opacity=.5; gh.material.transparent=true; g.add(gh);
+   const R=Math.max(FS.span,4); cam.position.set(R*0.8,R*0.95,R*1.1); ctr.target.set(0,groundY*0.3,0); ctr.update();
    if(note) note.textContent=(FS.structure?('Structure '+FS.structure+' · '):'')+'기초 '+FS.count+'개'
      +(FS.assignedCount?(' (그룹지정 '+FS.assignedCount+')'):' (미지정)')+((FS.ties&&FS.ties.length)?(' · Tie-girder '+FS.ties.length):'')+' · Geometry/Structure Group 연동 · 드래그 회전 / 휠 확대';
    return;
