@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PEDAS · Geometry : Foundation Location Plan (복원판)</title>
+<title>One Stop Solution for Foundation (OSSF) · Geometry : Foundation Location Plan (복원판)</title>
 <style>
  :root{--win:#eef1f5;--panel:#f6f8fa;--grp:#fff;--line:#c7ced8;--line2:#dfe4ea;--txt:#1d2733;
    --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;--sel:#cfe4fa;--red:#cf2b2b;}
@@ -72,7 +72,7 @@
 </head>
 <body>
  <div class="titlebar"><span class="ico"></span><span>Geometry : Foundation Location Plan (Node Data)</span>
-   <span class="tag">PEDAS · 복원판</span><span class="sp"></span>
+   <span class="tag">OSSF · 복원판</span><span class="sp"></span>
    <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span></div>
 
  <div class="body">
@@ -182,6 +182,11 @@
 let NODES=[];      // {no,name,x,y,z}
 let selNo=null;
 const $=id=>document.getElementById(id);
+/* Structure Group 연동: 지정된 기초 형상을 평면도에 반영 */
+let SGROUPS=[];
+function loadGroups(){ try{const o=JSON.parse(localStorage.getItem('pedas_struct_groups')); SGROUPS=(o&&o.groups)?o.groups:[];}catch(e){SGROUPS=[];} }
+function groupOf(no){ return SGROUPS.find(g=>g.nodes&&g.nodes.includes(no)); }
+function octPts(cx,cy,s){const h=s/2,c=s*0.29;return [[cx-h+c,cy-h],[cx+h-c,cy-h],[cx+h,cy-h+c],[cx+h,cy+h-c],[cx+h-c,cy+h],[cx-h+c,cy+h],[cx-h,cy+h-c],[cx-h,cy-h+c]];}
 
 /* ===== node table ===== */
 function renderTable(){
@@ -206,6 +211,7 @@ function renumberNames(){NODES.forEach((n,i)=>{if(!n.name||/^F\d+$/.test(n.name)
 const SVGNS='http://www.w3.org/2000/svg';
 function el(tag,at){const e=document.createElementNS(SVGNS,tag);for(const k in at)e.setAttribute(k,at[k]);return e;}
 function draw(){
+ loadGroups();  // Structure Group 지정 형상 최신 반영
  const svg=$('plan'); svg.innerHTML='';
  const W=900,H=640,pad=70;
  if(!NODES.length){ svg.appendChild(txt(W/2,H/2,'노드가 없습니다 — Add / Wizard / Import 로 생성',{fill:'#9aa8b6','font-size':14,'text-anchor':'middle'})); drawAxis(svg,W,H); return; }
@@ -236,18 +242,25 @@ function draw(){
    g.appendChild(el('line',{x1:xx,y1:ya,x2:xx,y2:yb,stroke:'#555','stroke-width':.8}));
    g.appendChild(txt(xx-4,(ya+yb)/2,Math.round(Math.abs(uy[i]-uy[i-1])),{fill:'#444','font-size':9,'text-anchor':'middle',transform:`rotate(-90 ${xx-4} ${(ya+yb)/2})`})); }
 
- // footings
+ // footings — Structure Group 지정 시 그룹 형상으로 렌더
  const fsz=Math.max(20,Math.min(46,sc*1800)); // visual square size
  NODES.forEach(n=>{
-   const x=SX(n.x), y=SY(n.y), sel=n.no===selNo;
+   const x=SX(n.x), y=SY(n.y), sel=n.no===selNo, grp=groupOf(n.no);
    const gg=el('g',{style:'cursor:pointer'}); gg.addEventListener('click',()=>selectNode(n.no));
+   const stroke=sel?'#e67e22':'#cf2b2b', sw=sel?2.5:2;
    if(footing){
-     gg.appendChild(el('rect',{x:x-fsz/2,y:y-fsz/2,width:fsz,height:fsz,fill:sel?'#ffe9e0':'#fff',stroke:'#cf2b2b','stroke-width':2,rx:2}));
+     const shape=grp?(grp.shape||'rec'):'rec';
+     const fill=sel?'#ffe9e0':(grp?'#eaf0f5':'#fff');
+     if(grp && (shape==='cir'||shape==='ring')){ gg.appendChild(el('circle',{cx:x,cy:y,r:fsz/2,fill,stroke,'stroke-width':sw}));
+       if(shape==='ring')gg.appendChild(el('circle',{cx:x,cy:y,r:fsz*0.28,fill:'#fff',stroke:'#4a5a6a','stroke-width':1})); }
+     else if(grp && shape==='oct'){ gg.appendChild(el('polygon',{points:octPts(x,y,fsz).map(p=>p.join(',')).join(' '),fill,stroke,'stroke-width':sw})); }
+     else { gg.appendChild(el('rect',{x:x-fsz/2,y:y-fsz/2,width:fsz,height:fsz,fill,stroke,'stroke-width':sw,rx:2})); }
      gg.appendChild(el('rect',{x:x-fsz*0.22,y:y-fsz*0.22,width:fsz*0.44,height:fsz*0.44,fill:'none',stroke:'#4a5a6a','stroke-width':1}));
+     if(grp&&grp.pile){ [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>gg.appendChild(el('circle',{cx:x+a*fsz*0.3,cy:y+b*fsz*0.3,r:3,fill:'#f4c542',stroke:'#7a5a10','stroke-width':.8}))); }
    }
    gg.appendChild(el('circle',{cx:x,cy:y,r:sel?5:4,fill:sel?'#e67e22':'#f4c542',stroke:'#7a5a10','stroke-width':1}));
    gg.appendChild(txt(x+fsz*0.5+3,y+3,n.no,{fill:'#333','font-size':10,'text-anchor':'start'}));
-   gg.appendChild(txt(x+fsz*0.5+3,y+fsz*0.5+6,n.name||'',{fill:'#1d4e89','font-size':10,'font-weight':700,'text-anchor':'start'}));
+   gg.appendChild(txt(x+fsz*0.5+3,y+fsz*0.5+6,grp?grp.name:(n.name||''),{fill:grp?'#1d6f3a':'#1d4e89','font-size':10,'font-weight':700,'text-anchor':'start'}));
    svg.appendChild(gg);
  });
  drawAxis(svg,W,H);
@@ -396,8 +409,10 @@ function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent
 let tmr;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2200);}
 
 /* init */
+loadGroups();
 if(!restore())loadExample(); else {renderTable();draw();}
 addEventListener('resize',draw);
+addEventListener('storage',e=>{ if(!e.key||e.key==='pedas_struct_groups'){loadGroups();draw();} });  // Structure Group 저장 시 즉시 반영
 </script>
 </body>
 </html>

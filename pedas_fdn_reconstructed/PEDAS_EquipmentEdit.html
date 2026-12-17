@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PEDAS · Equipment Edit (복원판)</title>
+<title>One Stop Solution for Foundation (OSSF) · Equipment Edit (복원판)</title>
 <style>
  :root{--win:#eef1f5;--panel:#f6f8fa;--grp:#fff;--line:#c7ced8;--line2:#dfe4ea;--txt:#1d2733;
    --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;--navsel:#d7e7f7;}
@@ -63,7 +63,7 @@
 <body>
 <div class="dialog">
   <div class="titlebar"><span class="ico"></span><span>Equipment Edit</span>
-    <span class="tag">PEDAS · 복원판</span><span class="sp"></span>
+    <span class="tag">OSSF · 복원판</span><span class="sp"></span>
     <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span></div>
 
   <div class="toolbar">
@@ -220,7 +220,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.cl
   document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
   t.classList.add('on');document.getElementById('p-'+t.dataset.p).classList.add('on');});
 
-/* load cases (faithful to PEDAS states) */
+/* load cases (faithful to OSSF states) */
 const LOADCASES=['Empty','Operating','Test','Wind Load','Seismic Load (Empty)','Seismic Load (Operating)','Thermal & Bundle Load'];
 function buildLoadGrid(){
   const tb=document.getElementById('loadBody');

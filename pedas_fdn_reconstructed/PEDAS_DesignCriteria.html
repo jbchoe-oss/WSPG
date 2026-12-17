@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PEDAS · Design Criteria (복원판)</title>
+<title>One Stop Solution for Foundation (OSSF) · Design Criteria (복원판)</title>
 <style>
  :root{
    --win:#eef1f5;--panel:#f6f8fa;--grp:#ffffff;--line:#c7ced8;--line2:#dfe4ea;
@@ -83,7 +83,7 @@
 <div class="dialog">
   <div class="titlebar">
     <span class="ico"></span><span>Design Criteria</span>
-    <span class="tag">PEDAS‑Foundation · 복원판</span>
+    <span class="tag">OSSF · 복원판</span>
     <span class="sp"></span>
     <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span>
   </div>
@@ -428,7 +428,7 @@ function fill(o){
   if(Array.isArray(o._piles)){ document.getElementById('pileBody').innerHTML=''; pileN=0;
     o._piles.forEach(p=>addPileRow(p.type,p.comp,p.ten,p.lat)); }
 }
-/* ---- JSON import / export (= PEDAS Import/Export Design Value) ---- */
+/* ---- JSON import / export (= OSSF Import/Export Design Value) ---- */
 function exportJSON(){
   const o=collect(); const blob=new Blob([JSON.stringify(o,null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);

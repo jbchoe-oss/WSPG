@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PEDAS 기초 물량 산출기 (복원판)</title>
+<title>One Stop Solution for Foundation (OSSF) · 기초 물량 산출기 (복원판)</title>
 <style>
   :root{--bg:#0f1420;--panel:#171e2e;--line:#2a3348;--txt:#e7ecf5;--mut:#9aa7bd;--acc:#4da3ff;--ok:#3ecf8e;--warn:#ffb454;}
   *{box-sizing:border-box}
@@ -62,9 +62,9 @@
 </head>
 <body>
 <header>
-  <h1>PEDAS 기초 물량 산출기 <span class="muted" style="font-weight:400;font-size:13px">· 복원판 (reverse‑engineered)</span></h1>
+  <h1>OSSF 기초 물량 산출기 <span class="muted" style="font-weight:400;font-size:13px">· 복원판 (reverse‑engineered)</span></h1>
   <p>BM_Claculator.dll 역설계 · 콘크리트/거푸집/그라우트/버림 · 평면도·단면도·3D · 로그인·인터넷 불필요
-     <span style="color:#3ecf8e">· ✓ 실제 PEDAS 27개 기초로 검증</span></p>
+     <span style="color:#3ecf8e">· ✓ 실제 OSSF 27개 기초로 검증</span></p>
 </header>
 <div class="wrap">
   <!-- INPUT -->
@@ -1201,7 +1201,7 @@
 
 <script>
 /* =========================================================================
-   PEDAS BM_Claculator.dll  —  faithful reverse-engineered port (unchanged)
+   OSSF BM_Claculator.dll  —  faithful reverse-engineered port (unchanged)
    ========================================================================= */
 const OCT_M3 = 2*(Math.SQRT2 - 1);
 const OCT_M2 = 8*(Math.SQRT2 - 1);
@@ -1460,7 +1460,7 @@ function render(r,peds){
       <tfoot><tr><td>합계</td><td>${fmt(r.subbase.total)}</td></tr></tfoot></table>
   </div>
   <div class="note">
-    <b>복원 충실도(PEDAS 그대로 재현한 특이점):</b><br>
+    <b>복원 충실도(OSSF 그대로 재현한 특이점):</b><br>
     • 팔각 거푸집 <code>W·8(√2−1)·Th − GT</code> · 원형 거푸집 그라우트/버림 무시 · 원형 콘크리트·버림류 미반올림. CIL과 1:1.
   </div>`;
 }
