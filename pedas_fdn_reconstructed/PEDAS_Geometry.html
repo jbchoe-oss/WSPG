@@ -442,10 +442,18 @@ function saveGeom(silent){
 }
 function restore(){ try{const o=JSON.parse(localStorage.getItem('pedas_geometry')); if(o){ if(o.structure)$('struct').value=o.structure; if(o.nodes){NODES=o.nodes;return true;} }}catch(e){} return false; }
 function loadExample(){
- NODES=[{no:1,name:'F1',x:350,y:0,z:300},{no:2,name:'F2',x:4000,y:0,z:300},
-   {no:9,name:'F4',x:350,y:-8000,z:300},{no:11,name:'F2',x:4000,y:-5000,z:300},
-   {no:85,name:'F3',x:4000,y:-12000,z:300}];
- selNo=null;renderTable();draw();toast('예시 노드 로드 (원본 Foundation Location Plan 대응)');
+ // 원본 모델과 동일 — Main seedDemo와 완전히 일치하는 10개 Pile Cap (EQ Structure A, 노드 300~309)
+ const secs=['H350X350X12','H350X350X12','H350X350X12','H250X250X9','H250X250X9','H350X350X12','H350X350X12','H350X350X12','H350X350X12','H350X350X12'];
+ const sizes=['2350x2350','2350x2350','2350x2350','1500x1500','1500x1500','3750x3750','1750x1750','2350x2350','1500x1500','1750x1750'];
+ const cols=[0,6300,12600], rows=[0,5000,10000,15000];           // 3열×4행 (원본 배치)
+ const pos=[]; for(let r=0;r<rows.length&&pos.length<10;r++)for(let c=0;c<cols.length&&pos.length<10;c++)pos.push([cols[c],rows[r]]);
+ NODES=secs.map((s,i)=>({no:300+i,name:s,x:pos[i][0],y:pos[i][1],z:300}));
+ const groups=secs.map((s,i)=>({name:'Joint '+(300+i)+' of [EQ Structure A]',type:'Pile Cap',shape:'rec',
+   pile:true,pileN:4,size:sizes[i],soilh:1100,structure:'EQ Structure A',nodes:[300+i]}));
+ // 버스에 그룹까지 기록 → draw()의 loadGroups()가 실제 크기(1500/1750/2350/3750)·말뚝을 반영 (Main seedDemo와 동일)
+ try{ localStorage.setItem('pedas_struct_groups',JSON.stringify({structure:'EQ Structure A',groups})); }catch(e){}
+ SGROUPS=groups; $('struct').value='EQ Structure A';
+ selNo=null;loadGroups();renderTable();draw();toast('원본 예시 모델 로드 (EQ Structure A · 10 Pile Cap)');
 }
 
 /* ===== close / toast ===== */
