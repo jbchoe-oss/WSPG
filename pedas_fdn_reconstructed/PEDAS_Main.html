@@ -214,7 +214,7 @@
      <div class="items">
        <div class="rbtn" onclick="openDlg('design')"><span class="ic r"><svg class="gl"><use href="#i-gear"/></svg></span><span class="cap">Design<br>Criteria…</span></div>
        <div class="rbtn" onclick="openDlg('geometry')"><span class="ic g"><svg class="gl"><use href="#i-grid"/></svg></span><span class="cap">Grid<br>Setting…</span></div>
-       <div class="rbtn" onclick="openDlg('loadcase')"><span class="ic o"><svg class="gl"><use href="#i-list"/></svg></span><span class="cap">Load Case &amp;<br>Combination <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="ribMenu(event,['loadcase','load','wind','seismic'])"><span class="ic o"><svg class="gl"><use href="#i-list"/></svg></span><span class="cap">Load Case &amp;<br>Combination <span class="dd">▾</span></span></div>
      </div><div class="gl">General<span class="exp">◹</span></div>
    </div>
    <!-- New Equipment & Structure -->
@@ -222,7 +222,7 @@
      <div class="items">
        <div class="rbtn big" onclick="menuNewEquip(event)"><span class="ic g"><svg class="gl"><use href="#i-plus"/></svg></span><span class="cap">New Equipment<br>by User Input <span class="dd">▾</span></span></div>
        <div class="rbtn big" onclick="openDlg('equip')"><span class="ic t"><svg class="gl"><use href="#i-cloud"/></svg></span><span class="cap">New Equipment from<br>PEDAS-Cloud…</span></div>
-       <div class="rbtn" onclick="openDlg('structgrp')"><span class="ic b"><svg class="gl"><use href="#i-frame"/></svg></span><span class="cap">New<br>Structure <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="ribMenu(event,['structgrp','soil','layout','anchor'])"><span class="ic b"><svg class="gl"><use href="#i-frame"/></svg></span><span class="cap">New<br>Structure <span class="dd">▾</span></span></div>
      </div><div class="gl">New Equipment &amp; Structure<span class="exp">◹</span></div>
    </div>
    <!-- Analysis -->
@@ -370,9 +370,14 @@
    <div class="sep"></div>
    <div class="mi" onclick="ctxGo('report')">🖹 Calculation Report <span class="ar">▸</span></div>
    <div class="mi">🗎 Fdn. Detail DWG…</div>
+   <div class="mi" onclick="ctxGo('stability')">⟂ Stability Check (전도·활동·지지력)…</div>
+   <div class="mi" onclick="ctxGo('femstrip')">∿ Strip FEM (설계모멘트)…</div>
+   <div class="mi" onclick="ctxGo('layout')">▦ Foundation Layout (배치 편집)…</div>
    <div class="mi" onclick="ctxGo('rebar')">≣ Rebar 3D (Beta Test)…</div>
    <div class="mi" onclick="ctxGo('quantity')">🖩 BOM Report for Selected Foundation(s)…</div>
  </div>
+ <!-- 리본 ▾ 드롭다운 공용 메뉴 -->
+ <div class="ctxmenu" id="ribmenu"></div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -1893,7 +1898,14 @@ function menuNewEquip(e){ openDlg('equip'); }
 function showCtx(e,key){ e.preventDefault(); if(key)selectFoundation(key); const c=$('ctxmenu');
   c.style.left=Math.min(e.clientX,innerWidth-250)+'px'; c.style.top=Math.min(e.clientY,innerHeight-320)+'px'; c.classList.add('on'); }
 function ctxGo(k){ $('ctxmenu').classList.remove('on'); openDlg(k); }
-document.addEventListener('click',e=>{ if(!e.target.closest('#ctxmenu'))$('ctxmenu').classList.remove('on'); });
+/* 리본 ▾ 드롭다운 — 전 모듈 접근(Load Case·Combination·Wind·Seismic / Structure·Soil·Layout·Anchor 등) */
+function ribMenu(ev,keys){ ev.stopPropagation(); const m=$('ribmenu');
+  m.innerHTML=keys.map(k=>{const d=MOD[k]; return d?('<div class="mi" onclick="ribGo(\''+k+'\')">'+(d.sym||'▸')+'&nbsp; '+d.t+'</div>'):'';}).join('');
+  const r=(ev.currentTarget||ev.target.closest('.rbtn')).getBoundingClientRect();
+  m.style.left=Math.min(r.left,innerWidth-270)+'px'; m.style.top=(r.bottom+2)+'px'; m.classList.add('on'); }
+function ribGo(k){ $('ribmenu').classList.remove('on'); openDlg(k); }
+document.addEventListener('click',e=>{ if(!e.target.closest('#ctxmenu'))$('ctxmenu').classList.remove('on');
+  if(!e.target.closest('#ribmenu')&&!e.target.closest('.rbtn'))$('ribmenu').classList.remove('on'); });
 
 /* ---------- ribbon actions ---------- */
 function newProject(){ if(confirm('새 프로젝트를 시작할까요? (현재 입력값 유지)')) location.reload(); }
@@ -1963,7 +1975,9 @@ function refreshAll(){ buildFdnList(); buildExplorer(); buildDataList(); if(wind
 
 /* ---------- listeners ---------- */
 window.addEventListener('message',e=>{ if(e.data&&e.data.pedas==='close') closeDlg(); });
-window.addEventListener('storage',e=>{ if(!e.key||['pedas_geometry','pedas_struct_groups','pedas_tiegirders','pedas_design_criteria'].includes(e.key)) refreshAll(); });
+// 입력창(Geometry·Group·Design Criteria·Load Case·Combination·Wind·Seismic·Equipment·Soil·Layout 등)
+// 어느 것을 Save해도 Main이 열려 있는 동안 즉시 반영 — 모든 pedas_* 버스 키 감시
+window.addEventListener('storage',e=>{ if(!e.key || (typeof e.key==='string' && e.key.indexOf('pedas_')===0)) refreshAll(); });
 
 /* ---------- init ---------- */
 buildFdnList(); buildExplorer(); buildDataList();
