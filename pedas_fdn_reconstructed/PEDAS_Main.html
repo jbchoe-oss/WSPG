@@ -1282,6 +1282,7 @@ const MOD={
  baseplate:{t:'Base Plate (베이스플레이트)', f:'PEDAS_BasePlate_Calculator.html',g:'calc', ic:'b',sym:'▥',d:'AISC CASE 1/2/3 모멘트 베이스플레이트·ASD/LRFD',badge:1},
  stability:{t:'Stability (안정성 · 3D)',     f:'PEDAS_Stability_Calculator.html',g:'calc', ic:'g',sym:'⟂',d:'전도·활동·지지력(편심)·평면/단면/3D 실시간',badge:1},
  layout   :{t:'Foundation Layout (배치 · 2D/3D)',f:'PEDAS_FoundationLayout.html',g:'input',ic:'b',sym:'▦',d:'기초형상(Design Criteria 연계)·다중 페데스탈·말뚝 배치·평면+단면(2D)+WebGL 3D·원본 Edit Pedestal/Pile Position 대응 → Strip FEM'},
+ fdndetail:{t:'Foundation Detail (기초 상세·검토)',f:'PEDAS_FoundationDetail.html',g:'calc',ic:'r',sym:'▣',d:'원본 Foundation Detail Window 통합 복원 — Analysis Criteria·Footing Design·Pedestal Design(Biaxial P-M)·BM·Document + 우측 Three.js 3D. 안정성·전단·철근 판정표 + ACI P-M 상관곡선 자동 산정',badge:1},
  femstrip :{t:'Strip FEM (모멘트 산정)',     f:'PEDAS_FEMStrip.html',            g:'calc', ic:'r',sym:'∿',d:'보-on-탄성지반(Winkler) FEM·SFD/BMD·기둥면 설계모멘트 → Rebar',badge:1},
  rebar    :{t:'Rebar (철근 · 3D)',           f:'PEDAS_Rebar_Calculator.html',    g:'calc', ic:'o',sym:'≣',d:'KCI/KDS 휨철근·AsReq/AsMax·철근배근 3D (DB 8/8 검증)',badge:1},
  quantity :{t:'Quantity / BM (물량 · 3D)',   f:'PEDAS_Foundation_Calculator.html',g:'calc',ic:'p',sym:'∛',d:'콘크리트/거푸집/그라우트/버림·형상별 3D (27기초 검증)',badge:1},
@@ -1290,14 +1291,14 @@ const MOD={
 /* Work Tree 3그룹: 입력·데이터 / 설계 / 계산 (원본 yrBOM Work Tree 구성 대응) */
 const WT={
  input :['design','geometry','structgrp','layout','soil','equip','wind','seismic','loadcase','load'],
- design:['anchor','baseplate','stability','femstrip','rebar'],
+ design:['fdndetail','anchor','baseplate','stability','femstrip','rebar'],
  calc  :['quantity','report']
 };
 /* build tree */
 function buildTree(mode){
  const t=document.getElementById('tree');
  if(mode==='flow'){
-   const order=['design','geometry','structgrp','layout','soil','equip','wind','seismic','loadcase','load','anchor','baseplate','stability','femstrip','rebar','quantity','report'];
+   const order=['design','geometry','structgrp','layout','soil','equip','wind','seismic','loadcase','load','fdndetail','anchor','baseplate','stability','femstrip','rebar','quantity','report'];
    t.innerHTML='<div class="grphd">작업 순서 (Workflow)</div>'+order.map((k,i)=>node(k,i+1)).join('');
  }else{
    const g=key=>WT[key].map(k=>node(k)).join('');
