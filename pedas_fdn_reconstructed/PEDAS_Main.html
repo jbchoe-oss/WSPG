@@ -185,6 +185,8 @@
    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></symbol>
    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M4 15h16M9.3 4v16M14.6 4v16"/></symbol>
    <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M18.6 5.4l-2.1 2.1M7.5 16.5l-2.1 2.1"/></symbol>
+   <symbol id="i-detail" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M9 9v11"/><path d="M12 13h5M12 16h5"/></symbol>
    <symbol id="i-plus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></symbol>
    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a3.5 3.5 0 0 0 .4-6.98 5 5 0 0 0-9.65-1.2A3.9 3.9 0 0 0 7 18z"/></symbol>
    <symbol id="i-frame" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9.3 4v16M14.6 4v16"/></symbol>
@@ -210,6 +212,7 @@
    <!-- General -->
    <div class="rgrp">
      <div class="items">
+       <div class="rbtn" onclick="openDlg('design')"><span class="ic r"><svg class="gl"><use href="#i-gear"/></svg></span><span class="cap">Design<br>Criteria…</span></div>
        <div class="rbtn" onclick="openDlg('geometry')"><span class="ic g"><svg class="gl"><use href="#i-grid"/></svg></span><span class="cap">Grid<br>Setting…</span></div>
        <div class="rbtn" onclick="openDlg('loadcase')"><span class="ic o"><svg class="gl"><use href="#i-list"/></svg></span><span class="cap">Load Case &amp;<br>Combination <span class="dd">▾</span></span></div>
      </div><div class="gl">General<span class="exp">◹</span></div>
@@ -226,7 +229,7 @@
    <div class="rgrp">
      <div class="items">
        <div class="rbtn big hot" onclick="autoCalc()"><span class="ic"><svg class="gl fill"><use href="#i-play"/></svg></span><span class="cap">Auto<br>Calculation</span></div>
-       <div class="rbtn" onclick="openDlg('fdndetail')"><span class="ic gray"><svg class="gl"><use href="#i-opt"/></svg></span><span class="cap">Optimize…</span></div>
+       <div class="rbtn" onclick="openFdnDetail()"><span class="ic r"><svg class="gl"><use href="#i-detail"/></svg></span><span class="cap">Foundation<br>Detail…</span></div>
        <div class="rbtn" onclick="autoCalc()"><span class="ic b"><svg class="gl"><use href="#i-refresh"/></svg></span><span class="cap">Reanalysis…</span></div>
        <div class="rbtn" onclick="openDlg('baseplate')"><span class="ic gray"><svg class="gl"><use href="#i-base"/></svg></span><span class="cap">Design<br>Column Base…</span></div>
      </div><div class="gl">Analysis<span class="exp">◹</span></div>
@@ -1752,9 +1755,14 @@ function buildFdnList(){
 let MEMBERS=[],TIES=[];
 
 /* ---------- simple per-fdn analysis for grid badges ---------- */
+function dcQa(){  // Design Criteria 허용지지력 (없으면 120)
+  try{ const dc=JSON.parse(localStorage.getItem('pedas_design_criteria')||'null');
+    if(dc){ const v=parseFloat(dc.qa_sls||dc.qa||dc.qaVal); if(isFinite(v)&&v>0) return v; } }catch(e){}
+  return 120;
+}
 function anal(f){
   const A=(f.sizeX/1000)*(f.sizeY/1000);
-  const P=55*A+40, qa=120;
+  const P=55*A+40, qa=dcQa();
   const sb=Math.min(99,(P/A/qa*1.35)*100);        // soil bearing util
   const sh=8+ (f.sizeX/1000)*1.5;                   // 1-way shear util (small)
   const yb=55+ (A>5?18:12);                          // rebar util
@@ -1778,7 +1786,7 @@ function buildExplorer(){
       h+='<div class="trow indent2">'+iconSpan('t')+'<span class="tx">'+c+'</span></div>'; });
   }else{
     h+='<div class="thead">Foundations</div>';
-    FLIST.forEach(f=>{ h+='<div class="trow indent1" data-k="'+f.key+'" onclick="selectFoundation(\''+f.key+'\')">'+iconSpan('b')+'<span class="tx">'+f.name+'</span></div>'; });
+    FLIST.forEach(f=>{ h+='<div class="trow indent1" data-k="'+f.key+'" onclick="selectFoundation(\''+f.key+'\')" ondblclick="openFdnDetail(\''+f.key+'\')" title="더블클릭 → Foundation Detail">'+iconSpan('b')+'<span class="tx">'+f.name+'</span></div>'; });
   }
   t.innerHTML=h;
   $('cntEq').textContent='['+MEMBERS.length+']';
@@ -1792,7 +1800,7 @@ function buildDataList(){
   const cols=['','Foundation Name','Analysis','Stability','Shear','Rebar','Shape','LC Set',"Ped. Q'ty","Pile Q'ty",'Connect…','Lx','Ly','Hf','Hs','T.O.F (m)'];
   let h='<thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';
   const rowHtml=(f,idx)=>{ const a=anal(f);
-    return '<tr data-k="'+f.key+'" onclick="selectFoundation(\''+f.key+'\')" oncontextmenu="showCtx(event,\''+f.key+'\')">'
+    return '<tr data-k="'+f.key+'" onclick="selectFoundation(\''+f.key+'\')" ondblclick="openFdnDetail(\''+f.key+'\')" oncontextmenu="showCtx(event,\''+f.key+'\')" title="더블클릭 → Foundation Detail">'
       +'<td>'+idx+'</td>'
       +'<td class="l">⚓ '+f.name.replace(/ of \[.*$/,' of […')+'</td>'
       +'<td>'+a.analysis+'</td>'
@@ -1873,6 +1881,12 @@ function buildDataView(f){
 
 /* ---------- dialogs (modules as modal) ---------- */
 function openDlg(k){ const m=MOD[k]; if(!m)return; $('modalTitle').textContent=m.t; $('modalFrame').src=m.f; $('modalOv').classList.add('on'); }
+/* 선택 기초로 Foundation Detail 열기 — 타깃 키를 버스에 전달 */
+function openFdnDetail(key){
+  const k=key||CURKEY||(FLIST[0]&&FLIST[0].key);
+  if(k){ selectFoundation(k); try{ localStorage.setItem('pedas_detail_target',k); }catch(e){} }
+  openDlg('fdndetail');
+}
 function closeDlg(){ $('modalOv').classList.remove('on'); $('modalFrame').removeAttribute('src'); refreshAll(); }
 function menuNewEquip(e){ openDlg('equip'); }
 /* context menu */
@@ -1949,7 +1963,7 @@ function refreshAll(){ buildFdnList(); buildExplorer(); buildDataList(); if(wind
 
 /* ---------- listeners ---------- */
 window.addEventListener('message',e=>{ if(e.data&&e.data.pedas==='close') closeDlg(); });
-window.addEventListener('storage',e=>{ if(!e.key||['pedas_geometry','pedas_struct_groups','pedas_tiegirders'].includes(e.key)) refreshAll(); });
+window.addEventListener('storage',e=>{ if(!e.key||['pedas_geometry','pedas_struct_groups','pedas_tiegirders','pedas_design_criteria'].includes(e.key)) refreshAll(); });
 
 /* ---------- init ---------- */
 buildFdnList(); buildExplorer(); buildDataList();

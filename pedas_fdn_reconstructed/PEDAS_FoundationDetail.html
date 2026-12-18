@@ -1549,6 +1549,23 @@ const fmt = (v,d=2)=> (isFinite(v)? v.toLocaleString('en-US',{minimumFractionDig
 /* ---------- material constants ---------- */
 const MAT = { fck:25, fy:420, fyt:300, gc:24, gsoil:19 };
 
+/* ---------- Design Criteria 연동 (재료·허용지지력·마찰계수) ---------- */
+function linkDC(){
+  try{
+    const dc=JSON.parse(localStorage.getItem('pedas_design_criteria')||'null'); if(!dc) return;
+    if(dc.fck) MAT.fck=parseFloat(dc.fck);
+    if(dc.fy)  MAT.fy =parseFloat(dc.fy);
+    if(dc.gc)  MAT.gc =parseFloat(dc.gc);
+    if(dc.gs)  MAT.gsoil=parseFloat(dc.gs);
+    const qa=parseFloat(dc.qa_sls||dc.qa||dc.qaVal);
+    if(isFinite(qa)&&qa>0&&$('qaVal')){ $('qaVal').value=qa; }
+    const mu=parseFloat(dc.friction||dc.mu);
+    if(isFinite(mu)&&$('slMu')){ $('slMu').value=mu; }
+    if($('pmMat')) $('pmMat').textContent=MAT.fck+' / '+MAT.fy+' MPa';
+    const tag=$('fdSetName'); if(tag) tag.textContent='· 기준: '+(dc.code||'ACI')+' · qa '+(isFinite(qa)?qa:'–')+' kN/m²';
+  }catch(e){}
+}
+
 /* ---------- read data bus ---------- */
 function readBus(){
   const g = JSON.parse(localStorage.getItem('pedas_geometry')||'null') || {nodes:[]};
@@ -2247,13 +2264,20 @@ $('fdpov').addEventListener('click',e=>{ if(e.target.id==='fdpov') closeFDpop();
 /* ---------- boot ---------- */
 window.addEventListener('DOMContentLoaded',()=>{
   wire();
+  linkDC();                       // Design Criteria 값 선반영
   buildFdns(); fillSelect();
   try{ initThree(); }catch(e){ console.warn('3D init failed',e); $('view3d').innerHTML='<div style="padding:20px;color:#8a99a8">3D 뷰를 초기화할 수 없습니다.</div>'; }
-  selectFdn(FDNS[0].key);
+  // Main에서 전달된 선택 기초 타깃
+  let tgt=null; try{ tgt=localStorage.getItem('pedas_detail_target'); localStorage.removeItem('pedas_detail_target'); }catch(e){}
+  selectFdn(FDNS.find(f=>f.key===tgt)?tgt:FDNS[0].key);
 });
 window.addEventListener('storage',e=>{
   if(['pedas_geometry','pedas_struct_groups','pedas_tiegirders'].includes(e.key)){
     const k=CUR&&CUR.key; buildFdns(); fillSelect(); selectFdn(FDNS.find(f=>f.key===k)?k:FDNS[0].key);
+  } else if(e.key==='pedas_design_criteria'){
+    linkDC(); if(CUR){ runAnalysis(); buildScene(); }
+  } else if(e.key==='pedas_detail_target' && e.newValue){
+    const k=e.newValue; if(FDNS.find(f=>f.key===k)) selectFdn(k);
   }
 });
 </script>
