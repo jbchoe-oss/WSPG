@@ -3,217 +3,351 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>One Stop Solution for Foundation (OSSF) · 통합 셸 (복원판)</title>
+<title>One Stop Solution for Foundation (OSSF) · Main Window (복원판)</title>
 <style>
- :root{--win:#eef1f5;--panel:#f4f7fa;--grp:#fff;--line:#c7ced8;--line2:#dfe4ea;--txt:#1d2733;
-   --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;--sel:#d7e7f7;--ribbon:#eef3f8;}
+ :root{
+  --win:#e9edf2;--panel:#f3f6f9;--grp:#fff;--line:#bcc6d2;--line2:#d7dde5;--txt:#1b2733;
+  --mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dfe8f2;--sel:#cfe0f3;--ribbon:#f1f5f9;
+  --gridhd:#eaf0f6;--okg:#2f8a5a;--oko:#b5820f;--okr:#c0392b;
+ }
  *{box-sizing:border-box}html,body{margin:0;height:100%}
- body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12.5px;color:var(--txt);
+ body{font-family:"Segoe UI","Malgun Gothic",Tahoma,system-ui,sans-serif;font-size:12px;color:var(--txt);
    background:var(--win);display:flex;flex-direction:column;height:100vh;overflow:hidden}
- /* title bar */
- .titlebar{height:30px;background:linear-gradient(#34618f,#294e72);color:#fff;display:flex;align-items:center;padding:0 10px;gap:8px;flex:none}
- .titlebar .ico{width:15px;height:15px;background:#ffd98a;border-radius:2px;box-shadow:inset 0 0 0 2px #cf9d3a}
- .titlebar b{font-weight:600;font-size:12.5px}.titlebar .sp{flex:1}
- .titlebar .tag{font-size:10px;background:#2f8a5a;border-radius:3px;padding:1px 6px;font-weight:600}
- .titlebar .wbtn{width:30px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#cfe0f0;font-size:12px}
- .titlebar .wbtn.x:hover{background:#c23b3b;color:#fff}
- /* menu row */
- .menu{height:26px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:2px;padding:0 6px;flex:none}
- .menu .mi{padding:3px 12px;font-size:12px;color:#34506c;border-radius:4px;cursor:default}
- .menu .mi.on,.menu .mi:hover{background:var(--sel);color:#1b4e7e}
- /* ribbon */
- .ribbon{background:var(--ribbon);border-bottom:1px solid var(--line);display:flex;gap:0;padding:6px 8px;flex:none}
- .rgrp{display:flex;flex-direction:column;align-items:center;padding:0 12px;border-right:1px solid var(--line2);gap:4px}
- .rgrp:last-child{border-right:none}
- .rgrp .items{display:flex;gap:6px}
- .rgrp .gl{font-size:10px;color:var(--mut)}
- .rbtn{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;padding:5px 2px;border:1px solid transparent;border-radius:5px;cursor:pointer;background:none}
+ /* ---- title bar ---- */
+ .titlebar{height:28px;background:linear-gradient(#f4f7fa,#e5ebf2);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 8px;gap:6px;flex:none}
+ .titlebar .app{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd98a,#e08a1e);box-shadow:0 0 0 1px #c47c1a}
+ .qat{display:flex;gap:1px;margin-left:2px}
+ .qat .q{width:20px;height:19px;display:flex;align-items:center;justify-content:center;color:#5c6b7a;border-radius:3px;font-size:12px;cursor:default}
+ .qat .q:hover{background:#dde7f1}
+ .titlebar .ttl{flex:1;text-align:center;font-size:12px;color:#3a4a5a;font-weight:600}
+ .titlebar .wbtn{width:30px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#5c6b7a;font-size:11px}
+ .titlebar .wbtn:hover{background:#d5dfea}.titlebar .wbtn.x:hover{background:#c23b3b;color:#fff}
+ /* ---- menu ---- */
+ .menu{height:23px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1px;padding:0 4px;flex:none}
+ .menu .mi{padding:3px 11px;font-size:12px;color:#34506c;border-radius:3px 3px 0 0;cursor:default}
+ .menu .mi.on{background:#fff;border:1px solid var(--line);border-bottom:none;color:#1b4e7e;font-weight:600;margin-bottom:-1px}
+ .menu .mi:not(.on):hover{background:var(--sel)}
+ /* ---- ribbon ---- */
+ .ribbon{background:var(--ribbon);border-bottom:1px solid var(--line);display:flex;padding:4px 2px 0;flex:none}
+ .rgrp{display:flex;flex-direction:column;border-right:1px solid var(--line2);padding:0 3px}
+ .rgrp .items{display:flex;gap:1px;flex:1;align-items:stretch;padding:2px 2px 0}
+ .rgrp .gl{text-align:center;font-size:10px;color:var(--mut);padding:2px 0 3px;position:relative}
+ .rgrp .gl .exp{position:absolute;right:2px;bottom:2px;font-size:8px;color:#9aa8b6}
+ .rbtn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:54px;max-width:92px;padding:4px 6px;border:1px solid transparent;border-radius:4px;cursor:pointer;background:none}
  .rbtn:hover{background:#fff;border-color:#b9cde2}
- .rbtn .ic{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;box-shadow:inset 0 -2px 4px rgba(0,0,0,.12)}
- .rbtn .cap{font-size:10.5px;color:#30465d;text-align:center;line-height:1.1}
+ .rbtn.big{min-width:66px}
+ .rbtn .ic{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;box-shadow:inset 0 -2px 4px rgba(0,0,0,.14)}
+ .rbtn.sm{flex-direction:row;min-width:0;gap:6px;padding:3px 7px}
+ .rbtn.sm .ic{width:18px;height:18px;font-size:11px;border-radius:4px}
+ .rbtn .cap{font-size:10.5px;color:#2d4256;text-align:center;line-height:1.08}
+ .rbtn .cap .dd{color:#8aa}
  .ic.r{background:linear-gradient(#c0504d,#a23b38)}.ic.b{background:linear-gradient(#4a86c5,#2f6fb0)}
- .ic.g{background:linear-gradient(#4f9d69,#2f8a5a)}.ic.o{background:linear-gradient(#d89a3c,#b7791f)}
+ .ic.g{background:linear-gradient(#4f9d69,#2f8a5a)}.ic.o{background:linear-gradient(#e2a43c,#cf8a1e)}
  .ic.p{background:linear-gradient(#8a6fc0,#6f55a8)}.ic.t{background:linear-gradient(#5aa0b0,#2f7f93)}
- /* main */
- .main{flex:1;display:grid;grid-template-columns:248px 1fr;min-height:0}
- .explorer{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
- .extabs{display:flex;border-bottom:1px solid var(--line)}
- .extab{flex:1;text-align:center;padding:7px 0;font-size:11.5px;cursor:pointer;color:#44566a;border-bottom:2px solid transparent}
- .extab.on{color:#1b4e7e;font-weight:600;border-bottom-color:var(--acc);background:#fff}
- .tree{overflow:auto;flex:1;padding:6px 0}
- .grphd{padding:7px 12px 3px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:#6f7f95;font-weight:700}
- .node{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 20px;cursor:pointer;font-size:12.5px;border-left:3px solid transparent}
- .node:hover{background:#eaf1f8}
- .node.on{background:var(--sel);border-left-color:var(--acc);font-weight:600;color:#1b4e7e}
- .node .d{width:15px;height:15px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
- .node small{color:var(--mut);font-weight:400;font-size:10.5px}
- .stage{position:relative;min-width:0;background:#dfe5ec}
- iframe{width:100%;height:100%;border:none;background:#fff;display:none}
- iframe.on{display:block}
- /* home */
- .home{position:absolute;inset:0;overflow:auto;padding:22px 26px;display:block}
- .home.hide{display:none}
- .home h1{margin:0 0 2px;font-size:20px;color:#1b4e7e}
- .home .sub{color:var(--mut);margin:0 0 18px;font-size:12.5px}
- .viewer3d{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:20px;background:#0e1b27;box-shadow:0 2px 10px rgba(20,40,60,.10)}
- .v3dbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#1d3346,#24516d);color:#eaf2f8;font-size:12px}
- .v3dbar .sp{flex:1}
- .v3dttl{font-weight:700;letter-spacing:.3px}
- .v3dnote{color:#b7cede;font-size:11px}
- .v3dbtn{background:#eef3f8;border:1px solid #9fc0d8;color:#1d3346;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
- .v3dbtn:hover{background:#fff}
- .v3dcanvas{height:360px;width:100%;position:relative;background:radial-gradient(ellipse at 50% 35%,#20394e 0%,#0e1b27 80%)}
- .v3dcanvas canvas{display:block}
- .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef3f8;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:20px}
- .flow .step{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 11px;font-size:11.5px;color:#34506c;cursor:pointer}
- .flow .step:hover{border-color:var(--acc);background:var(--accbg)}
- .flow .ar{color:var(--mut)}
- .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
- .sec{font-size:13px;font-weight:700;color:#2b4a68;margin:18px 0 8px}
- .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;transition:.12s;display:flex;gap:12px;align-items:flex-start}
- .card:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,111,176,.14);transform:translateY(-1px)}
- .card .ic{width:40px;height:40px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff}
- .card h3{margin:0 0 3px;font-size:13.5px}
- .card p{margin:0;font-size:11.5px;color:var(--mut);line-height:1.4}
- .badge{font-size:9.5px;background:#eaf3ea;color:#2f8a5a;border:1px solid #bfe0c6;border-radius:4px;padding:0 5px;margin-left:6px;font-weight:600}
+ .ic.gray{background:linear-gradient(#9aa6b2,#79879a)}
+ .rbtn.hot .ic{background:radial-gradient(circle at 40% 32%,#ffc24d,#f08a16);box-shadow:0 0 0 2px #ffe0a0,inset 0 -2px 4px rgba(0,0,0,.18)}
+ /* ---- main grid ---- */
+ .main{flex:1;display:grid;grid-template-columns:236px 1fr 236px;min-height:0}
+ .pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+ .panehd{height:24px;background:linear-gradient(#eef3f8,#e2e9f1);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:#2b4a68;font-weight:600;gap:6px;flex:none}
+ .panehd .sp{flex:1}.panehd .pin{color:#8aa;font-size:11px}
+ .explorer{background:var(--panel);border-right:1px solid var(--line)}
+ .detail{background:var(--panel);border-left:1px solid var(--line)}
+ /* explorer tabs */
+ .extabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+ .extab{flex:1;text-align:center;padding:5px 2px;font-size:11px;cursor:pointer;color:#44566a;border:1px solid transparent;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px}
+ .extab .d{width:13px;height:13px;border-radius:3px}
+ .extab.on{color:#1b4e7e;font-weight:600;background:#fff;border-color:var(--line);border-bottom-color:#fff;margin-bottom:-1px}
+ .tree{overflow:auto;flex:1;padding:4px 0;background:#fff;min-height:0}
+ .trow{display:flex;align-items:center;gap:4px;padding:2px 6px;font-size:11.6px;cursor:default;white-space:nowrap;border:1px solid transparent}
+ .trow:hover{background:#eef4fb}
+ .trow.sel{background:var(--sel);border-color:#9fc0e0}
+ .trow .tw{width:12px;text-align:center;color:#7c8a98;font-size:9px;cursor:pointer;flex:none}
+ .trow .ti{width:15px;height:14px;flex:none;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#fff}
+ .trow .tx small{color:var(--mut)}
+ .thead{padding:4px 8px 2px;font-size:11px;font-weight:700;color:#3a506a}
+ .indent1{padding-left:16px}.indent2{padding-left:30px}.indent3{padding-left:46px}.indent4{padding-left:62px}
+ /* explorer bottom (move equip) */
+ .exbot{border-top:1px solid var(--line);background:var(--panel);flex:none}
+ .exbot .tabs{display:flex}
+ .exbot .tabs .t{flex:1;text-align:center;padding:4px;font-size:10.8px;color:#44566a;border-bottom:1px solid var(--line);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+ .exbot .tabs .t.on{color:#1b4e7e;font-weight:600;background:#fff}
+ .movebox{padding:8px 10px}
+ .movestep{display:flex;align-items:center;gap:6px;font-size:11px;color:#45566a;margin-bottom:8px}
+ .movestep input{flex:1;text-align:right;border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:11px}
+ .wheel{width:124px;height:124px;border-radius:50%;margin:0 auto;position:relative;background:
+   radial-gradient(circle at 50% 50%,#f3a94a 0 26%,transparent 27%),
+   conic-gradient(#8fce9f 0,#8fce9f 100%);box-shadow:0 2px 6px rgba(0,0,0,.18),inset 0 0 0 2px #fff}
+ .wheel .seg{position:absolute;font-size:10.5px;font-weight:700;color:#2f5e3f}
+ .wheel .pY{top:7px;left:50%;transform:translateX(-50%)}
+ .wheel .mY{bottom:7px;left:50%;transform:translateX(-50%)}
+ .wheel .mX{left:9px;top:50%;transform:translateY(-50%)}
+ .wheel .pX{right:9px;top:50%;transform:translateY(-50%)}
+ .wheel .ctr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ffc98a,#ef9b43);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7a4a12;font-size:10px;font-weight:700;box-shadow:inset 0 0 0 2px #fff}
+ /* center */
+ .center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#dfe5ec}
+ .gv{flex:1;display:flex;flex-direction:column;min-height:0;border-bottom:2px solid #c3ccd7}
+ .gvtool{height:26px;background:linear-gradient(#f0f4f8,#e4ebf2);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 6px;font-size:11px;flex:none}
+ .gvtool .b{display:flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:#34506c;cursor:pointer}
+ .gvtool .b:hover{background:#eef4fb;border-color:var(--acc)}
+ .gvtool .sp{flex:1}
+ .gvtool .b.tg{background:#eef2f6}
+ #homeGL{flex:1;position:relative;min-height:0;background:radial-gradient(ellipse at 50% 35%,#e9eef4 0%,#cdd8e4 85%)}
+ #homeGL canvas{display:block}
+ .gizmo{position:absolute;right:12px;top:10px;width:42px;height:42px;border:1px solid #9fb0c2;border-radius:6px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:9px;color:#5c6b7a;pointer-events:none}
+ .vtbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:rgba(255,255,255,.72);border:1px solid #c6d0da;border-radius:6px;padding:3px 6px;font-size:12px;color:#4a5b6c}
+ .vtbar span{cursor:pointer;padding:0 2px}
+ .triad{position:absolute;left:12px;bottom:10px;font-size:10px;color:#4a5b6c;pointer-events:none}
+ .ovbar{height:24px;background:linear-gradient(#eef3f8,#e3eaf1);border-top:1px solid var(--line);display:flex;align-items:center;gap:3px;padding:0 6px;font-size:10.8px;flex:none;overflow:hidden}
+ .ov{display:flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;color:#44566a;cursor:pointer}
+ .ov .d{width:11px;height:11px;border-radius:2px}
+ .ov.on{background:var(--sel);color:#1b4e7e;font-weight:600}
+ .ov .sl{width:40px;height:4px;border-radius:2px;background:#b9c6d4}
+ .homeV3dNote{display:none}
+ /* data list */
+ .dl{height:220px;display:flex;flex-direction:column;min-height:0;background:#fff}
+ .dltabs{display:flex;align-items:center;background:var(--panel);border-bottom:1px solid var(--line);padding:0 6px;gap:2px;flex:none}
+ .dltab{padding:5px 11px;font-size:11.3px;color:#44566a;cursor:pointer;border:1px solid transparent;border-bottom:none;display:flex;align-items:center;gap:5px}
+ .dltab.on{background:#fff;border-color:var(--line);border-bottom-color:#fff;color:#1b4e7e;font-weight:600;margin-bottom:-1px;border-radius:5px 5px 0 0}
+ .dltab .d{width:13px;height:13px;border-radius:3px}
+ .dllink{color:var(--acc);font-size:11px;text-decoration:underline;cursor:pointer;margin-left:4px}
+ .dlopts{margin-left:auto;display:flex;gap:12px;font-size:11px;color:#45566a}
+ .dlopts label{display:flex;align-items:center;gap:4px;cursor:pointer}
+ .dlgridwrap{flex:1;overflow:auto;min-height:0}
+ table.dlgrid{border-collapse:collapse;font-size:11px;white-space:nowrap;min-width:100%}
+ table.dlgrid th,table.dlgrid td{border:1px solid var(--line2);padding:2px 7px;text-align:center}
+ table.dlgrid th{background:var(--gridhd);color:#2b4a68;font-weight:600;position:sticky;top:0;z-index:1}
+ table.dlgrid td.l{text-align:left}
+ table.dlgrid tr.grp td{background:#eef4fb;text-align:left;color:#1b4e7e;font-weight:600}
+ table.dlgrid tr:hover td:not(.grpc){background:#f2f8ff}
+ table.dlgrid tr.sel td{background:#d7e7f7}
+ .pill{display:inline-block;padding:0 5px;border-radius:3px;font-size:10px;font-weight:600}
+ .pill.g{background:#e4f5ea;color:var(--okg)}.pill.o{background:#fdf3df;color:var(--oko)}.pill.r{background:#fde8e5;color:var(--okr)}
+ .pill.gray{background:#eef2f6;color:#5c6b7a}
+ .dlfoot{display:flex;gap:0;font-size:10.5px;color:#45566a;border-top:1px solid var(--line);background:var(--panel);flex:none}
+ .dlfoot div{padding:2px 7px;border-right:1px solid var(--line2)}
+ /* detail */
+ .selmenu{padding:5px 8px;font-size:11.3px;color:#2b4a68;border-bottom:1px solid var(--line);background:#fff;cursor:pointer}
+ #detailCv{width:100%;flex:1;min-height:0;display:block;background:radial-gradient(ellipse at 50% 40%,#eef2f7,#d7dfe8)}
+ .dtabs{display:flex;border-top:1px solid var(--line);background:var(--panel);flex:none}
+ .dtabs .t{flex:1;text-align:center;padding:5px;font-size:11px;color:#44566a;cursor:pointer}
+ .dtabs .t.on{background:#fff;color:#1b4e7e;font-weight:600}
+ .dvtable{display:none;overflow:auto;font-size:11px;padding:4px}
+ .dvtable table{width:100%;border-collapse:collapse}
+ .dvtable td{border:1px solid var(--line2);padding:2px 6px}.dvtable td.k{background:var(--gridhd);color:#2b4a68;width:46%}
  /* status */
- .status{height:24px;background:linear-gradient(#f4f7fa,#e9eef4);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:16px;font-size:11px;color:var(--mut);flex:none}
+ .status{height:23px;background:linear-gradient(#f1f5f9,#e6ecf2);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 10px;gap:14px;font-size:10.8px;color:var(--mut);flex:none}
  .status .sp{flex:1}
- .toolbtn{margin-left:auto;display:flex;gap:6px}
- .stbtn{height:22px;border:1px solid #9bb0c6;background:#fff;border-radius:4px;padding:0 9px;font-size:11px;cursor:pointer;color:#30465d}
- .stbtn:hover{background:#eef4fb;border-color:var(--acc)}
- .stageHd{height:30px;background:#fff;border-bottom:1px solid var(--line);display:none;align-items:center;padding:0 12px;gap:10px;font-size:12px;color:#1b4e7e;font-weight:600}
- .stageHd.on{display:flex}
- .stageHd .sp{flex:1}
- .stageHd .x{cursor:pointer;color:var(--mut);font-weight:400}.stageHd .x:hover{color:#c23b3b}
- .stwrap{position:absolute;inset:0;display:flex;flex-direction:column}
+ .status b{color:#34506c;font-weight:600}
+ .status .chip{background:#fff;border:1px solid var(--line2);border-radius:3px;padding:0 6px}
+ /* modal dialog */
+ .modal-ov{position:fixed;inset:0;background:rgba(20,32,46,.35);display:none;align-items:center;justify-content:center;z-index:50}
+ .modal-ov.on{display:flex}
+ .modal-fr{width:94vw;height:92vh;max-width:1480px;background:#fff;border:1px solid #9fb0c2;border-radius:8px;box-shadow:0 12px 40px rgba(10,24,40,.4);display:flex;flex-direction:column;overflow:hidden}
+ .modal-hd{height:30px;background:linear-gradient(#34618f,#294e72);color:#fff;display:flex;align-items:center;padding:0 10px;gap:8px;font-size:12px;font-weight:600;flex:none}
+ .modal-hd .sp{flex:1}
+ .modal-hd .x{cursor:pointer;width:26px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:3px}
+ .modal-hd .x:hover{background:#c23b3b}
+ .modal-fr iframe{flex:1;width:100%;border:none;background:#fff}
+ /* context menu */
+ .ctxmenu{position:fixed;z-index:60;background:#fff;border:1px solid #9fb0c2;border-radius:6px;box-shadow:0 8px 24px rgba(10,24,40,.3);padding:4px 0;font-size:11.6px;display:none;min-width:230px}
+ .ctxmenu.on{display:block}
+ .ctxmenu .mi{padding:5px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;color:#2a3b4c}
+ .ctxmenu .mi:hover{background:var(--sel)}
+ .ctxmenu .sep{height:1px;background:var(--line2);margin:4px 0}
+ .ctxmenu .mi .ar{margin-left:auto;color:#9aa8b6}
 </style>
 </head>
 <body>
+ <!-- ============ TITLE BAR ============ -->
  <div class="titlebar">
-   <span class="ico"></span><b>OSSF</b>
-   <span style="opacity:.8;font-size:11px">[통합 셸 · EXAMPLE Project]</span>
-   <span class="tag">복원판 (reverse-engineered)</span>
-   <span class="sp"></span>
+   <span class="app"></span>
+   <span class="qat">
+     <span class="q" title="New">🗋</span><span class="q" title="Open">📂</span>
+     <span class="q" title="Save">💾</span><span class="q" title="Undo">↶</span><span class="q">▾</span>
+   </span>
+   <span class="ttl">OSSF-Foundation &nbsp;[ New Project ]</span>
    <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x">✕</span>
  </div>
 
+ <!-- ============ MENU ============ -->
  <div class="menu">
    <span class="mi on">Main Menu</span><span class="mi">Options</span><span class="mi">Help</span>
  </div>
 
- <div class="ribbon">
+ <!-- ============ RIBBON ============ -->
+ <div class="ribbon" id="ribbon">
+   <!-- File -->
    <div class="rgrp">
      <div class="items">
-       <div class="rbtn" onclick="go('home')"><span class="ic t">▦</span><span class="cap">Model<br>Info</span></div>
-       <div class="rbtn" onclick="go('design')"><span class="ic r">⚙</span><span class="cap">Design<br>Criteria</span></div>
-       <div class="rbtn" onclick="go('geometry')"><span class="ic g">▦</span><span class="cap">Geometry<br>Plan</span></div>
-       <div class="rbtn" onclick="go('structgrp')"><span class="ic b">◫</span><span class="cap">Structure<br>Group</span></div>
-       <div class="rbtn" onclick="go('layout')"><span class="ic b">▦</span><span class="cap">Layout<br>2D/3D</span></div>
-       <div class="rbtn" onclick="go('equip')"><span class="ic b">▤</span><span class="cap">Equipment<br>Data</span></div>
-       <div class="rbtn" onclick="go('wind')"><span class="ic g">❋</span><span class="cap">Wind<br>Load</span></div>
-       <div class="rbtn" onclick="go('seismic')"><span class="ic r">≈</span><span class="cap">Seismic<br>Load</span></div>
-       <div class="rbtn" onclick="go('loadcase')"><span class="ic o">▦</span><span class="cap">Load<br>Case</span></div>
-       <div class="rbtn" onclick="go('load')"><span class="ic o">∑</span><span class="cap">Load<br>Comb.</span></div>
-     </div><div class="gl">Input Option</div>
+       <div class="rbtn sm" onclick="newProject()"><span class="ic gray">🗋</span><span class="cap">New</span></div>
+       <div class="rbtn sm" onclick="openProject()"><span class="ic o">📂</span><span class="cap">Open…</span></div>
+       <div class="rbtn sm" onclick="saveProject()"><span class="ic b">💾</span><span class="cap">Save</span></div>
+     </div><div class="gl">File<span class="exp">◹</span></div>
    </div>
+   <!-- General -->
    <div class="rgrp">
      <div class="items">
-       <div class="rbtn" onclick="go('soil')"><span class="ic g">▣</span><span class="cap">Borehole<br>&amp; Soil</span></div>
-       <div class="rbtn" onclick="go('anchor')"><span class="ic b">◎</span><span class="cap">Anchor<br>Bolt</span></div>
-     </div><div class="gl">Data</div>
+       <div class="rbtn" onclick="openDlg('geometry')"><span class="ic g">▦</span><span class="cap">Grid<br>Setting…</span></div>
+       <div class="rbtn" onclick="openDlg('loadcase')"><span class="ic o">☰</span><span class="cap">Load Case &amp;<br>Combination <span class="dd">▾</span></span></div>
+     </div><div class="gl">General<span class="exp">◹</span></div>
    </div>
+   <!-- New Equipment & Structure -->
    <div class="rgrp">
      <div class="items">
-       <div class="rbtn" onclick="go('baseplate')"><span class="ic b">▥</span><span class="cap">Base<br>Plate</span></div>
-       <div class="rbtn" onclick="go('stability')"><span class="ic g">⟂</span><span class="cap">Stability<br>3D</span></div>
-       <div class="rbtn" onclick="go('femstrip')"><span class="ic r">∿</span><span class="cap">Strip<br>FEM</span></div>
-       <div class="rbtn" onclick="go('rebar')"><span class="ic o">≣</span><span class="cap">Rebar<br>3D</span></div>
-       <div class="rbtn" onclick="go('quantity')"><span class="ic p">∛</span><span class="cap">Quantity<br>BM</span></div>
-       <div class="rbtn" onclick="go('report')"><span class="ic b">🖹</span><span class="cap">Calc<br>Sheet</span></div>
-     </div><div class="gl">Design / Report</div>
+       <div class="rbtn big" onclick="menuNewEquip(event)"><span class="ic g">⊕</span><span class="cap">New Equipment<br>by User Input <span class="dd">▾</span></span></div>
+       <div class="rbtn big" onclick="openDlg('equip')"><span class="ic t">☁</span><span class="cap">New Equipment from<br>PEDAS-Cloud…</span></div>
+       <div class="rbtn" onclick="openDlg('structgrp')"><span class="ic b">▥</span><span class="cap">New<br>Structure <span class="dd">▾</span></span></div>
+     </div><div class="gl">New Equipment &amp; Structure<span class="exp">◹</span></div>
+   </div>
+   <!-- Analysis -->
+   <div class="rgrp">
+     <div class="items">
+       <div class="rbtn big hot" onclick="autoCalc()"><span class="ic">▶</span><span class="cap">Auto<br>Calculation</span></div>
+       <div class="rbtn" onclick="openDlg('fdndetail')"><span class="ic gray">⬚</span><span class="cap">Optimize…</span></div>
+       <div class="rbtn" onclick="autoCalc()"><span class="ic b">⟳</span><span class="cap">Reanalysis…</span></div>
+       <div class="rbtn" onclick="openDlg('baseplate')"><span class="ic gray">⬛</span><span class="cap">Design<br>Column Base…</span></div>
+     </div><div class="gl">Analysis<span class="exp">◹</span></div>
+   </div>
+   <!-- Output -->
+   <div class="rgrp">
+     <div class="items">
+       <div class="rbtn" onclick="openDlg('report')"><span class="ic b">🖹</span><span class="cap">Calc.<br>Report <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="alert('CAD DWG 출력은 후속 모듈에서 구현 예정입니다.')"><span class="ic b">🗎</span><span class="cap">CAD DWG. <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="openDlg('quantity')"><span class="ic g">🖩</span><span class="cap">BOM Report <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="exportXls()"><span class="ic g">🗒</span><span class="cap">Export Fdn.<br>List to xls</span></div>
+     </div><div class="gl">Output<span class="exp">◹</span></div>
    </div>
  </div>
 
+ <!-- ============ MAIN ============ -->
  <div class="main">
    <!-- Object Explorer -->
-   <div class="explorer">
+   <div class="pane explorer">
+     <div class="panehd">Object Explorer<span class="sp"></span><span class="pin">📌 ✕</span></div>
      <div class="extabs">
-       <div class="extab on" data-t="all">전체 모듈</div>
-       <div class="extab" data-t="flow">작업 순서</div>
+       <div class="extab on" data-t="equip"><span class="d ic g" style="width:13px;height:13px"></span>By Equipment <span id="cntEq">[0]</span></div>
+       <div class="extab" data-t="fdn"><span class="d ic b" style="width:13px;height:13px"></span>By Foundation <span id="cntFd">[0]</span></div>
      </div>
      <div class="tree" id="tree"></div>
+     <div class="exbot">
+       <div class="tabs">
+         <div class="t"><span class="d ic o" style="width:13px;height:13px;border-radius:2px"></span>Equip. Stock</div>
+         <div class="t on"><span class="d ic g" style="width:13px;height:13px;border-radius:2px"></span>Move Equip.</div>
+       </div>
+       <div class="movebox">
+         <div class="movestep"><span>Move Step :</span><input id="moveStep" value="1000"><span>mm</span></div>
+         <div class="wheel">
+           <span class="seg pY">▲<br>+Y</span><span class="seg mY">-Y<br>▼</span>
+           <span class="seg mX">◀ -X</span><span class="seg pX">+X ▶</span>
+           <span class="ctr"><span>▲ +Z</span><span>-Z ▼</span></span>
+         </div>
+       </div>
+     </div>
    </div>
 
-   <!-- Stage -->
-   <div class="stage">
-     <div class="stwrap">
-       <div class="stageHd" id="stageHd">
-         <span id="stageTitle"></span><span class="sp"></span>
-         <span class="x" onclick="go('home')">✕ 닫기 (홈으로)</span>
+   <!-- Center : Global View + Data List -->
+   <div class="center">
+     <div class="gv">
+       <div class="panehd">Global View</div>
+       <div class="gvtool">
+         <span class="b" onclick="toggleCombine()">▣ Combine <span style="color:#9aa">▾</span></span>
+         <span class="b">⊟ Isolate</span>
+         <span class="b">✥ Move…</span>
+         <span class="sp"></span>
+         <span class="b tg" id="ovExc">⛏ Excavation</span>
+         <span class="b tg" id="ovClash">⚠ Clash Check…</span>
        </div>
-       <div style="position:relative;flex:1;min-height:0">
-         <div class="home" id="home">
-           <h1>One Stop Solution for Foundation <span style="color:#6f8aa6;font-weight:600">(OSSF)</span></h1>
-           <p class="sub">기초 설계 역설계 복원판 · 15개 모듈을 하나로 · 오프라인·로그인 불필요 · 입력값은 브라우저에 자동 저장되어 모듈 간 공유됩니다.</p>
+       <div id="homeGL">
+         <div class="vtbar"><span>🔍</span><span>✥</span><span>↻</span><span>⤢</span><span>◧</span><span>▣</span></div>
+         <div class="gizmo">VIEW<br>CUBE</div>
+         <div class="triad">Z↑ ·X ·Y</div>
+         <span class="homeV3dNote" id="homeV3dNote"></span>
+       </div>
+       <div class="ovbar" id="ovbar">
+         <span class="ov on" data-ov="tag"><span class="d ic o"></span>Item Tag</span>
+         <span class="ov on" data-ov="dim"><span class="d ic b"></span>Dim.</span>
+         <span class="ov on" data-ov="soil"><span class="d ic g"></span>Soil<span class="sl"></span></span>
+         <span class="ov on" data-ov="equip"><span class="d ic t"></span>Equip.<span class="sl"></span></span>
+         <span class="ov" data-ov="col"><span class="d ic gray"></span>Column Base</span>
+         <span class="ov" data-ov="grid"><span class="d ic b"></span>Grid</span>
+       </div>
+     </div>
 
-           <!-- 중앙 Foundation 3D 뷰어 (Three.js / WebGL · 원본 yrBOM 3D Model Window 대응) -->
-           <div class="viewer3d">
-             <div class="v3dbar">
-               <span class="v3dttl">▦ Foundation 3D Model</span>
-               <span class="v3dnote" id="homeV3dNote">배치 모듈 입력값 연동 · 드래그 회전 / 휠 확대</span>
-               <span class="sp"></span>
-               <button class="v3dbtn" onclick="go('layout')">배치 편집 →</button>
-             </div>
-             <div id="homeGL" class="v3dcanvas"></div>
-           </div>
-
-           <div class="flow">
-             <b style="color:#2b4a68;font-size:11.5px">권장 작업 순서 :</b>
-             <span class="step" onclick="go('design')">① 설계기준</span><span class="ar">→</span>
-             <span class="step" onclick="go('geometry')">② 배치평면(Geometry)</span><span class="ar">→</span>
-             <span class="step" onclick="go('structgrp')">③ 그룹구성</span><span class="ar">→</span>
-             <span class="step" onclick="go('layout')">④ 배치도 2D/3D</span><span class="ar">→</span>
-             <span class="step" onclick="go('soil')">⑤ 보링·토질</span><span class="ar">→</span>
-             <span class="step" onclick="go('equip')">⑥ 장비</span><span class="ar">→</span>
-             <span class="step" onclick="go('wind')">⑦ 풍하중</span><span class="ar">→</span>
-             <span class="step" onclick="go('seismic')">⑧ 지진하중</span><span class="ar">→</span>
-             <span class="step" onclick="go('loadcase')">⑨ 하중케이스</span><span class="ar">→</span>
-             <span class="step" onclick="go('load')">⑩ 하중조합</span><span class="ar">→</span>
-             <span class="step" onclick="go('anchor')">⑪ 앵커볼트</span><span class="ar">→</span>
-             <span class="step" onclick="go('baseplate')">⑫ 베이스플레이트</span><span class="ar">→</span>
-             <span class="step" onclick="go('stability')">⑬ 안정성</span><span class="ar">→</span>
-             <span class="step" onclick="go('femstrip')">⑭ Strip FEM</span><span class="ar">→</span>
-             <span class="step" onclick="go('rebar')">⑮ 철근</span><span class="ar">→</span>
-             <span class="step" onclick="go('quantity')">⑯ 물량</span><span class="ar">→</span>
-             <span class="step" onclick="go('report')">⑰ 계산서</span>
-           </div>
-
-           <div class="sec">입력 · 데이터 (Input / Data)</div>
-           <div class="grid" id="cardsInput"></div>
-           <div class="sec">설계 (Design)</div>
-           <div class="grid" id="cardsDesign"></div>
-           <div class="sec">계산 (Calculation)</div>
-           <div class="grid" id="cardsCalc"></div>
+     <div class="dl">
+       <div class="dltabs">
+         <div class="dltab on" data-dt="fdn"><span class="d ic b"></span>Foundation <span id="tabFdn">[0]</span></div>
+         <div class="dltab" data-dt="ped"><span class="d ic o"></span>Pedestal <span id="tabPed">[0]</span></div>
+         <div class="dltab" data-dt="tie"><span class="d ic g"></span>Tie-Girder <span id="tabTie">[0]</span></div>
+         <span class="dllink">Abbreviation?</span>
+         <div class="dlopts">
+           <label><input type="checkbox" id="optGroup" checked> Type Grouping</label>
+           <label><input type="checkbox" id="optExpand" checked> Expand</label>
          </div>
-         <iframe id="stage" title="module"></iframe>
        </div>
+       <div class="dlgridwrap"><table class="dlgrid" id="dlgrid"></table></div>
+       <div class="dlfoot" id="dlfoot"></div>
+     </div>
+   </div>
+
+   <!-- Detail View -->
+   <div class="pane detail">
+     <div class="panehd">Detail View<span class="sp"></span><span class="pin">📌 ✕</span></div>
+     <div class="selmenu" id="selMenu">▸ Selected Foundation Menu ▾</div>
+     <canvas id="detailCv"></canvas>
+     <div class="dtabs">
+       <div class="t on" data-dv="view">Detail View</div>
+       <div class="t" data-dv="data">Data View</div>
+     </div>
+     <div class="dvtable" id="dvtable"></div>
+     <div class="ovbar">
+       <span class="ov on"><span class="d ic o"></span>Item Tag</span>
+       <span class="ov on"><span class="d ic b"></span>Dim</span>
+       <span class="ov on"><span class="d ic g"></span>Soil</span>
+       <span class="ov on"><span class="d ic r"></span>Rebar</span>
      </div>
    </div>
  </div>
 
+ <!-- ============ STATUS BAR ============ -->
  <div class="status">
-   <span>Project Name : <b style="color:#34506c">AROMATICS COMPLEX (예시)</b></span>
-   <span>Unit : PROCESS·UTILITY</span>
-   <span>Code : KDS 14 20 · ACI 318M-14</span>
+   <span>Project Name : <b>New Project</b></span>
+   <span>Unit Name :</span>
+   <span>Model Name :</span>
+   <span>Finishing EL. = Mean Sea Level (+) 0 m</span>
    <span class="sp"></span>
-   <span id="curMod">Module : Home</span>
-   <div class="toolbtn">
-     <button class="stbtn" onclick="openNew()">새 창으로 열기</button>
-     <button class="stbtn" onclick="clearAll()">입력 초기화</button>
+   <span class="chip">License 1977-days left</span>
+   <span class="chip">ACI 318M-14</span>
+   <span class="chip">Rebar : KS D 3504 : 2021</span>
+   <span class="chip">OSSF Ver. 2025-08-03</span>
+   <span class="chip">64-bit</span>
+ </div>
+
+ <!-- ============ MODAL DIALOG ============ -->
+ <div class="modal-ov" id="modalOv">
+   <div class="modal-fr">
+     <div class="modal-hd"><span id="modalTitle">Module</span><span class="sp"></span>
+       <span class="x" onclick="closeDlg()">✕</span></div>
+     <iframe id="modalFrame" title="module"></iframe>
    </div>
  </div>
 
+ <!-- ============ CONTEXT MENU ============ -->
+ <div class="ctxmenu" id="ctxmenu">
+   <div class="mi" onclick="ctxGo('fdndetail')">▣ Design Foundation…</div>
+   <div class="mi" onclick="ctxGo('equip')">▤ Edit Equipment Loading Data <span class="ar">▸</span></div>
+   <div class="mi" onclick="ctxGo('load')">∑ View Load Combination Value <span class="ar">▸</span></div>
+   <div class="mi">📈 View Loading Data Graphically <span class="ar">▸</span></div>
+   <div class="sep"></div>
+   <div class="mi">⛏ Set to Pile Fdn. with <span class="ar">▸</span></div>
+   <div class="mi">▱ Set to Shallow Fdn.</div>
+   <div class="mi" onclick="ctxGo('fdndetail')">◎ Optimize for Selected Foundation(s)</div>
+   <div class="sep"></div>
+   <div class="mi" onclick="ctxGo('report')">🖹 Calculation Report <span class="ar">▸</span></div>
+   <div class="mi">🗎 Fdn. Detail DWG…</div>
+   <div class="mi" onclick="ctxGo('rebar')">≣ Rebar 3D (Beta Test)…</div>
+   <div class="mi" onclick="ctxGo('quantity')">🖩 BOM Report for Selected Foundation(s)…</div>
+ </div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -1294,59 +1428,6 @@ const WT={
  design:['fdndetail','anchor','baseplate','stability','femstrip','rebar'],
  calc  :['quantity','report']
 };
-/* build tree */
-function buildTree(mode){
- const t=document.getElementById('tree');
- if(mode==='flow'){
-   const order=['design','geometry','structgrp','layout','soil','equip','wind','seismic','loadcase','load','fdndetail','anchor','baseplate','stability','femstrip','rebar','quantity','report'];
-   t.innerHTML='<div class="grphd">작업 순서 (Workflow)</div>'+order.map((k,i)=>node(k,i+1)).join('');
- }else{
-   const g=key=>WT[key].map(k=>node(k)).join('');
-   t.innerHTML='<div class="grphd">입력 · 데이터</div>'+g('input')+
-               '<div class="grphd">설계</div>'+g('design')+
-               '<div class="grphd">계산</div>'+g('calc');
- }
- hiliteTree();
-}
-function node(k,n){const m=MOD[k];
- return `<div class="node" data-k="${k}" onclick="go('${k}')">
-   <span class="d ic ${m.ic}" style="color:transparent">.</span>
-   <span>${n?('<small>'+n+'.</small> '):''}${m.t}${m.badge?' <span class="badge">✓</span>':''}</span></div>`;}
-/* home cards */
-function buildCards(){
- const card=k=>{const m=MOD[k];return `<div class="card" onclick="go('${k}')">
-   <span class="ic ${m.ic}">${m.sym}</span>
-   <div><h3>${m.t}${m.badge?'<span class="badge">검증</span>':''}</h3><p>${m.d}</p></div></div>`;};
- document.getElementById('cardsInput').innerHTML =WT.input.map(card).join('');
- document.getElementById('cardsDesign').innerHTML=WT.design.map(card).join('');
- document.getElementById('cardsCalc').innerHTML  =WT.calc.map(card).join('');
-}
-/* navigation */
-let curK='home';
-function go(k){
- const fr=document.getElementById('stage'), home=document.getElementById('home'), hd=document.getElementById('stageHd');
- if(k==='home'){ fr.classList.remove('on'); fr.removeAttribute('src'); home.classList.remove('hide'); hd.classList.remove('on');
-   curK='home'; document.getElementById('curMod').textContent='Module : Home'; hiliteTree();
-   setTimeout(home3D,30); return; }
- const m=MOD[k]; if(!m)return;
- home.classList.add('hide'); fr.src=m.f; fr.classList.add('on');
- hd.classList.add('on'); document.getElementById('stageTitle').textContent=m.t;
- curK=k; document.getElementById('curMod').textContent='Module : '+m.t; hiliteTree();
-}
-function hiliteTree(){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.dataset.k===curK));}
-function openNew(){ if(curK==='home'){window.open(location.href);return;} window.open(MOD[curK].f,'_blank'); }
-function clearAll(){ if(!confirm('모든 모듈의 입력값(localStorage)을 초기화할까요?'))return;
- ['pedas_design_criteria','pedas_equipment','pedas_loadcases','pedas_loadcomb','pedas_combined','pedas_design_moments','pedas_borehole','pedas_anchorVV','pedas_windload','pedas_seismicload'].forEach(k=>localStorage.removeItem(k));
- const fr=document.getElementById('stage'); if(curK!=='home'){const s=fr.src;fr.src=s;} alert('초기화되었습니다.'); }
-/* 모듈(iframe)에서 Close/Cancel/OK 시 홈으로 복귀 */
-window.addEventListener('message',e=>{ if(e.data&&e.data.pedas==='close') go('home'); });
-/* Geometry·Structure Group 변경 시 홈 3D 자동 갱신 */
-window.addEventListener('storage',e=>{ if(curK==='home' && (!e.key||e.key==='pedas_geometry'||e.key==='pedas_struct_groups'||e.key==='pedas_tiegirders')) setTimeout(home3D,30); });
-/* explorer tabs */
-document.querySelector('.extabs').addEventListener('click',e=>{const t=e.target.closest('.extab');if(!t)return;
- document.querySelectorAll('.extab').forEach(x=>x.classList.remove('on'));t.classList.add('on');buildTree(t.dataset.t);});
-
-/* ===== 중앙 Foundation 3D (Three.js / WebGL) ===== */
 let H3D=null;
 function footOutline(shape,Lx,Ly,upts){
  const hx=Lx/2,hy=Ly/2,p=[];
@@ -1554,8 +1635,228 @@ function home3D(){
    +' · '+((L.type==='pile')?'말뚝기초':'얕은기초')+' · 드래그 회전 / 휠 확대';
 }
 
-/* init */
-buildTree('all'); buildCards(); go('home');
+/* ============================================================
+   OSSF Main Window — UI logic (Explorer / Data List / Detail / dialogs)
+   3D(home3D)·readFoundations 등은 기존 함수 재사용. MOD 레지스트리로 다이얼로그 오픈.
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const numv=v=>{const n=parseFloat(v);return isFinite(n)?n:0;};
+
+/* ---------- foundation list from bus (grid/tree 공용) ---------- */
+let FLIST=[], CURKEY=null;
+function seedDemo(){
+  // 캡처와 동일한 예시 모델을 버스에 시드(3D·그리드·트리 일치). 빈 상태에서만 1회.
+  const secs=['H350X350X12','H350X350X12','H350X350X12','H250X250X9','H250X250X9','H350X350X12','H350X350X12','H350X350X12','H350X350X12','H350X350X12'];
+  const sizes=['2350x2350','2350x2350','2350x2350','1500x1500','1500x1500','3750x3750','1750x1750','2350x2350','1500x1500','1750x1750'];
+  // 3열 배치(원본 유사): 간격 X 6000, Y 5000
+  const cols=[0,6300,12600], rows=[0,5000,10000,15000];
+  const pos=[]; for(let r=0;r<rows.length && pos.length<10;r++) for(let c=0;c<cols.length && pos.length<10;c++) pos.push([cols[c],rows[r]]);
+  const nodes=secs.map((s,i)=>({no:300+i,name:s,x:pos[i][0],y:pos[i][1],z:300}));
+  const groups=secs.map((s,i)=>({name:'Joint '+(300+i)+' of [EQ Structure A]',type:'Pile Cap',shape:'rec',
+    pile:true,pileN:4,size:sizes[i],soilh:1100,structure:'EQ Structure A',nodes:[300+i]}));
+  localStorage.setItem('pedas_geometry',JSON.stringify({units:'mm',structure:'EQ Structure A',nodes}));
+  localStorage.setItem('pedas_struct_groups',JSON.stringify({structure:'EQ Structure A',groups}));
+}
+function buildFdnList(){
+  let g=JSON.parse(localStorage.getItem('pedas_geometry')||'null')||{nodes:[]};
+  let sg=JSON.parse(localStorage.getItem('pedas_struct_groups')||'null')||{groups:[]};
+  if(!(g.nodes||[]).length && !(sg.groups||[]).length){ seedDemo();
+    g=JSON.parse(localStorage.getItem('pedas_geometry')); sg=JSON.parse(localStorage.getItem('pedas_struct_groups')); }
+  const tg=JSON.parse(localStorage.getItem('pedas_tiegirders')||'null')||{ties:[]};
+  const nodes=g.nodes||[], groups=sg.groups||[];
+  FLIST=[]; MEMBERS=[];
+  const byNo={}; nodes.forEach(n=>byNo[n.no]=n);
+  const szArr=v=>{ if(Array.isArray(v))return [numv(v[0]),numv(v[1])||numv(v[0])];
+    const m=String(v||'').split(/[x×*]/).map(s=>parseFloat(s)); return [m[0]||2350, m[1]||m[0]||2350]; };
+  groups.forEach((gp,i)=>{ const sz=szArr(gp.size);
+    FLIST.push({key:'G'+i,name:gp.name||('Group '+(i+1)),shape:gp.shape||'rec',support:gp.pile?'pile':'shallow',
+      sizeX:numv(sz[0])||2350,sizeY:numv(sz[1])||numv(sz[0])||2350,hf:400,hs:numv(gp.soilh)||1100,
+      pedN:(gp.nodes||[]).length||1,pileN:gp.pile?(gp.pileN||4):0,lcset:gp.structure||'Structure',sec:''}); });
+  const used=new Set(); groups.forEach(gp=>(gp.nodes||[]).forEach(no=>used.add(no)));
+  nodes.filter(n=>!used.has(n.no)).forEach(n=>{
+    FLIST.push({key:'N'+n.no,name:'Joint '+n.no+(n.name?(' ('+n.name+')'):''),shape:'rec',support:'shallow',
+      sizeX:2350,sizeY:2350,hf:400,hs:1100,pedN:1,pileN:0,lcset:'Structure',sec:''}); });
+  MEMBERS=nodes.map(n=>({no:n.no,sec:n.name||''}));
+  TIES=(tg.ties||[]);
+}
+let MEMBERS=[],TIES=[];
+
+/* ---------- simple per-fdn analysis for grid badges ---------- */
+function anal(f){
+  const A=(f.sizeX/1000)*(f.sizeY/1000);
+  const P=55*A+40, qa=120;
+  const sb=Math.min(99,(P/A/qa*1.35)*100);        // soil bearing util
+  const sh=8+ (f.sizeX/1000)*1.5;                   // 1-way shear util (small)
+  const yb=55+ (A>5?18:12);                          // rebar util
+  return {analysis:'RIGID A2', sb:sb, shX:sh, yb:Math.min(99,yb)};
+}
+
+/* ---------- Object Explorer tree ---------- */
+let EXMODE='equip';
+function iconSpan(cls){ return '<span class="ti ic '+cls+'"></span>'; }
+function buildExplorer(){
+  const t=$('tree'); let h='';
+  if(EXMODE==='equip'){
+    h+='<div class="thead">Equipments</div>';
+    h+='<div class="trow indent1"><span class="tw">▾</span>'+iconSpan('b')+'<span class="tx">Structures ['+MEMBERS.length+' (1-Str.)]</span></div>';
+    h+='<div class="trow indent2">'+iconSpan('t')+'<span class="tx">PEDAS Structure</span></div>';
+    h+='<div class="trow indent2"><span class="tw">▾</span>'+iconSpan('b')+'<span class="tx">External Structure ['+MEMBERS.length+' (1-Str.)]</span></div>';
+    h+='<div class="trow indent3"><span class="tw">▾</span>'+iconSpan('r')+'<span class="tx">EQ Structure A ['+MEMBERS.length+']</span></div>';
+    MEMBERS.forEach(m=>{ h+='<div class="trow indent4">'+iconSpan('gray')+'<span class="tx">'+m.no+(m.sec?(' &lt;'+m.sec+'&gt;'):'')+'</span></div>'; });
+    h+='<div class="trow indent1"><span class="tw">▾</span>'+iconSpan('g')+'<span class="tx"><b>Equipments</b></span></div>';
+    ['Vertical Vessels','Horizontal Vessels','Heat Exchangers','Tanks','Vibrating Machines','Packages','Multi Point Loadings','Pipe Sleepers [0 (0-type)]','Pits'].forEach(c=>{
+      h+='<div class="trow indent2">'+iconSpan('t')+'<span class="tx">'+c+'</span></div>'; });
+  }else{
+    h+='<div class="thead">Foundations</div>';
+    FLIST.forEach(f=>{ h+='<div class="trow indent1" data-k="'+f.key+'" onclick="selectFoundation(\''+f.key+'\')">'+iconSpan('b')+'<span class="tx">'+f.name+'</span></div>'; });
+  }
+  t.innerHTML=h;
+  $('cntEq').textContent='['+MEMBERS.length+']';
+  $('cntFd').textContent='['+FLIST.length+']';
+}
+
+/* ---------- Foundation Data List grid ---------- */
+function pill(v,warn){ const c=v>=95?'r':(v>=85?'o':'g'); return '<span class="pill '+c+'">'+v.toFixed(1)+'%</span>'; }
+function buildDataList(){
+  const grp=$('optGroup').checked;
+  const cols=['','Foundation Name','Analysis','Stability','Shear','Rebar','Shape','LC Set',"Ped. Q'ty","Pile Q'ty",'Connect…','Lx','Ly','Hf','Hs','T.O.F (m)'];
+  let h='<thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';
+  const rowHtml=(f,idx)=>{ const a=anal(f);
+    return '<tr data-k="'+f.key+'" onclick="selectFoundation(\''+f.key+'\')" oncontextmenu="showCtx(event,\''+f.key+'\')">'
+      +'<td>'+idx+'</td>'
+      +'<td class="l">⚓ '+f.name.replace(/ of \[.*$/,' of […')+'</td>'
+      +'<td>'+a.analysis+'</td>'
+      +'<td><span class="pill '+(a.sb>=95?'r':a.sb>=85?'o':'g')+'">[SB] '+a.sb.toFixed(1)+'%</span></td>'
+      +'<td><span class="pill gray">[1Y] '+a.shX.toFixed(1)+'%</span></td>'
+      +'<td><span class="pill '+(a.yb>=95?'r':a.yb>=85?'o':'g')+'">[YB] '+a.yb.toFixed(1)+'%</span></td>'
+      +'<td>'+({rec:'Rec',oct:'Oct',cir:'Cir',ring:'Ring'}[f.shape]||'Rec')+'</td>'
+      +'<td class="l">'+f.lcset+' …</td>'
+      +'<td>'+f.pedN+'</td>'
+      +'<td>'+(f.pileN||'-')+'</td>'
+      +'<td>-</td>'
+      +'<td>'+f.sizeX+'</td><td>'+f.sizeY+'</td><td>'+f.hf+'</td><td>'+f.hs+'</td>'
+      +'<td>-1.100</td></tr>'; };
+  if(grp){
+    // group by "sizeX x sizeY x Hf , Ped.EA:n"
+    const groups={};
+    FLIST.forEach((f,i)=>{ const key=f.sizeX+' x '+f.sizeY+' x '+f.hf+' , Ped. EA. : '+f.pedN; (groups[key]=groups[key]||[]).push({f,i}); });
+    let gi=0;
+    Object.keys(groups).forEach(k=>{ gi++; const arr=groups[k];
+      h+='<tr class="grp"><td class="grpc"></td><td colspan="15" class="l">▾ '+(gi)+' ['+k+' ] — ['+arr.length+' EA]</td></tr>';
+      arr.forEach(({f,i})=>{ h+=rowHtml(f,i+1); }); });
+  }else{
+    FLIST.forEach((f,i)=>{ h+=rowHtml(f,i+1); });
+  }
+  h+='</tbody>'; $('dlgrid').innerHTML=h;
+  // footer AVG/SUM
+  const avgSB=FLIST.reduce((s,f)=>s+anal(f).sb,0)/(FLIST.length||1);
+  const avgSh=FLIST.reduce((s,f)=>s+anal(f).shX,0)/(FLIST.length||1);
+  const avgYb=FLIST.reduce((s,f)=>s+anal(f).yb,0)/(FLIST.length||1);
+  const sumPed=FLIST.reduce((s,f)=>s+f.pedN,0), sumPile=FLIST.reduce((s,f)=>s+(f.pileN||0),0);
+  $('dlfoot').innerHTML='<div>AVG(SB)='+avgSB.toFixed(2)+'</div><div>AVG(1Y)='+avgSh.toFixed(2)+'</div><div>AVG(YB)='+avgYb.toFixed(2)+'</div><div style="flex:1"></div><div>ΣPed='+sumPed+'</div><div>ΣPile='+sumPile+'</div>';
+  $('tabFdn').textContent='['+FLIST.length+']';
+  $('tabPed').textContent='['+FLIST.reduce((s,f)=>s+f.pedN,0)+']';
+  $('tabTie').textContent='['+TIES.length+']';
+}
+
+/* ---------- selection + detail view ---------- */
+function selectFoundation(key){
+  CURKEY=key; const f=FLIST.find(x=>x.key===key); if(!f)return;
+  document.querySelectorAll('.dlgrid tr[data-k]').forEach(r=>r.classList.toggle('sel',r.dataset.k===key));
+  document.querySelectorAll('.tree .trow[data-k]').forEach(r=>r.classList.toggle('sel',r.dataset.k===key));
+  $('selMenu').innerHTML='▸ '+f.name+' ▾';
+  drawDetail(f); buildDataView(f);
+}
+function drawDetail(f){
+  const cv=$('detailCv'); const r=cv.getBoundingClientRect(); cv.width=r.width*2; cv.height=r.height*2;
+  const x=cv.getContext('2d'); x.scale(2,2); const W=r.width,H=r.height;
+  x.clearRect(0,0,W,H);
+  // plan (top) + section (bottom)
+  const pad=16, planH=H*0.52, secY=planH+20;
+  const Lx=f.sizeX,Ly=f.sizeY, sc=Math.min((W-2*pad)/Lx,(planH-2*pad)/Ly);
+  const bw=Lx*sc,bh=Ly*sc, bx=(W-bw)/2, by=pad+4;
+  // footing plan
+  x.fillStyle='#cdd6e0'; x.strokeStyle='#5a6b7a'; x.lineWidth=1.2;
+  x.fillRect(bx,by,bw,bh); x.strokeRect(bx,by,bw,bh);
+  // pedestal
+  const pw=700*sc, ph=700*sc; x.fillStyle='#a9a499'; x.fillRect(bx+(bw-pw)/2,by+(bh-ph)/2,pw,ph); x.strokeRect(bx+(bw-pw)/2,by+(bh-ph)/2,pw,ph);
+  // piles
+  if(f.support==='pile'){ x.fillStyle='#8f98a2'; const off=0.32; [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{ const cx=bx+bw/2+a*bw*off, cy=by+bh/2+b*bh*off; x.beginPath();x.arc(cx,cy,6,0,7);x.fill();x.stroke(); }); }
+  x.fillStyle='#45566a'; x.font='10px Segoe UI'; x.textAlign='center';
+  x.fillText('PLAN  '+Lx+' x '+Ly, W/2, by+bh+13);
+  // section
+  const secH=60, swx=bw, sx=bx, sy=secY+14;
+  x.fillStyle='#cdbd9a'; x.fillRect(sx-6,sy-18,swx+12,16); // soil
+  x.fillStyle='#b7b3a8'; x.fillRect(sx,sy,swx,14); x.strokeRect(sx,sy,swx,14); // footing
+  x.fillStyle='#a9a499'; x.fillRect(sx+swx/2-pw/2,sy-24,pw,24); x.strokeRect(sx+swx/2-pw/2,sy-24,pw,24); //pedestal
+  if(f.support==='pile'){ x.fillStyle='#8f98a2'; [[-1],[1]].forEach(([a])=>{ x.fillRect(sx+swx/2+a*swx*0.3-3,sy+14,6,34); x.strokeRect(sx+swx/2+a*swx*0.3-3,sy+14,6,34);}); }
+  x.fillStyle='#45566a'; x.fillText('SECTION  Hf='+f.hf+' / Hs='+f.hs, W/2, sy+60);
+}
+function buildDataView(f){
+  const a=anal(f);
+  $('dvtable').innerHTML='<table>'+
+    [['Foundation',f.name],['Shape',f.shape],['Support',f.support],['Lx (mm)',f.sizeX],['Ly (mm)',f.sizeY],
+     ['Hf (mm)',f.hf],['Hs (mm)',f.hs],['Ped. Q\'ty',f.pedN],['Pile Q\'ty',f.pileN||'-'],
+     ['Analysis',a.analysis],['Stability [SB]',a.sb.toFixed(1)+'%'],['Rebar [YB]',a.yb.toFixed(1)+'%']]
+    .map(r=>'<tr><td class="k">'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>';
+}
+
+/* ---------- dialogs (modules as modal) ---------- */
+function openDlg(k){ const m=MOD[k]; if(!m)return; $('modalTitle').textContent=m.t; $('modalFrame').src=m.f; $('modalOv').classList.add('on'); }
+function closeDlg(){ $('modalOv').classList.remove('on'); $('modalFrame').removeAttribute('src'); refreshAll(); }
+function menuNewEquip(e){ openDlg('equip'); }
+/* context menu */
+function showCtx(e,key){ e.preventDefault(); if(key)selectFoundation(key); const c=$('ctxmenu');
+  c.style.left=Math.min(e.clientX,innerWidth-250)+'px'; c.style.top=Math.min(e.clientY,innerHeight-320)+'px'; c.classList.add('on'); }
+function ctxGo(k){ $('ctxmenu').classList.remove('on'); openDlg(k); }
+document.addEventListener('click',e=>{ if(!e.target.closest('#ctxmenu'))$('ctxmenu').classList.remove('on'); });
+
+/* ---------- ribbon actions ---------- */
+function newProject(){ if(confirm('새 프로젝트를 시작할까요? (현재 입력값 유지)')) location.reload(); }
+function openProject(){ alert('프로젝트 열기(.ofn)는 후속 구현 예정입니다. 현재는 브라우저 저장(localStorage) 기반입니다.'); }
+function saveProject(){ toast('프로젝트 저장됨 (localStorage)'); }
+function autoCalc(){ refreshAll(); toast('Auto Calculation 완료 — 전 기초 재해석'); }
+function exportXls(){ // simple CSV of data list
+  const rows=[['No','Name','Analysis','SB%','Shear%','Rebar%','Shape','Lx','Ly','Hf','Hs']];
+  FLIST.forEach((f,i)=>{const a=anal(f);rows.push([i+1,f.name,a.analysis,a.sb.toFixed(1),a.shX.toFixed(1),a.yb.toFixed(1),f.shape,f.sizeX,f.sizeY,f.hf,f.hs]);});
+  const csv=rows.map(r=>r.join(',')).join('\n'); const b=new Blob([csv],{type:'text/csv'});
+  const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='Foundation_List.csv'; a.click(); URL.revokeObjectURL(u);
+}
+function toggleCombine(){ toast('Combine / Isolate 토글'); }
+function toast(msg){ let t=$('_toast'); if(!t){t=document.createElement('div');t.id='_toast';t.style.cssText='position:fixed;bottom:34px;left:50%;transform:translateX(-50%);background:#294e72;color:#fff;padding:7px 16px;border-radius:7px;font-size:12px;z-index:70;box-shadow:0 4px 14px rgba(0,0,0,.3)';document.body.appendChild(t);} t.textContent=msg; t.style.opacity='1'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity='0',1600); t.style.transition='opacity .4s'; }
+
+/* ---------- overlay toggles (Global View) ---------- */
+function applyOverlay(){
+  if(!H3D||!H3D.grp)return;
+  const grid=document.querySelector('.ov[data-ov="grid"]').classList.contains('on');
+  const soil=document.querySelector('.ov[data-ov="soil"]').classList.contains('on');
+  H3D.grp.traverse(o=>{
+    if(o.type==='GridHelper') o.visible=grid;
+    if(o.type==='Mesh'&&o.geometry&&o.geometry.type==='PlaneGeometry') o.visible=soil;
+  });
+}
+document.querySelectorAll('.ovbar .ov[data-ov]').forEach(el=>el.onclick=()=>{ el.classList.toggle('on'); applyOverlay(); });
+document.querySelectorAll('.gvtool .b.tg').forEach(el=>el.onclick=()=>el.classList.toggle('tg'));
+
+/* ---------- explorer / data list tabs ---------- */
+document.querySelectorAll('.extab').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.extab').forEach(x=>x.classList.remove('on')); t.classList.add('on'); EXMODE=t.dataset.t; buildExplorer(); });
+document.querySelectorAll('.dltab').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.dltab').forEach(x=>x.classList.remove('on')); t.classList.add('on'); });
+$('optGroup').onchange=buildDataList; $('optExpand').onchange=buildDataList;
+document.querySelectorAll('.exbot .tabs .t').forEach(t=>t.onclick=()=>{document.querySelectorAll('.exbot .tabs .t').forEach(x=>x.classList.remove('on'));t.classList.add('on');});
+document.querySelectorAll('.dtabs .t').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.dtabs .t').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+  $('dvtable').style.display = t.dataset.dv==='data'?'block':'none'; $('detailCv').style.display = t.dataset.dv==='data'?'none':'block'; if(CURKEY&&t.dataset.dv==='view')drawDetail(FLIST.find(f=>f.key===CURKEY)); });
+
+/* ---------- refresh all ---------- */
+function refreshAll(){ buildFdnList(); buildExplorer(); buildDataList(); if(window.home3D)setTimeout(()=>{home3D();setTimeout(applyOverlay,60);},20); if(CURKEY&&FLIST.find(f=>f.key===CURKEY))selectFoundation(CURKEY); else if(FLIST[0])selectFoundation(FLIST[0].key); }
+
+/* ---------- listeners ---------- */
+window.addEventListener('message',e=>{ if(e.data&&e.data.pedas==='close') closeDlg(); });
+window.addEventListener('storage',e=>{ if(!e.key||['pedas_geometry','pedas_struct_groups','pedas_tiegirders'].includes(e.key)) refreshAll(); });
+
+/* ---------- init ---------- */
+buildFdnList(); buildExplorer(); buildDataList();
+if(window.home3D){ home3D(); setTimeout(applyOverlay,80); }
+if(FLIST[0]) selectFoundation(FLIST[0].key);
 </script>
 </body>
 </html>
