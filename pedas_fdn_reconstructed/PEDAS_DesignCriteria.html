@@ -8,79 +8,131 @@
  :root{
    --win:#eef1f5;--panel:#f6f8fa;--grp:#ffffff;--line:#c7ced8;--line2:#dfe4ea;
    --txt:#1d2733;--mut:#5c6b7a;--acc:#2f6fb0;--accbg:#e8f1fb;--hd:#dce6f2;
-   --ok:#1f8a4c;--ng:#c23b3b;--ribbon:#f3f6fa;--navsel:#d7e7f7;
+   --ok:#1f8a4c;--ng:#c23b3b;--tabbg:#e4eaf1;--tabsel:#fff;--pf:#2f6fb0;
+   --pref:#2f8a5a;
  }
  *{box-sizing:border-box}
  html,body{margin:0;height:100%}
- body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12.5px;color:var(--txt);
-   background:#9fb0c4;display:flex;align-items:flex-start;justify-content:center;padding:14px}
- .dialog{width:980px;max-width:100%;background:var(--win);border:1px solid #6d7d90;
-   border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden}
+ body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:12px;color:var(--txt);
+   background:#9fb0c4;display:flex;align-items:flex-start;justify-content:center;padding:12px}
+ .dialog{width:1010px;max-width:100%;background:var(--win);border:1px solid #6d7d90;
+   border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden;position:relative}
  /* title bar */
- .titlebar{height:34px;background:linear-gradient(#3b6ea5,#2f5c8a);color:#fff;display:flex;
-   align-items:center;padding:0 10px;font-weight:600;font-size:13px;gap:8px}
- .titlebar .ico{width:16px;height:16px;background:#ffd98a;border-radius:2px;display:inline-block;
-   box-shadow:inset 0 0 0 2px #cf9d3a}
+ .titlebar{height:32px;background:linear-gradient(#f4f7fb,#e3eaf2);color:#22425f;display:flex;
+   align-items:center;padding:0 8px;font-weight:600;font-size:12.5px;gap:7px;border-bottom:1px solid #c4cedb}
+ .titlebar .ico{width:15px;height:15px;border-radius:3px;display:inline-block;
+   background:conic-gradient(from 45deg,#5b9bd5,#2f6fb0,#3a7ab0,#5b9bd5)}
  .titlebar .sp{flex:1}
- .titlebar .wbtn{width:26px;height:22px;display:flex;align-items:center;justify-content:center;
-   border-radius:3px;cursor:default;color:#dce9f7}
+ .titlebar .tag{font-size:10px;color:#fff;background:#2f8a5a;border-radius:3px;padding:1px 6px;font-weight:600}
+ .titlebar .wbtn{width:26px;height:20px;display:flex;align-items:center;justify-content:center;
+   border-radius:3px;cursor:default;color:#55707f}
  .titlebar .wbtn.x:hover{background:#c23b3b;color:#fff}
- /* body: left nav + content */
- .body{display:grid;grid-template-columns:186px 1fr;min-height:560px}
- .nav{background:var(--panel);border-right:1px solid var(--line);padding:8px 0}
- .nav .ni{padding:9px 14px;cursor:pointer;color:var(--txt);border-left:3px solid transparent;
-   display:flex;gap:9px;align-items:center;font-size:12.5px}
- .nav .ni:hover{background:#eaf1f8}
- .nav .ni.on{background:var(--navsel);border-left-color:var(--acc);font-weight:600;color:#1b4e7e}
- .nav .ni .d{width:16px;height:16px;border-radius:3px;background:#c33;flex:none;
-   box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
- .nav .ni .d.c2{background:#2f8a5a}.nav .ni .d.c3{background:#b7791f}
- .nav .ni .d.c4{background:#7a5bb0}.nav .ni .d.c5{background:#2f6fb0}.nav .ni .d.c6{background:#99823a}
- .content{padding:14px 16px;overflow:auto;max-height:70vh}
+ /* top tabs */
+ .tabbar{display:flex;gap:2px;padding:6px 8px 0;background:var(--win);border-bottom:1px solid #b9c3d1}
+ .tab{display:flex;align-items:center;gap:6px;padding:6px 13px;font-size:12px;cursor:pointer;
+   background:var(--tabbg);border:1px solid #c0cad7;border-bottom:none;border-radius:5px 5px 0 0;color:#2b4055;
+   position:relative;top:1px}
+ .tab:hover{background:#eef3f9}
+ .tab.on{background:var(--tabsel);font-weight:600;color:#1b4e7e;border-color:#9fb2c6;z-index:2}
+ .tab .ti{width:15px;height:13px;border-radius:2px;display:inline-block}
+ .ti.t1{background:#4a86c5}.ti.t2{background:#b7791f}.ti.t3{background:#2f8a5a}
+ .ti.t4{background:#c0504d}.ti.t5{background:#7a5bb0}.ti.t6{background:#2f7f93}
+ /* content */
+ .content{background:var(--tabsel);padding:12px 14px;min-height:540px;max-height:72vh;overflow:auto;border-top:1px solid #9fb2c6;margin-top:-1px}
  .page{display:none}.page.on{display:block}
- h2.pt{margin:0 0 12px;font-size:15px;color:#1b4e7e;border-bottom:1px solid var(--line2);padding-bottom:7px}
- /* group box (DevExpress-like) */
- .gb{border:1px solid var(--line);border-radius:4px;background:var(--grp);margin:0 0 14px;padding:10px 12px 12px;position:relative}
- .gb>.cap{position:absolute;top:-9px;left:10px;background:var(--grp);padding:0 6px;font-weight:600;color:#2b4a68;font-size:12px}
- .pf{color:#2f6fb0;font-weight:700}
- label.f{display:block;color:var(--mut);margin:7px 0 2px;font-size:11.5px}
- .r{display:flex;gap:8px;align-items:center;margin:5px 0}
- .r.wrap{flex-wrap:wrap}
+ /* sub tabs */
+ .subbar{display:flex;gap:3px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+ .subtab{padding:5px 12px;font-size:11.5px;cursor:pointer;border:1px solid transparent;border-bottom:none;
+   border-radius:4px 4px 0 0;color:#39526b;display:flex;gap:6px;align-items:center}
+ .subtab:hover{background:#eef3f9}
+ .subtab.on{background:var(--accbg);border-color:#bcd3ea;color:#1b4e7e;font-weight:600}
+ .subtab .si{width:13px;height:12px;border-radius:2px;background:#8aa0b6;display:inline-block}
+ .subpage{display:none}.subpage.on{display:block}
+ /* nested tabs (level 3) */
+ .n3bar{display:flex;gap:2px;margin:10px 0 8px}
+ .n3tab{padding:4px 10px;font-size:11px;cursor:pointer;background:#eef2f7;border:1px solid #cfd8e2;
+   border-radius:4px;color:#3a526a}
+ .n3tab.on{background:#4a86c5;color:#fff;border-color:#2f6fb0;font-weight:600}
+ .n3page{display:none}.n3page.on{display:block}
+ /* group box */
+ .gb{border:1px solid var(--line);border-radius:4px;background:var(--grp);margin:0 0 13px;padding:11px 12px 12px;position:relative}
+ .gb>.cap{position:absolute;top:-9px;left:10px;background:var(--grp);padding:0 6px;font-weight:600;color:#2b4a68;font-size:11.5px}
+ .gb.ck>.cap{display:flex;align-items:center;gap:6px}
+ .pf{color:var(--pref);font-weight:800;font-size:12px}
+ .pf::before{content:"⊕ "}
+ label.f{display:block;color:var(--mut);margin:7px 0 2px;font-size:11px}
+ .r{display:flex;gap:7px;align-items:center;margin:5px 0;flex-wrap:wrap}
  .r label{color:var(--txt);margin:0}
- input[type=text],input[type=number],select{height:25px;border:1px solid var(--line);border-radius:3px;
-   padding:2px 7px;font-size:12.5px;background:#fff;color:var(--txt);min-width:70px}
+ input[type=text],input[type=number],select{height:24px;border:1px solid var(--line);border-radius:3px;
+   padding:2px 6px;font-size:12px;background:#fff;color:var(--txt);min-width:62px}
  input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
  input[type=number]{text-align:right}
- .unit{color:var(--mut);font-size:11.5px}
- .radio,.chk{display:inline-flex;align-items:center;gap:5px;margin:3px 14px 3px 0;cursor:pointer}
+ input[readonly]{background:#eef3f8;color:#5c6b7a}
+ .w40{width:52px;min-width:52px}.w60{width:66px;min-width:66px}.w80{width:84px}
+ .unit{color:var(--mut);font-size:11px}
+ .radio,.chk{display:inline-flex;align-items:center;gap:5px;margin:3px 14px 3px 0;cursor:pointer;font-size:11.5px}
  .radio input,.chk input{accent-color:var(--acc)}
- .btn{height:26px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:4px;
-   padding:0 12px;font-size:12px;cursor:pointer;color:#1d2733}
+ .btn{height:25px;border:1px solid #9bb0c6;background:linear-gradient(#fbfdff,#e8eef6);border-radius:4px;
+   padding:0 11px;font-size:11.5px;cursor:pointer;color:#1d2733;display:inline-flex;align-items:center;gap:5px}
  .btn:hover{background:linear-gradient(#fff,#dfe9f4);border-color:#6f93ba}
- .btn.sm{height:23px;padding:0 9px;font-size:11.5px}
+ .btn.sm{height:22px;padding:0 8px;font-size:11px}
  .btn.p{background:linear-gradient(#4a86c5,#2f6fb0);color:#fff;border-color:#2b5f96;font-weight:600}
  .btn.p:hover{background:linear-gradient(#5a94d1,#356fae)}
- .sub{color:var(--mut);font-size:11px;margin:2px 0 6px}
+ .btn .bi{width:12px;height:12px;border-radius:2px;display:inline-block}
+ .bi.ok{background:#2f8a5a}.bi.x{background:#c23b3b}.bi.gr{background:#8aa0b6}
+ .sub{color:var(--mut);font-size:10.5px}
  .indent{margin-left:22px}
- .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
- table.tt{border-collapse:collapse;width:100%;margin-top:6px;font-size:12px}
- table.tt th,table.tt td{border:1px solid var(--line);padding:4px 7px;text-align:center}
- table.tt th{background:var(--hd);color:#234}
- table.tt td input{height:21px;width:100%;min-width:0;border:none;text-align:right}
- .hr{height:1px;background:var(--line2);margin:10px 0}
+ .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+ .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px 16px}
+ .hr{height:1px;background:var(--line2);margin:9px 0}
+ table.tt{border-collapse:collapse;width:100%;margin-top:6px;font-size:11px}
+ table.tt th,table.tt td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+ table.tt th{background:var(--hd);color:#234;font-weight:600}
+ table.tt td.sym{font-weight:700;color:#1b4e7e;background:#f5f9fd}
+ table.tt td input{height:19px;width:100%;min-width:0;border:1px solid transparent;text-align:right;background:transparent;padding:1px 3px}
+ table.tt td input:focus{border-color:var(--acc);background:#fff}
+ table.tt tbody tr:nth-child(even){background:#fbfcfe}
+ table.tt tr.kv td{background:#fffdf3}
+ .kgrp{background:#eaf3ea}
+ .note{background:#fff8e6;border:1px solid #e6cf8a;color:#7a5e1a;border-radius:4px;padding:6px 9px;font-size:10.5px;margin-top:5px}
+ .ossf{background:#eef7f1;border:1px dashed #86b79a;color:#1f5e3b}
+ .diag{border:1px solid var(--line);border-radius:4px;background:#fcfdff;padding:6px}
  /* footer */
- .footer{border-top:1px solid var(--line);background:var(--panel);padding:9px 14px;display:flex;
-   gap:8px;align-items:center}
+ .footer{border-top:1px solid var(--line);background:var(--panel);padding:8px 12px;display:flex;
+   gap:7px;align-items:center}
  .footer .sp{flex:1}
+ .footer .pref-leg{font-size:10.5px;color:var(--pref);font-weight:600}
+ /* popup overlay */
+ .ov{position:absolute;inset:0;background:rgba(40,52,68,.34);display:none;align-items:center;justify-content:center;z-index:30}
+ .ov.on{display:flex}
+ .pop{background:var(--win);border:1px solid #6d7d90;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.4);width:620px;max-width:94%;max-height:90%;overflow:auto}
+ .pop .pt{height:30px;background:linear-gradient(#f4f7fb,#e3eaf2);display:flex;align-items:center;gap:7px;
+   padding:0 9px;font-weight:600;color:#22425f;border-bottom:1px solid #c4cedb;font-size:12px}
+ .pop .pt .sp{flex:1}.pop .pt .wbtn{cursor:pointer;color:#55707f;padding:2px 6px;border-radius:3px}
+ .pop .pt .wbtn:hover{background:#c23b3b;color:#fff}
+ .pop .pb{padding:12px 14px}
+ .pop .pf2{padding:9px 14px;border-top:1px solid var(--line);display:flex;gap:7px;justify-content:flex-end;align-items:center;background:var(--panel)}
+ /* bar-bending shapes grid */
+ .shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+ .shp{border:1px solid var(--line);border-radius:5px;background:#fff;padding:7px 6px 5px;text-align:center}
+ .shp.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg);background:#f4f9ff}
+ .shp svg{display:block;margin:0 auto 2px}
+ .shp .nm{font-weight:700;color:#1b4e7e;font-size:12px}
+ .shp .fm{font-size:10px;color:#44586b}
  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263445;color:#fff;
-   padding:9px 16px;border-radius:6px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+   padding:9px 16px;border-radius:6px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
  .toast.show{opacity:1}
- .tag{font-size:10.5px;color:#fff;background:#2f8a5a;border-radius:3px;padding:1px 6px;margin-left:8px;font-weight:600}
- .note{background:#fff8e6;border:1px solid #e6cf8a;color:#7a5e1a;border-radius:4px;padding:7px 10px;font-size:11.5px;margin-top:4px}
+ .speclist{border:1px solid var(--line);border-radius:4px;background:#fff;max-width:300px}
+ .speclist .si2{padding:6px 10px;cursor:pointer;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line2);font-size:12px}
+ .speclist .si2:last-child{border-bottom:none}
+ .speclist .si2:hover{background:#eef3f9}
+ .speclist .si2.on{background:var(--accbg);font-weight:600;color:#1b4e7e}
+ .speclist .fl{width:16px;height:11px;border-radius:1px;background:#8aa0b6;display:inline-block}
 </style>
 </head>
 <body>
-<div class="dialog">
+<div class="dialog" id="dlg">
+  <!-- TITLE -->
   <div class="titlebar">
     <span class="ico"></span><span>Design Criteria</span>
     <span class="tag">OSSF · 복원판</span>
@@ -88,364 +140,750 @@
     <span class="wbtn">—</span><span class="wbtn">▢</span><span class="wbtn x" onclick="closeDlg()">✕</span>
   </div>
 
-  <div class="body">
-    <!-- LEFT NAV -->
-    <div class="nav" id="nav">
-      <div class="ni on" data-pg="code"><span class="d"></span>Design Code</div>
-      <div class="ni" data-pg="material"><span class="d c2"></span>Materials &amp; Rebar</div>
-      <div class="ni" data-pg="bearing"><span class="d c3"></span>Soil Bearing Check</div>
-      <div class="ni" data-pg="stability"><span class="d c3"></span>Stability</div>
-      <div class="ni" data-pg="pile"><span class="d c4"></span>Pile Foundation</div>
-      <div class="ni" data-pg="service"><span class="d c5"></span>Serviceability</div>
-      <div class="ni" data-pg="fem"><span class="d c6"></span>FEM Option</div>
-    </div>
+  <!-- TOP TABS -->
+  <div class="tabbar" id="tabbar">
+    <div class="tab on" data-pg="code"><span class="ti t1"></span>Design Code</div>
+    <div class="tab" data-pg="support"><span class="ti t2"></span>Support Type</div>
+    <div class="tab" data-pg="rebar"><span class="ti t3"></span>Rebar</div>
+    <div class="tab" data-pg="arrange"><span class="ti t4"></span>Rebar Arrangement</div>
+    <div class="tab" data-pg="staad"><span class="ti t5"></span>STAAD FEM</div>
+    <div class="tab" data-pg="eqspec"><span class="ti t6"></span>Eq. Design Spec.</div>
+  </div>
 
-    <!-- CONTENT -->
-    <div class="content">
+  <div class="content">
 
-      <!-- 1. DESIGN CODE -->
-      <div class="page on" id="pg-code">
-        <h2 class="pt">Design Code</h2>
-        <div class="gb"><span class="cap">Code Selection</span>
-          <div class="r"><label style="width:120px">Design Code =</label>
-            <select id="designCode" style="min-width:230px">
-              <option>ACI 318M-14</option><option>ACI 318M-19</option>
-              <option>KCI 2012</option><option selected>KDS 14 20 (2021)</option>
+    <!-- ============ 1. DESIGN CODE ============ -->
+    <div class="page on" id="pg-code">
+      <div class="gb" style="display:flex;gap:28px;align-items:flex-start">
+        <div style="flex:1">
+          <span class="cap">Code Selection</span>
+          <div class="r"><label style="width:92px">Design Code =</label>
+            <select id="code" style="min-width:210px">
+              <option selected>ACI 318M-14</option><option>ACI 318M-19</option>
+              <option>KDS 14 20 (2021)</option><option>KCI 2012</option>
               <option>BS 8110 / BS 4449</option><option>Eurocode 2 (EN 1992)</option>
               <option>IS 456</option><option>Russian Code (SNiP)</option>
             </select>
-            <button class="btn sm">Set...</button>
-          </div>
-          <div class="r"><label style="width:120px">Rebar Standard =</label>
-            <select id="rebarStd" style="min-width:180px">
-              <option selected>KS &amp; JIS</option><option>ASTM</option><option>BS 4449</option></select>
+            <button class="btn sm"><span class="bi ok"></span>Set...</button>
           </div>
         </div>
-
-        <div class="gb"><span class="cap">Global Loading Increase Factor</span>
-          <div class="r"><label style="width:120px">Factor =</label>
-            <input type="number" id="globalFactor" value="1.00" step="0.01">
-            <span class="unit">Range : 0.1 ~ 10.0</span></div>
-        </div>
-
-        <div class="gb"><span class="cap">Support Type</span>
-          <label class="radio"><input type="radio" name="support" value="shallow" checked>Shallow Foundation</label>
-          <label class="radio"><input type="radio" name="support" value="pile">Pile Foundation</label>
-          <div class="r" style="margin-top:8px"><button class="btn sm">Borehole &amp; Soil Data…</button></div>
-        </div>
-        <div class="gb"><span class="cap">Analysis Method</span>
-          <label class="radio"><input type="radio" name="method" value="rigid" checked>Rigid Method (Effective Width)</label>
-          <label class="radio"><input type="radio" name="method" value="fem">FEM (Plate on Elastic Support)</label>
+        <div>
+          <span style="font-weight:600;color:#2b4a68;font-size:11.5px">Global Loading Increase Factor</span>
+          <div class="r" style="margin-top:7px"><label>Factor =</label>
+            <input type="number" id="globalFactor" class="w60" value="1" step="0.1">
+            <span class="unit" style="color:#c23b3b">Range : 0.1 ~ 10.0</span></div>
         </div>
       </div>
 
-      <!-- 1b. MATERIALS & REBAR -->
-      <div class="page" id="pg-material">
-        <h2 class="pt">Materials &amp; Rebar Criteria</h2>
+      <!-- sub tabs -->
+      <div class="subbar" data-sub="code">
+        <div class="subtab" data-sp="material"><span class="si" style="background:#4a86c5"></span>Material</div>
+        <div class="subtab" data-sp="basis"><span class="si" style="background:#2f8a5a"></span>Design Basis</div>
+        <div class="subtab" data-sp="soil"><span class="si" style="background:#b7791f"></span>Soil</div>
+        <div class="subtab on" data-sp="anal"><span class="si" style="background:#7a5bb0"></span>Analysis Option</div>
+        <div class="subtab" data-sp="forces"><span class="si" style="background:#c0504d"></span>Footing Forces</div>
+      </div>
+
+      <!-- Material -->
+      <div class="subpage" id="sp-material">
         <div class="gb"><span class="cap">Concrete / Steel (재료)</span>
-          <div class="grid">
-            <div><label class="f">f'c — 콘크리트 강도 (MPa)</label><div class="r"><input type="number" id="fck" value="27" step="1"><span class="unit">f'c</span></div></div>
-            <div><label class="f">fy — 철근 항복강도 (MPa)</label><div class="r"><input type="number" id="fy" value="400" step="10"><span class="unit">fy</span></div></div>
-            <div><label class="f">γc — 콘크리트 단위중량 (kN/㎥)</label><div class="r"><input type="number" id="gc" value="24" step="0.5"><span class="unit">γc</span></div></div>
-            <div><label class="f">γs — 흙 단위중량 (kN/㎥)</label><div class="r"><input type="number" id="gs" value="18" step="0.5"><span class="unit">γs</span></div></div>
+          <div class="grid2">
+            <div><label class="f">f'c — 콘크리트 설계강도 (MPa)</label><div class="r"><input type="number" id="fck" class="w80" value="27"><span class="unit">f'c</span></div></div>
+            <div><label class="f">fy — 철근 항복강도 (MPa)</label><div class="r"><input type="number" id="fy" class="w80" value="400"><span class="unit">fy</span></div></div>
+            <div><label class="f">γc — 콘크리트 단위중량 (kN/㎥)</label><div class="r"><input type="number" id="gc" class="w80" value="24" step="0.5"><span class="unit">γc</span></div></div>
+            <div><label class="f">γs — 되메움 흙 단위중량 (kN/㎥)</label><div class="r"><input type="number" id="gs" class="w80" value="18" step="0.5"><span class="unit">γs</span></div></div>
+            <div><label class="f">Es — 철근 탄성계수 (MPa)</label><div class="r"><input type="number" id="Es" class="w80" value="200000" step="1000"><span class="unit">Es</span></div></div>
+            <div><label class="f">φ — 휨 강도감소계수 (Tension)</label><div class="r"><input type="number" id="phiFlex" class="w60" value="0.85" step="0.05"><span class="unit">φ 휨</span></div></div>
           </div>
-          <div class="note" style="margin-top:6px;font-size:11px;color:#5c6b7a">※ 이 값들은 Stability·Rebar·Strip FEM 등 전 모듈이 공유합니다(단일 입력원).</div>
-        </div>
-        <div class="gb"><span class="cap">Reinforcement (철근 설계 기준)</span>
-          <div class="grid">
-            <div><label class="f">φ — 휨 강도감소계수 (Tension)</label><div class="r"><input type="number" id="phiFlex" value="0.85" step="0.05"><span class="unit">φ 휨</span></div></div>
-            <div><label class="f">피복 상부 (Cover Top, mm)</label><div class="r"><input type="number" id="coverTop" value="60" step="5"><span class="unit">mm</span></div></div>
-            <div><label class="f">피복 하부 (Cover Bottom, mm)</label><div class="r"><input type="number" id="coverBot" value="150" step="5"><span class="unit">mm</span></div></div>
-          </div>
-          <div class="note" style="margin-top:6px;font-size:11px;color:#5c6b7a">※ Rebar 모듈의 f'c·fy·φ휨·피복(상/하부)는 여기서 설정됩니다.</div>
+          <div class="note ossf">※ f'c·fy·γc·γs·φ휨 값은 Rebar · Stability · Strip FEM · 계산서 등 전 모듈이 공유합니다(단일 입력원).</div>
         </div>
       </div>
 
-      <!-- 2. SOIL BEARING CHECK -->
-      <div class="page" id="pg-bearing">
-        <h2 class="pt">Soil Bearing Check</h2>
-        <div class="gb"><span class="cap">Soil Bearing Check Type</span>
-          <label class="radio"><input type="radio" name="bearType" value="contact" checked>Contact Pressure Method</label>
-          <label class="radio"><input type="radio" name="bearType" value="meyerhof">Effective Area Method (Meyerhof)</label>
-          <div class="hr"></div>
-          <label class="f"><span class="pf">ⓟ</span> Soil Bearing Capacity Definition</label>
-          <label class="radio"><input type="radio" name="qaDef" value="user" checked>User Input</label>
-          <label class="radio"><input type="radio" name="qaDef" value="calc">Calculate with Soil Data</label>
-          <div class="r" style="margin-top:6px">
-            <button class="btn sm">Geo-Table...</button>
-            <button class="btn sm">Setup Equation...</button>
-            <label class="chk"><input type="checkbox" id="applyAllFdn"><span class="pf">ⓟ</span> Apply to All Fdn.</label>
+      <!-- Design Basis -->
+      <div class="subpage" id="sp-basis">
+        <div class="gb"><span class="cap">Strength Reduction Factor (φ)</span>
+          <div class="grid3">
+            <div class="r"><label>Flexure (Tension) =</label><input type="number" class="w60" value="0.90" step="0.05"></div>
+            <div class="r"><label>Shear =</label><input type="number" class="w60" value="0.75" step="0.05"></div>
+            <div class="r"><label>Bearing =</label><input type="number" class="w60" value="0.65" step="0.05"></div>
+            <div class="r"><label>Compression (Tied) =</label><input type="number" class="w60" value="0.65" step="0.05"></div>
+            <div class="r"><label>Compression (Spiral) =</label><input type="number" class="w60" value="0.75" step="0.05"></div>
           </div>
         </div>
-
-        <div class="gb"><span class="cap">Soil Bearing Capacity Value</span>
-          <div class="grid">
-            <div>
-              <label class="f">Soil Bearing Capacity Value (qa)</label>
-              <div class="r"><label>SLS :</label><input type="number" id="qa_sls" value="200" step="1">
-                <label>, ULS :</label><input type="number" id="qa_uls" value="300" step="1"><span class="unit">kN/㎡</span></div>
-            </div>
-            <div>
-              <label class="f">Soil Bearing Capacity Value (qu / FS)</label>
-              <div class="r"><label>qu =</label><input type="number" id="qu" value="600" step="1">
-                <label>/ FS =</label><input type="number" id="fs_bear" value="3.0" step="0.1"></div>
-            </div>
-          </div>
-          <div class="r"><label>Base Soil Design Resistance =</label>
-            <input type="number" id="baseResist" value="200" step="1"><span class="unit">kN/㎡</span></div>
+        <div class="gb"><span class="cap">Load Factor Basis</span>
+          <label class="radio"><input type="radio" name="lfbasis" checked>ACI 318 (U = 1.2D + 1.6L …)</label>
+          <label class="radio"><input type="radio" name="lfbasis">User-Defined Combination Set</label>
         </div>
+      </div>
 
-        <div class="gb"><span class="cap"><span class="pf">ⓟ</span> Soil Parameters (Weighted Average)</span>
+      <!-- Soil -->
+      <div class="subpage" id="sp-soil">
+        <div class="gb ck"><span class="cap"><span class="pf"></span>Soil Parameters (Weighted Average)</span>
           <div class="r"><label>Input Type</label>
-            <select id="soilInput"><option>Weighted Average</option><option>Per Layer</option></select></div>
-          <div class="r wrap">
-            <label>γt =</label><input type="number" id="gammaT" value="18" step="0.1"><span class="unit">kN/m³ ---- Unit Weight</span>
-            <label>c =</label><input type="number" id="cohesion" value="0" step="1"><span class="unit">kPa ---- Cohesion</span>
-            <label>ø =</label><input type="number" id="phi" value="30" step="1"><span class="unit">° ---- Friction Angle</span>
+            <select id="soilInput"><option>Weighted Average</option><option>Per Layer (Borehole)</option></select>
+            <button class="btn sm"><span class="bi gr"></span>Borehole &amp; Soil Data…</button></div>
+          <div class="r">
+            <label>γt =</label><input type="number" id="gammaT" class="w60" value="18" step="0.1"><span class="unit">kN/m³ ─ Unit Weight</span>
+            <label>c =</label><input type="number" id="cohesion" class="w60" value="0"><span class="unit">kPa ─ Cohesion</span>
+            <label>ø =</label><input type="number" id="phiSoil" class="w60" value="30"><span class="unit">° ─ Friction Angle</span>
           </div>
-        </div>
-
-        <div class="gb"><span class="cap"><span class="pf">ⓟ</span> Safety Factor</span>
-          <div class="r wrap">
-            <label>ULS =</label><input type="number" id="sfULS" value="1.0" step="0.1">
-            <label>SLS =</label><input type="number" id="sfSLS" value="1.0" step="0.1">
-            <label>Elastic =</label><input type="number" id="sfElastic" value="1.0" step="0.1">
-          </div>
-        </div>
-
-        <div class="gb"><span class="cap">'Secondary-Calculation' of Base Stress when not in Full-Contact</span>
-          <label class="chk"><input type="checkbox" id="secUlt" checked>Perform 'Secondary-Calculation' with Ultimate Load Combination</label><br>
-          <label class="chk"><input type="checkbox" id="buoyAdd">Additionally Check Soil-Bearing with Buoyancy Load</label><br>
-          <label class="chk"><input type="checkbox" id="pcaLimit">Check Pressure Contact Area Ratio Limit When Tension Occurs</label>
-          <div class="r indent"><label>Permissible Limit :</label><input type="number" id="pcaPct" value="100" step="1"><span class="unit">%</span></div>
         </div>
       </div>
 
-      <!-- 3. STABILITY -->
-      <div class="page" id="pg-stability">
-        <h2 class="pt">Stability &amp; Serviceability</h2>
-        <div class="gb"><span class="cap">Foundation Shape</span>
-          <label class="radio"><input type="radio" name="fshape" value="rec" checked>Rectangular</label>
-          <label class="radio"><input type="radio" name="fshape" value="oct">Octagonal</label>
+      <!-- Analysis Option (default) -->
+      <div class="subpage on" id="sp-anal">
+        <div class="n3bar" data-n3="anal">
+          <div class="n3tab on" data-np="gen">General</div>
+          <div class="n3tab" data-np="s1">1-Way Shear of Footing</div>
+          <div class="n3tab" data-np="s2">2-Way Shear of Footing</div>
+          <div class="n3tab" data-np="blk">Block Foundation</div>
+        </div>
+
+        <!-- General -->
+        <div class="n3page on" id="np-gen">
+          <div class="gb"><span class="cap">Effective Depth [d] of Footing Design</span>
+            <table class="tt" style="max-width:560px">
+              <thead><tr><th style="text-align:left;width:60%">&nbsp;</th><th>Rebar Design</th><th>Shear Design</th></tr></thead>
+              <tbody>
+                <tr><td style="text-align:left"><label class="radio"><input type="radio" name="effd" value="avg" checked>Average [d1, d2] for Both Top &amp; Bottom</label></td><td>Average[d1,d2]</td><td>Average[d1,d2]</td></tr>
+                <tr><td style="text-align:left"><label class="radio"><input type="radio" name="effd" value="min">Min. [d1, d2] for Both Top &amp; Bottom</label></td><td>Min.[d1,d2]</td><td>Min.[d1,d2]</td></tr>
+                <tr><td style="text-align:left"><label class="radio"><input type="radio" name="effd" value="exact">4 Exact Values for Each Dr. &amp; T&amp;B [d1x, d1y, d2x, d2y]</label></td><td>Exact</td><td>Average for Each Dr.</td></tr>
+              </tbody>
+            </table>
+            <div class="diag" style="max-width:360px;margin-top:9px">
+              <svg width="330" height="92" viewBox="0 0 330 92">
+                <text x="6" y="24" font-size="11" fill="#c23b3b">Top Rebar</text>
+                <rect x="70" y="30" width="200" height="34" fill="#dfe7ef" stroke="#5a6b7a"/>
+                <line x1="46" y1="22" x2="46" y2="40" stroke="#c23b3b"/><text x="30" y="52" font-size="11" fill="#c23b3b">d1</text>
+                <line x1="46" y1="40" x2="70" y2="36" stroke="#c23b3b" stroke-dasharray="2 2"/>
+                <circle cx="90" cy="37" r="2.5" fill="#444"/><circle cx="250" cy="37" r="2.5" fill="#444"/>
+                <circle cx="90" cy="57" r="2.5" fill="#444"/><circle cx="250" cy="57" r="2.5" fill="#444"/>
+                <line x1="290" y1="30" x2="290" y2="64" stroke="#b7791f"/><text x="296" y="50" font-size="11" fill="#b7791f">d2</text>
+                <text x="210" y="82" font-size="11" fill="#b7791f">Bot. Rebar</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="gb ck"><span class="cap"><span class="pf"></span>@Shear Reinforcement</span>
+            <div class="r">
+              <label class="chk"><input type="checkbox" id="shrPed">Pedestal (P-M / Cantilever Analysis)</label>
+              <label class="chk"><input type="checkbox" id="shrTie">Tie-Girder</label>
+              <label class="chk"><input type="checkbox" id="shrFoot">Footing</label>
+              <span class="sp" style="flex:1"></span>
+              <button class="btn sm"><span class="bi ok"></span>Apply to All Fdn.</button>
+            </div>
+            <div class="sub" style="margin:4px 0 2px">ACI 318M-14 / ACI 22.5.5.1 &nbsp; EQ. (b) for ØVc &nbsp;·&nbsp; EQ. (a) for ØVc + ØVs</div>
+            <div class="n3bar" data-n3="shr" style="margin-top:8px">
+              <div class="n3tab" data-np="shrPed1">Pedestal 1-Way Shear Option</div>
+              <div class="n3tab on" data-np="shrPedO">Pedestal Option</div>
+              <div class="n3tab" data-np="shrTieO">Tie-Girder Option</div>
+              <div class="n3tab" data-np="shrFootO">Footing Option</div>
+            </div>
+            <div class="n3page" id="np-shrPed1"><div class="r"><label>ØVc EQ. :</label><select><option>(a) detailed</option><option selected>(b) simplified</option></select></div></div>
+            <div class="n3page on" id="np-shrPedO">
+              <div class="grid2" style="max-width:560px">
+                <div class="gb" style="margin:0"><span class="cap">Analysis Section</span>
+                  <label class="radio"><input type="radio" name="pedSec" checked>along length</label>
+                  <label class="radio"><input type="radio" name="pedSec">at bottom</label>
+                </div>
+                <div class="gb" style="margin:0"><span class="cap">at bottom (for Calculation)</span>
+                  <div class="r"><input type="number" class="w40" value="3"><label>Space @</label><input type="number" class="w60" value="100"><span class="unit">mm</span></div>
+                </div>
+              </div>
+              <div class="gb" style="margin-top:10px"><span class="cap">Reinforcement</span>
+                <label class="radio"><input type="radio" name="pedReinf" checked>tie-bar only</label>
+                <label class="radio"><input type="radio" name="pedReinf">tie-bar + cross tie</label>
+              </div>
+            </div>
+            <div class="n3page" id="np-shrTieO"><div class="r"><label>Tie-Girder stirrup spacing ≤</label><input type="number" class="w60" value="150"><span class="unit">mm</span></div></div>
+            <div class="n3page" id="np-shrFootO"><div class="r"><label>Footing shear reinforcement :</label><select><option>None (thicken footing)</option><option>Stirrups</option></select></div></div>
+          </div>
+        </div>
+
+        <!-- 1-Way Shear -->
+        <div class="n3page" id="np-s1">
+          <div class="gb"><span class="cap">Critical Section Distance (av)</span>
+            <div class="sub" style="margin-bottom:8px">Distance from perimeter of pedestal including max. point at all section</div>
+            <div class="r"><label style="width:170px">Shallow Foundation : av =</label><input type="number" class="w60" value="1.0" step="0.1"></div>
+            <div class="r"><label style="width:170px">Pile Foundation : av =</label><input type="number" class="w60" value="1.0" step="0.1"></div>
+          </div>
+        </div>
+        <!-- 2-Way Shear -->
+        <div class="n3page" id="np-s2">
+          <div class="gb"><span class="cap">Two-Way (Punching) Shear</span>
+            <div class="r"><label>Critical section at</label><select><option selected>d/2 from pedestal face</option><option>pedestal face</option></select></div>
+            <div class="r"><label>βc (long/short) auto, αs :</label>
+              <label class="radio"><input type="radio" name="alphas" checked>40 (interior)</label>
+              <label class="radio"><input type="radio" name="alphas">30 (edge)</label>
+              <label class="radio"><input type="radio" name="alphas">20 (corner)</label></div>
+          </div>
+        </div>
+        <!-- Block -->
+        <div class="n3page" id="np-blk">
+          <div class="gb"><span class="cap">Block (Mass) Foundation</span>
+            <label class="chk"><input type="checkbox">Treat as rigid block (no flexural rebar design)</label>
+            <div class="r"><label>Min. temp/shrinkage ratio =</label><input type="number" class="w60" value="0.0018" step="0.0001"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footing Forces -->
+      <div class="subpage" id="sp-forces">
+        <div class="gb"><span class="cap">Footing Self-Weight / Overburden</span>
+          <label class="chk"><input type="checkbox" checked>Include footing self-weight</label>
+          <label class="chk"><input type="checkbox" checked>Include soil overburden on footing</label>
+          <label class="chk"><input type="checkbox">Include buoyancy (uplift) force</label>
+        </div>
+      </div>
+
+      <!-- OSSF integration group (downstream link) -->
+      <div class="gb ossf" style="border-style:dashed"><span class="cap" style="background:#eef7f1;color:#1f5e3b">OSSF 연동 기본값 (다운스트림 모듈 기본 형식)</span>
+        <div class="r">
+          <label style="width:90px">Support Type :</label>
+          <label class="radio"><input type="radio" name="support" value="shallow" checked>Shallow</label>
+          <label class="radio"><input type="radio" name="support" value="pile">Pile</label>
+          <span style="width:20px"></span>
+          <label>Default Shape :</label>
+          <label class="radio"><input type="radio" name="fshape" value="rec" checked>Rect</label>
+          <label class="radio"><input type="radio" name="fshape" value="oct">Octagon</label>
           <label class="radio"><input type="radio" name="fshape" value="cir">Circular</label>
           <label class="radio"><input type="radio" name="fshape" value="tie">Tiegirder</label>
           <label class="radio"><input type="radio" name="fshape" value="ring">Ringwall</label>
-          <label class="radio"><input type="radio" name="fshape" value="user">User Shape</label>
+          <label class="radio"><input type="radio" name="fshape" value="user">User</label>
+        </div>
+        <div class="sub" style="color:#1f5e3b">※ Foundation Layout 모듈이 이 값을 기본 형상/형식으로 읽어옵니다.</div>
+      </div>
+    </div>
+
+    <!-- ============ 2. SUPPORT TYPE ============ -->
+    <div class="page" id="pg-support">
+      <div class="subbar" data-sub="support">
+        <div class="subtab on" data-sp="shallow"><span class="si" style="background:#4a86c5"></span>Shallow Foundation</div>
+        <div class="subtab" data-sp="pile"><span class="si" style="background:#b7791f"></span>Pile Foundation</div>
+        <div class="subtab" data-sp="service"><span class="si" style="background:#2f8a5a"></span>Serviceability</div>
+        <span class="sp" style="flex:1"></span>
+        <button class="btn sm" style="margin:2px 0" onclick="openPop('soildata')"><span class="bi gr"></span>Borehole &amp; Soil Data…</button>
+      </div>
+
+      <!-- Shallow -->
+      <div class="subpage on" id="sp-shallow">
+        <div class="n3bar" data-n3="shallow">
+          <div class="n3tab on" data-np="bear">Soil Bearing</div>
+          <div class="n3tab" data-np="slide">Sliding</div>
         </div>
 
-        <div class="gb"><span class="cap">Soil Bearing Check by Load Combination</span>
-          <label class="chk"><input type="checkbox" id="bearByCombo" checked>Soil Bearing Check by Load Combination</label>
-        </div>
+        <!-- Soil Bearing -->
+        <div class="n3page on" id="np-bear">
+          <div class="gb"><span class="cap">Soil Bearing Capacity</span>
+            <label class="radio"><input type="radio" name="bearChk" checked>Elastic Check (Contact Pressure)</label>
+            <div class="hr"></div>
+            <div class="grid2">
+              <div>
+                <label class="f"><span class="pf"></span> User Input</label>
+                <div class="r"><label class="radio"><input type="radio" name="qaMode" value="t1">[T1] Single Value</label></div>
+                <div class="r"><label class="radio"><input type="radio" name="qaMode" value="t2" checked>[T2] Allowable (SLS / ULS)</label></div>
+                <div class="r indent"><label>SLS :</label><input type="number" id="qa_sls" class="w60" value="200">
+                  <label>ULS :</label><input type="number" id="qa_uls" class="w60" value="300"><span class="unit">kN/㎡</span></div>
+              </div>
+              <div>
+                <label class="f"><span class="pf"></span> Calculate with Soil Data</label>
+                <div class="r"><label class="radio"><input type="radio" name="qaMode" value="setup">[Setup Equation]</label>
+                  <button class="btn sm" onclick="openPop('setupeq')"><span class="bi ok"></span>Setup Equation…</button></div>
+                <div class="r"><label class="radio"><input type="radio" name="qaMode" value="t3">[T3] qu / FS</label>
+                  <label>qu=</label><input type="number" id="qu" class="w60" value="600"><label>FS=</label><input type="number" id="fs_bear" class="w40" value="3"></div>
+                <div class="r"><label class="radio"><input type="radio" name="qaMode" value="t4">[T4] Size-Matrix Table</label>
+                  <button class="btn sm" onclick="openPop('sizematrix')"><span class="bi gr"></span>Size Matrix…</button></div>
+              </div>
+            </div>
+            <div class="r" style="margin-top:6px"><label class="chk"><input type="checkbox" id="applyAllFdn"><span class="pf"></span> Apply to All Fdn.</label></div>
+          </div>
 
-        <div class="gb"><span class="cap">Sliding Check</span>
-          <label class="chk"><input type="checkbox" id="slideOn" checked>Sliding Check</label>
-          <div class="indent">
-            <label class="f"><span class="pf">ⓟ</span> Sliding Check Directions</label>
-            <label class="radio"><input type="radio" name="slideDir" value="xy" checked>'Fx' &amp; 'Fy' Respectively</label>
-            <label class="radio"><input type="radio" name="slideDir" value="res">Resultant Force : √(Fx²+Fy²)</label>
-            <div class="r" style="margin-top:6px"><label><span class="pf">ⓟ</span> Friction Coefficient =</label>
-              <input type="number" id="friction" value="0.50" step="0.01"><span class="unit">---- for Sliding</span></div>
-            <label class="chk" style="margin-top:6px"><input type="checkbox" id="passiveOn">'Passive Earth Pressure' will be considered during sliding</label>
-            <div class="r indent"><button class="btn sm">Kp-Value...</button>
-              <label>Kp =</label><input type="number" id="kp" value="3.0" step="0.1">
-              <label>Kp% =</label><input type="number" id="kpPct" value="50" step="1"><span class="unit">%</span></div>
+          <div class="gb ck"><span class="cap">'Secondary-Calculation' of Base Stress when not in Full-Contact</span>
+            <label class="chk"><input type="checkbox" id="secUlt" checked>Perform 'Secondary-Calculation' with Ultimate Load Combination</label><br>
+            <label class="chk"><input type="checkbox" id="pcaLimit">Check Pressure Contact Area Ratio Limit When Tension Occurs</label>
+            <span class="r" style="display:inline-flex;margin-left:8px"><label>Permissible Limit :</label><input type="number" id="pcaPct" class="w40" value="70"><span class="unit">%</span></span>
+            <div class="r" style="margin-top:6px"><label>Calculation Method :</label>
+              <label class="radio"><input type="radio" name="pcaMethod" checked>[Method-1] Max.</label>
+              <label class="radio"><input type="radio" name="pcaMethod">[Method-2] Simplified</label>
+              <label class="radio"><input type="radio" name="pcaMethod">[Method-3] Finite</label></div>
+          </div>
+
+          <div class="gb"><span class="cap">Overturning / Floating Safety Factor</span>
+            <div class="r">
+              <label>Overturning SF ≥</label><input type="number" id="sfOT" class="w40" value="1.5" step="0.1">
+              <span style="width:16px"></span>
+              <label>Floating (Buoyancy) SF ≥</label><input type="number" id="sfFloat" class="w40" value="1.2" step="0.1">
+            </div>
           </div>
         </div>
 
-        <div class="gb"><span class="cap">Additional Force for Sliding / Overturning</span>
-          <table class="tt">
-            <thead><tr><th>Item</th><th>FX</th><th>FY</th><th>FZ</th><th>MX</th><th>MY</th><th>MZ</th></tr></thead>
-            <tbody><tr><td>Additionally Consider This Force for Sliding Check</td>
-              <td><input type="number" value="0"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td>
-              <td><input type="number" value="0"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td></tr></tbody>
-          </table>
-        </div>
-
-        <div class="gb"><span class="cap">Safety Factor (Stability)</span>
-          <div class="r wrap">
-            <label>Overturning SF ≥</label><input type="number" id="sfOT" value="1.5" step="0.1">
-            <label>Sliding SF ≥</label><input type="number" id="sfSlide" value="1.5" step="0.1">
-            <label>Floating(Buoyancy) SF ≥</label><input type="number" id="sfFloat" value="1.2" step="0.1">
+        <!-- Sliding -->
+        <div class="n3page" id="np-slide">
+          <div class="gb ck"><span class="cap"><label class="chk" style="margin:0"><input type="checkbox" id="slideOn" checked>Sliding Check</label></span>
+            <label class="f"><span class="pf"></span> Sliding Check Directions</label>
+            <label class="radio"><input type="radio" name="slideDir" value="xy" checked>'Fx' &amp; 'Fy' Respectively</label>
+            <label class="radio"><input type="radio" name="slideDir" value="res">Resultant Force : √(Fx²+Fy²)</label>
+            <div class="r" style="margin-top:7px"><label><span class="pf"></span> Friction Coefficient =</label>
+              <input type="number" id="friction" class="w60" value="0.50" step="0.01"><span class="unit">─ μ for Sliding</span>
+              <span style="width:16px"></span><label>Sliding SF ≥</label><input type="number" id="sfSlide" class="w40" value="1.5" step="0.1"></div>
+            <label class="chk" style="margin-top:7px"><input type="checkbox" id="passiveOn">'Passive Earth Pressure' will be considered during sliding</label>
+            <div class="r indent"><button class="btn sm"><span class="bi gr"></span>Kp-Value…</button>
+              <label>Kp =</label><input type="number" id="kp" class="w40" value="3.0" step="0.1">
+              <label>Kp% =</label><input type="number" id="kpPct" class="w40" value="50"><span class="unit">%</span></div>
           </div>
         </div>
       </div>
 
-      <!-- 4. PILE -->
-      <div class="page" id="pg-pile">
-        <h2 class="pt">Pile Foundation</h2>
+      <!-- Pile -->
+      <div class="subpage" id="sp-pile">
         <div class="gb"><span class="cap">Pile Group Effect</span>
           <label class="chk"><input type="checkbox" id="pgCompression">Compression</label>
           <label class="chk"><input type="checkbox" id="pgTension">Tension</label>
           <label class="chk"><input type="checkbox" id="pgLateral">Lateral</label>
-          <div class="r"><label>Eg. Pile Group Efficiency =</label><input type="number" id="eg" value="1.0" step="0.05"></div>
-          <label class="f"><span class="pf">ⓟ</span> Pile Lateral Check Directions</label>
+          <div class="r"><label>Eg. Pile Group Efficiency =</label><input type="number" id="eg" class="w60" value="1.0" step="0.05"></div>
+          <label class="f"><span class="pf"></span> Pile Lateral Check Directions</label>
           <label class="radio"><input type="radio" name="pileLatDir" value="xy" checked>'Fx' &amp; 'Fy' Respectively</label>
           <label class="radio"><input type="radio" name="pileLatDir" value="res">Resultant Force</label>
         </div>
-
         <div class="gb"><span class="cap">Minimum Pile Distance</span>
-          <div class="grid">
-            <div class="r"><label>Pile to Pile :</label><input type="number" id="p2p" value="750"><span class="unit">mm</span></div>
-            <div class="r"><label>Edge to Pile :</label><input type="number" id="e2p" value="375"><span class="unit">mm</span></div>
+          <div class="grid2">
+            <div class="r"><label>Pile to Pile :</label><input type="number" id="p2p" class="w60" value="750"><span class="unit">mm</span></div>
+            <div class="r"><label>Edge to Pile :</label><input type="number" id="e2p" class="w60" value="375"><span class="unit">mm</span></div>
           </div>
-          <div class="r"><label>Pile Cut-Off EL. From Bottom of Foundation :</label>
-            <input type="number" id="cutoff" value="0"><span class="unit">mm</span></div>
+          <div class="r"><label>Pile Cut-Off EL. From Bottom of Foundation :</label><input type="number" id="cutoff" class="w60" value="0"><span class="unit">mm</span></div>
         </div>
-
-        <div class="gb"><span class="cap"><span class="pf">ⓟ</span> Allowable Pile Capacity Per Type</span>
-          <div class="r"><button class="btn sm" onclick="addPileRow()">Input Pile Capacity Value...</button></div>
+        <div class="gb ck"><span class="cap"><span class="pf"></span>Allowable Pile Capacity Per Type</span>
+          <div class="r"><button class="btn sm" onclick="addPileRow()"><span class="bi ok"></span>Input Pile Capacity Value…</button></div>
           <table class="tt" id="pileTbl">
-            <thead><tr><th style="width:40px">#</th><th>Pile Type</th><th>Compression (kN)</th><th>Tension (kN)</th><th>Lateral (kN)</th><th></th></tr></thead>
+            <thead><tr><th style="width:36px">#</th><th>Pile Type</th><th>Compression (kN)</th><th>Tension (kN)</th><th>Lateral (kN)</th><th style="width:30px"></th></tr></thead>
             <tbody id="pileBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- 5. SERVICEABILITY -->
-      <div class="page" id="pg-service">
-        <h2 class="pt">Serviceability</h2>
-        <div class="gb"><span class="cap">Buoyancy Check</span>
-          <label class="chk"><input type="checkbox" id="buoyCheck">Buoyancy Check</label>
-          <div class="r indent"><label>γW =</label><input type="number" id="gammaW" value="9.81" step="0.01"><span class="unit">kN/m³ ---- Unit Weight of Water</span></div>
+      <!-- Serviceability -->
+      <div class="subpage" id="sp-service">
+        <div class="gb ck"><span class="cap"><label class="chk" style="margin:0"><input type="checkbox" id="buoyCheck">Buoyancy Check</label></span>
+          <div class="r indent"><label>γW =</label><input type="number" id="gammaW" class="w60" value="9.81" step="0.01"><span class="unit">kN/m³ ─ Unit Weight of Water</span></div>
         </div>
-
         <div class="gb"><span class="cap">Modulus of Subgrade Reaction</span>
-          <div class="r"><label>Ks =</label><input type="number" id="ks" value="30000" step="1000"><span class="unit">kN/m³ ---- Modulus of Elasticity</span></div>
+          <div class="r"><label>Ks =</label><input type="number" id="ks" class="w80" value="30000" step="1000"><span class="unit">kN/m³</span></div>
           <div class="r"><label>Option Value :</label>
             <select id="ksOpt"><option>User Input</option><option>Calculate from Es</option><option>Bowles</option><option>Vesic</option></select></div>
-          <div class="r"><label><span class="pf">ⓟ</span> Support Spring Type :</label>
+          <div class="r"><label><span class="pf"></span> Support Spring Type :</label>
             <select id="springType"><option>[Auto]</option><option>Winkler Spring</option><option>Pasternak</option></select></div>
         </div>
-
-        <div class="gb"><span class="cap">Crack Check</span>
-          <label class="chk"><input type="checkbox" id="crackCheck">Crack Check</label>
-          <div class="r indent"><label>Permissible Crack Width :</label><input type="number" id="crackW" value="0.3" step="0.01"><span class="unit">mm</span></div>
+        <div class="gb ck"><span class="cap"><label class="chk" style="margin:0"><input type="checkbox" id="crackCheck">Crack Check</label></span>
+          <div class="r indent"><label>Permissible Crack Width :</label><input type="number" id="crackW" class="w40" value="0.3" step="0.01"><span class="unit">mm</span></div>
         </div>
-
         <div class="gb"><span class="cap">Settlement</span>
           <label class="chk"><input type="checkbox" id="settleCheck">Pile Foundation Settlement Check</label>
         </div>
       </div>
+    </div>
 
-      <!-- 6. FEM OPTION -->
-      <div class="page" id="pg-fem">
-        <h2 class="pt">FEM Option <span class="sub">(Analysis Method = FEM 선택 시 사용)</span></h2>
-        <div class="gb"><span class="cap">Mesh</span>
-          <div class="r"><label><span class="pf">ⓟ</span> Mesh Size =</label><input type="number" id="meshSize" value="250"><span class="unit">mm</span></div>
-          <label class="f"><span class="pf">ⓟ</span> Location of Plate Elements in Footing</label>
-          <select id="plateLoc"><option>Mid-depth</option><option>Top &amp; Bottom</option></select>
-          <label class="chk" style="margin-top:6px"><input type="checkbox" id="avoidEdge" checked><span class="pf">ⓟ</span> Avoid Irregular Results Near The Footing Edge</label>
+    <!-- ============ 3. REBAR ============ -->
+    <div class="page" id="pg-rebar">
+      <div class="gb">
+        <div class="r">
+          <label>Rebar Code =</label>
+          <span id="rebarCodeLbl" style="min-width:150px;border:1px solid var(--line);border-radius:3px;padding:3px 8px;background:#fff">KS D 3504 : 2021</span>
+          <button class="btn sm" onclick="openPop('rebarspec')"><span class="bi ok"></span>Set…</button>
+          <span style="width:14px"></span>
+          <button class="btn sm"><span class="bi gr"></span>Init. Rebar Data</button>
+          <button class="btn sm" onclick="openPop('barbend')"><span class="bi gr"></span>Bar-bending Shape…</button>
+          <span class="sp" style="flex:1"></span>
+          <label>Increasing Ratio for Total Rebar Weight =</label><input type="number" id="incRatio" class="w40" value="3"><span class="unit">%</span>
         </div>
-        <div class="gb"><span class="cap"><span class="pf">ⓟ</span> Selection Method of Max. Moment/Shear</span>
-          <select id="maxSel"><option>Peak Value</option><option>Averaged over Column Width</option><option>At Column Face</option></select>
-        </div>
-        <div class="gb"><span class="cap"><span class="pf">ⓟ</span> Loading to be Applied on Mesh from Pedestal</span>
-          <select id="pedLoad"><option>Rigid Link</option><option>Distributed</option></select>
-        </div>
-        <div class="gb"><span class="cap"><span class="pf">ⓟ</span> Tie Rebar</span>
-          <label class="chk"><input type="checkbox" id="tieRebar">Consider Tie Rebar</label>
+        <div class="r" style="justify-content:flex-end">
+          <label>Length of Rebar Production =</label><input type="number" id="rebarProdLen" class="w80" value="8000"><span class="unit">mm</span>
         </div>
       </div>
 
+      <div class="gb" style="padding-top:14px"><span class="cap">Rebar Data &amp; "K"-value (mm) For Bar Length Formulas</span>
+        <div style="overflow:auto">
+        <table class="tt" id="rebarTbl">
+          <thead>
+            <tr><th rowspan="2" style="width:30px">#</th><th colspan="4" class="kgrp">Rebar</th><th colspan="9">"K"-value (mm) For Bar Length Formulas</th></tr>
+            <tr>
+              <th class="kgrp">Symbol</th><th class="kgrp">Dia.(mm)</th><th class="kgrp">Area(mm²)</th><th class="kgrp">Unit Wt(kg/m)</th>
+              <th>A</th><th>AA</th><th>B</th><th>N</th><th>Q</th><th>QQ</th><th>SD</th><th>ST</th><th>TA</th>
+            </tr>
+          </thead>
+          <tbody id="rebarBody"></tbody>
+        </table>
+        </div>
+        <div class="sub" style="margin-top:6px"><span class="pf"></span> : Preference Value Item &nbsp;·&nbsp; 셀 클릭 후 수정 가능 (K-value는 Bar-bending Shape 공식에 사용)</div>
+      </div>
     </div>
+
+    <!-- ============ 4. REBAR ARRANGEMENT ============ -->
+    <div class="page" id="pg-arrange">
+      <div class="subbar" data-sub="arrange">
+        <div class="subtab on" data-sp="cover"><span class="si" style="background:#4a86c5"></span>Con'c Cover</div>
+        <div class="subtab" data-sp="vert"><span class="si" style="background:#2f8a5a"></span>Vertical Rebar</div>
+        <div class="subtab" data-sp="oct"><span class="si" style="background:#b7791f"></span>Octagon</div>
+        <div class="subtab" data-sp="block"><span class="si" style="background:#7a5bb0"></span>Block</div>
+        <div class="subtab" data-sp="tiebar"><span class="si" style="background:#c0504d"></span>Tie-bar</div>
+      </div>
+
+      <!-- Con'c Cover -->
+      <div class="subpage on" id="sp-cover">
+        <!-- Footing -->
+        <div class="gb"><span class="cap">◆ Footing</span>
+          <div class="r"><span style="width:96px"></span><label>Rebar Dia. Condition ≤</label><input type="number" class="w40" value="25"><span class="unit">mm &lt;</span>
+            <span class="sub" style="margin-left:12px">(좌: 이하 / 우: 초과 피복, mm)</span></div>
+          <div class="r"><label style="width:96px">[Top] :</label><input type="number" id="coverTop" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"></div>
+          <div class="r"><label style="width:96px">[Side] :</label><input type="number" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"></div>
+          <div class="r"><label style="width:96px">[Bottom] :</label><input type="number" id="coverBot" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"><span class="unit">─ Shallow Fdn.</span></div>
+          <div class="r"><label style="width:96px"></label><input type="number" class="w60" value="170"><span class="unit">/</span><input type="number" class="w60" value="180"><span class="unit">─ Pile Fdn.</span></div>
+          <div class="r"><label>Min. Rebar Spacing (Rebar Center to Center) :</label><input type="number" class="w60" value="100"><span class="unit">mm</span></div>
+        </div>
+        <!-- Pedestal & Column -->
+        <div class="gb"><span class="cap">▦ Pedestal &amp; Column</span>
+          <div class="r"><span style="width:96px"></span><label>Rebar Dia. Condition ≤</label><input type="number" class="w40" value="25"><span class="unit">mm &lt;</span></div>
+          <div class="r"><label style="width:96px">[Top] :</label><input type="number" class="w60" value="50"><span class="unit">/</span><input type="number" class="w60" value="50"></div>
+          <div class="r"><label style="width:96px">[Side] :</label><input type="number" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"></div>
+          <div class="r"><label style="width:96px">[Pocket Inner] :</label><input type="number" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"></div>
+          <div class="r"><label>Min. Rebar Spacing (Center to Center) : Max. of (</label><input type="number" class="w40" value="50"><span class="unit">mm,</span><input type="number" class="w40" value="2.5"><span class="unit">× diameter )</span></div>
+        </div>
+        <!-- Tie-Girder -->
+        <div class="gb"><span class="cap">▭ Tie-Girder</span>
+          <div class="r"><span style="width:96px"></span><label>Rebar Dia. Condition ≤</label><input type="number" class="w40" value="25"><span class="unit">mm &lt;</span></div>
+          <div class="r"><label style="width:96px">[Top] :</label><input type="number" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"></div>
+          <div class="r"><label style="width:96px">[Side] :</label><input type="number" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"></div>
+          <div class="r"><label style="width:96px">[Bottom] :</label><input type="number" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"><span class="unit">─ Pedestal to Pedestal</span></div>
+          <div class="r"><label style="width:96px"></label><input type="number" class="w60" value="95"><span class="unit">/</span><input type="number" class="w60" value="105"><span class="unit">─ Footing to Footing (Shallow)</span></div>
+          <div class="r"><label style="width:96px"></label><input type="number" class="w60" value="170"><span class="unit">/</span><input type="number" class="w60" value="180"><span class="unit">─ Footing to Footing (Pile)</span></div>
+        </div>
+      </div>
+
+      <div class="subpage" id="sp-vert"><div class="gb"><span class="cap">Vertical Rebar (Pedestal/Column)</span>
+        <div class="r"><label>Min. vertical rebar ratio ρ =</label><input type="number" class="w60" value="0.01" step="0.001"></div>
+        <div class="r"><label>Max. vertical rebar ratio ρ =</label><input type="number" class="w60" value="0.08" step="0.001"></div>
+        <div class="r"><label>Default vertical bar :</label><select><option>D19</option><option selected>D22</option><option>D25</option><option>D29</option></select></div>
+      </div></div>
+      <div class="subpage" id="sp-oct"><div class="gb"><span class="cap">Octagon Rebar Arrangement</span>
+        <div class="r"><label>Arrangement :</label>
+          <label class="radio"><input type="radio" name="octArr" checked>Orthogonal Grid</label>
+          <label class="radio"><input type="radio" name="octArr">Radial</label></div>
+      </div></div>
+      <div class="subpage" id="sp-block"><div class="gb"><span class="cap">Block Foundation Rebar</span>
+        <label class="chk"><input type="checkbox" checked>Skin reinforcement on all faces</label>
+        <div class="r"><label>Temp/shrinkage bar :</label><select><option selected>D16 @ 300</option><option>D19 @ 300</option></select></div>
+      </div></div>
+      <div class="subpage" id="sp-tiebar"><div class="gb"><span class="cap">Tie-bar / Stirrup</span>
+        <div class="r"><label>Default tie-bar :</label><select><option>D10</option><option selected>D13</option><option>D16</option></select>
+          <label>Spacing ≤</label><input type="number" class="w60" value="150"><span class="unit">mm</span></div>
+      </div></div>
+    </div>
+
+    <!-- ============ 5. STAAD FEM ============ -->
+    <div class="page" id="pg-staad">
+      <div class="gb"><span class="cap">STAAD.Pro Import</span>
+        <div class="r"><button class="btn sm"><span class="bi gr"></span>Import STAAD ANL…</button>
+          <span class="sub">(.anl 해석결과 반력 → Load Case 자동 매핑)</span></div>
+        <label class="chk" style="margin-top:6px"><input type="checkbox" checked>Map node reactions to foundation nodes by coordinate</label>
+        <div class="r"><label>Coordinate tolerance =</label><input type="number" class="w60" value="50"><span class="unit">mm</span></div>
+      </div>
+      <div class="gb"><span class="cap">FEM (Plate on Elastic Support)</span>
+        <div class="r"><label><span class="pf"></span> Mesh Size =</label><input type="number" id="meshSize" class="w60" value="250"><span class="unit">mm</span></div>
+        <label class="f"><span class="pf"></span> Location of Plate Elements in Footing</label>
+        <select id="plateLoc"><option>Mid-depth</option><option>Top &amp; Bottom</option></select>
+        <label class="chk" style="margin-top:6px"><input type="checkbox" id="avoidEdge" checked><span class="pf"></span> Avoid Irregular Results Near The Footing Edge</label>
+        <div class="r" style="margin-top:6px"><label><span class="pf"></span> Selection of Max. Moment/Shear :</label>
+          <select id="maxSel"><option>Peak Value</option><option>Averaged over Column Width</option><option>At Column Face</option></select></div>
+      </div>
+    </div>
+
+    <!-- ============ 6. EQ. DESIGN SPEC. ============ -->
+    <div class="page" id="pg-eqspec">
+      <div class="gb"><span class="cap">Equipment Design Specification (기본값)</span>
+        <div class="grid2">
+          <div class="r"><label>Default Anchor Bolt Grade :</label><select><option selected>F1554 Gr.36</option><option>F1554 Gr.55</option><option>SS400</option></select></div>
+          <div class="r"><label>Default Base Plate Steel :</label><select><option selected>A36</option><option>SS275</option></select></div>
+          <div class="r"><label>Seismic Importance Factor Ie =</label><input type="number" class="w40" value="1.0" step="0.25"></div>
+          <div class="r"><label>Wind Importance Factor Iw =</label><input type="number" class="w40" value="1.0" step="0.25"></div>
+        </div>
+      </div>
+      <div class="gb"><span class="cap">Operating / Empty / Test Weight Factors</span>
+        <div class="grid3">
+          <div class="r"><label>Operating =</label><input type="number" class="w40" value="1.0" step="0.05"></div>
+          <div class="r"><label>Empty =</label><input type="number" class="w40" value="1.0" step="0.05"></div>
+          <div class="r"><label>Test (hydro) =</label><input type="number" class="w40" value="1.0" step="0.05"></div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- FOOTER -->
   <div class="footer">
-    <button class="btn sm" onclick="exportJSON()">Export Design Value</button>
-    <button class="btn sm" onclick="document.getElementById('imp').click()">Import Design Value</button>
+    <button class="btn sm" onclick="exportJSON()"><span class="bi gr"></span>Import &amp; Export</button>
     <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
-    <button class="btn sm" onclick="initValues()">Init. Value</button>
+    <button class="btn sm" onclick="initValues()"><span class="bi gr"></span>Init. Value</button>
+    <span class="pref-leg"><span class="pf"></span> : Preference Value Item</span>
     <span class="sp"></span>
     <button class="btn" onclick="applyValues()">Apply</button>
-    <button class="btn p" onclick="applyValues(true);closeDlg()">OK</button>
-    <button class="btn" onclick="closeDlg()">Cancel</button>
+    <button class="btn p" onclick="applyValues(true);closeDlg()"><span class="bi ok"></span>OK</button>
+    <button class="btn" onclick="closeDlg()"><span class="bi x"></span>Cancel</button>
+  </div>
+
+  <!-- ============ POPUPS ============ -->
+  <div class="ov" id="ov">
+    <!-- Setup Equation -->
+    <div class="pop" id="pop-setupeq" style="display:none">
+      <div class="pt"><span class="ico" style="width:14px;height:14px;background:#4a86c5;border-radius:3px"></span>Setup Equation for Soil Bearing Calculation<span class="sp"></span><span class="wbtn" onclick="closePop()">✕</span></div>
+      <div class="pb">
+        <div class="gb"><span class="cap">Calculation Method</span>
+          <label class="chk"><input type="checkbox">BS 8004 : 2015</label><br>
+          <label class="chk"><input type="checkbox" checked>AASHTO</label><br>
+          <label class="chk"><input type="checkbox">Terzaghi</label>
+          <label class="chk"><input type="checkbox">Meyerhof</label>
+          <label class="chk"><input type="checkbox">Hansen</label><br>
+          <label class="chk"><input type="checkbox" id="consSettle">Consider by Settlement</label>
+          <div class="indent gb" style="margin-top:6px"><span class="cap">Soil Bearing Capacity by Settlement</span>
+            <div class="r"><label>Calculation Purpose =</label><select><option selected>Target Settlement (mm)</option><option>Allowable Settlement</option></select></div>
+            <div class="r"><label>Se,t =</label><input type="number" class="w60" value="50"><span class="unit">mm</span></div>
+          </div>
+        </div>
+        <div class="gb"><span class="cap">Result Option</span>
+          <div class="r"><label>Result Method =</label><select><option selected>Minimum</option><option>Average</option><option>Maximum</option></select></div>
+          <div class="r"><label>Sub-layer Strength Properties (c, Φ) =</label><select><option selected>Weighted Average</option><option>Minimum Layer</option></select></div>
+        </div>
+        <div class="gb"><span class="cap">Safety Factor</span>
+          <div class="r"><label>Safety Factor =</label><input type="number" class="w40" value="3"></div>
+        </div>
+      </div>
+      <div class="pf2"><button class="btn p" onclick="closePop()"><span class="bi ok"></span>OK</button><button class="btn" onclick="closePop()"><span class="bi x"></span>Cancel</button></div>
+    </div>
+
+    <!-- Size Matrix -->
+    <div class="pop" id="pop-sizematrix" style="display:none">
+      <div class="pt"><span class="ico" style="width:14px;height:14px;background:#2f8a5a;border-radius:3px"></span>Make Footing Type using Size Matrix<span class="sp"></span><span class="wbtn" onclick="closePop()">✕</span></div>
+      <div class="pb">
+        <div class="sub" style="margin-bottom:8px">Dimension (m) &nbsp;— Input ex) 1, 2, 3 &nbsp;&nbsp;(B × L, Df)</div>
+        <div class="gb"><span class="cap">● Rectangular [L/B Ratio ≤ 10]</span>
+          <div class="r"><label style="width:70px">B :</label><input type="text" style="flex:1" value="1, 1.5, 2, 2.5, 3, 3.5"></div>
+          <div class="r"><label style="width:70px">L/B Ratio :</label><input type="text" style="flex:1" value="1, 2, 3, 4, 10"></div>
+          <div class="r"><label style="width:70px">Df :</label><input type="text" style="flex:1" value="1, 2, 2.5"></div>
+        </div>
+        <div class="gb"><span class="cap">▬ Strip [L/B Ratio &gt; 10]</span>
+          <div class="r"><label style="width:70px">B :</label><input type="text" style="flex:1" value="1, 1.5, 2, 2.5, 3, 3.5"></div>
+          <div class="r"><label style="width:70px">L/B Ratio :</label><input type="text" style="flex:1" value="11, 12, 13"></div>
+          <div class="r"><label style="width:70px">Df :</label><input type="text" style="flex:1" value="1, 2, 2.5"></div>
+        </div>
+        <div class="gb"><span class="cap">⬣ Circular, Octagon, Ring</span>
+          <div class="r"><label style="width:70px">Dia, B :</label><input type="text" style="flex:1" value="1, 1.5, 2, 2.5, 3, 3.5"></div>
+          <div class="r"><label style="width:70px">L/B Ratio :</label><input type="text" style="flex:1" value="1"></div>
+          <div class="r"><label style="width:70px">Df :</label><input type="text" style="flex:1" value="1, 2, 2.5"></div>
+        </div>
+        <div class="note">Linear interpolation is used to apply to the actual foundation size.</div>
+      </div>
+      <div class="pf2"><button class="btn p" onclick="closePop()"><span class="bi ok"></span>Apply</button><button class="btn" onclick="closePop()"><span class="bi x"></span>Close</button></div>
+    </div>
+
+    <!-- Rebar Spec -->
+    <div class="pop" id="pop-rebarspec" style="display:none;width:360px">
+      <div class="pt"><span class="ico" style="width:14px;height:14px;background:#2f8a5a;border-radius:3px"></span>Select Rebar Specification<span class="sp"></span><span class="wbtn" onclick="closePop()">✕</span></div>
+      <div class="pb">
+        <label class="f">Rebar :</label>
+        <div class="speclist" id="specList">
+          <div class="si2 on" data-v="KS D 3504 : 2021"><span class="fl" style="background:#c0504d"></span>KS D 3504 : 2021</div>
+          <div class="si2" data-v="KS G 3112"><span class="fl" style="background:#c0504d"></span>KS G 3112</div>
+          <div class="si2" data-v="ASTM"><span class="fl" style="background:#4a86c5"></span>ASTM</div>
+          <div class="si2" data-v="BS 4449"><span class="fl" style="background:#2f8a5a"></span>BS 4449</div>
+          <div class="si2" data-v="SSA-Saudi Arabian"><span class="fl" style="background:#2f8a5a"></span>SSA-Saudi Arabian</div>
+          <div class="si2" data-v="SNP"><span class="fl" style="background:#b7791f"></span>SNP</div>
+          <div class="si2" data-v="IS"><span class="fl" style="background:#7a5bb0"></span>IS</div>
+        </div>
+      </div>
+      <div class="pf2"><button class="btn p" onclick="applyRebarSpec()"><span class="bi ok"></span>OK</button><button class="btn" onclick="closePop()"><span class="bi x"></span>Cancel</button></div>
+    </div>
+
+    <!-- Bar-bending Shape -->
+    <div class="pop" id="pop-barbend" style="display:none;width:680px">
+      <div class="pt"><span class="ico" style="width:14px;height:14px;background:#4a86c5;border-radius:3px"></span>Bar-bending Shape<span class="sp"></span><span class="wbtn" onclick="closePop()">✕</span></div>
+      <div class="pb"><div class="shapes" id="shapesGrid"></div></div>
+      <div class="pf2"><button class="btn" onclick="closePop()"><span class="bi x"></span>Close</button></div>
+    </div>
+
+    <!-- Borehole placeholder -->
+    <div class="pop" id="pop-soildata" style="display:none;width:420px">
+      <div class="pt"><span class="ico" style="width:14px;height:14px;background:#b7791f;border-radius:3px"></span>Borehole &amp; Soil Data<span class="sp"></span><span class="wbtn" onclick="closePop()">✕</span></div>
+      <div class="pb"><div class="note">보링(Borehole) 상세 입력은 전용 모듈 <b>PEDAS_BoreholeSoilData.html</b> 에서 관리합니다. 여기서는 Design Criteria의 지반 파라미터(γt, c, ø)만 요약 연동됩니다.</div></div>
+      <div class="pf2"><button class="btn" onclick="closePop()"><span class="bi x"></span>Close</button></div>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ---- navigation ---- */
-document.getElementById('nav').addEventListener('click',e=>{
-  const ni=e.target.closest('.ni'); if(!ni)return;
-  document.querySelectorAll('.nav .ni').forEach(x=>x.classList.remove('on'));
-  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
-  ni.classList.add('on');
-  document.getElementById('pg-'+ni.dataset.pg).classList.add('on');
+/* ========== rebar table data (KS D 3504:2021) ========== */
+const REBAR=[
+ ['D10',10,71.33,0.56, 135,270,135,380,25,50,140,0,140],
+ ['D13',13,126.7,0.995,165,330,175,520,35,70,185,0,185],
+ ['D16',16,198.6,1.56, 180,360,220,660,40,80,230,0,230],
+ ['D19',19,286.5,2.25, 210,420,260,0,50,100,0,0,0],
+ ['D22',22,387.1,3.04, 250,500,340,0,55,110,0,0,0],
+ ['D25',25,506.7,3.98, 275,550,340,0,60,120,0,0,0],
+ ['D29',29,642.4,5.04, 395,790,415,0,85,170,0,0,0],
+ ['D32',32,794.2,6.23, 425,850,455,0,90,180,0,0,0],
+ ['D35',35,956.6,7.51, 465,930,500,0,100,200,0,0,0],
+ ['D38',38,1140, 8.95, 465,930,500,0,100,200,0,0,0],
+ ['D41',41,1340, 10.5, 465,930,500,0,100,200,0,0,0],
+ ['D51',51,2027, 15.9, 465,930,500,0,100,200,0,0,0],
+];
+function buildRebarTable(){
+  const tb=document.getElementById('rebarBody');
+  tb.innerHTML=REBAR.map((r,i)=>{
+    const sym=r[0], fixed=r.slice(1,4), kv=r.slice(4);
+    return '<tr><td>'+(i+1)+'</td><td class="sym">'+sym+'</td>'
+      +fixed.map(v=>'<td><input type="number" value="'+v+'"></td>').join('')
+      +kv.map(v=>'<td class="kv"><input type="number" value="'+v+'"></td>').join('')+'</tr>';
+  }).join('');
+}
+
+/* ========== bar-bending shapes ========== */
+const SHAPES=[
+ {nm:'A',  fm:'L = O + K',       svg:'<path d="M12 34 C12 14,18 10,30 10 L74 10 C86 10,86 20,86 20" fill="none" stroke="#2b4a68" stroke-width="2"/><text x="44" y="7" font-size="8" fill="#555">O</text>'},
+ {nm:'AA', fm:'L = O + K',       svg:'<path d="M12 20 C12 10,18 10,30 10 L74 10 C86 10,86 20,86 20" fill="none" stroke="#2b4a68" stroke-width="2"/><path d="M12 20 l0 8 M86 20 l0 8" stroke="#2b4a68" stroke-width="2"/><text x="44" y="7" font-size="8" fill="#555">O</text>'},
+ {nm:'B',  fm:'L = O + K',       svg:'<path d="M14 12 L84 12" fill="none" stroke="#2b4a68" stroke-width="2"/><path d="M14 12 l-2 6 M84 12 l2 6" stroke="#2b4a68" stroke-width="2"/><text x="44" y="9" font-size="8" fill="#555">O</text>'},
+ {nm:'N',  fm:'D=0.4142·O, L=1.66·O+K', svg:'<path d="M14 12 L40 12 L50 30 L60 12 L86 12" fill="none" stroke="#2b4a68" stroke-width="2"/><text x="42" y="9" font-size="7" fill="#555">D+LAP/2</text>'},
+ {nm:'Q',  fm:'L = O + B − K',   svg:'<path d="M18 12 L18 34 L82 34 L82 12" fill="none" stroke="#2b4a68" stroke-width="2"/><text x="44" y="46" font-size="8" fill="#555">O</text><text x="6" y="26" font-size="8" fill="#555">B</text>'},
+ {nm:'QQ', fm:'L = O + 2B − K',  svg:'<path d="M18 12 L18 32 L30 32 L30 34 L70 34 L70 32 L82 32 L82 12" fill="none" stroke="#2b4a68" stroke-width="2"/><text x="6" y="26" font-size="8" fill="#555">B</text>'},
+ {nm:'SD', fm:'L = O + 2B − K',  svg:'<path d="M14 14 L36 14 L36 32 L64 32 L64 14 L86 14" fill="none" stroke="#2b4a68" stroke-width="2"/><text x="44" y="46" font-size="8" fill="#555">O</text>'},
+ {nm:'ST', fm:'L = O',           svg:'<path d="M14 20 L86 20" fill="none" stroke="#2b4a68" stroke-width="2"/><text x="44" y="16" font-size="8" fill="#555">O</text>'},
+ {nm:'TA', fm:'L = 2(O + B) + K',svg:'<rect x="18" y="12" width="64" height="24" rx="6" fill="none" stroke="#2b4a68" stroke-width="2"/><text x="44" y="46" font-size="8" fill="#555">O</text><text x="6" y="27" font-size="8" fill="#555">B</text>'},
+ {nm:'TC', fm:'L = 3.14·O + K',  svg:'<circle cx="50" cy="24" r="13" fill="none" stroke="#2b4a68" stroke-width="2"/><text x="40" y="8" font-size="8" fill="#555">LAP</text>'},
+ {nm:'SP1',fm:'Spiral',          svg:'<path d="M18 30 C30 10,70 10,82 30" fill="none" stroke="#2b4a68" stroke-width="2"/><path d="M30 30 l-6 0 M70 30 l6 0" stroke="#2b4a68" stroke-width="2"/><text x="44" y="26" font-size="8" fill="#555">C</text>'},
+];
+function buildShapes(){
+  document.getElementById('shapesGrid').innerHTML=SHAPES.map((s,i)=>
+    '<div class="shp'+(i===4?' sel':'')+'" onclick="selShape(this)"><svg width="100" height="50" viewBox="0 0 100 50">'+s.svg+'</svg><div class="nm">'+s.nm+'</div><div class="fm">'+s.fm+'</div></div>'
+  ).join('');
+}
+function selShape(el){ document.querySelectorAll('.shp').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }
+
+/* ========== tab systems ========== */
+document.getElementById('tabbar').addEventListener('click',e=>{
+  const t=e.target.closest('.tab'); if(!t)return;
+  document.querySelectorAll('.tabbar .tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.content > .page').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); document.getElementById('pg-'+t.dataset.pg).classList.add('on');
+});
+document.querySelectorAll('.subbar').forEach(bar=>{
+  bar.addEventListener('click',e=>{
+    const t=e.target.closest('.subtab'); if(!t)return;
+    bar.querySelectorAll('.subtab').forEach(x=>x.classList.remove('on'));
+    // subpages are siblings after the bar within the same page
+    const page=bar.closest('.page');
+    page.querySelectorAll(':scope > .subpage').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); document.getElementById('sp-'+t.dataset.sp).classList.add('on');
+  });
+});
+document.querySelectorAll('.n3bar').forEach(bar=>{
+  bar.addEventListener('click',e=>{
+    const t=e.target.closest('.n3tab'); if(!t)return;
+    const grp=bar.dataset.n3;
+    bar.querySelectorAll('.n3tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    // n3pages are siblings after this bar, until next n3bar — toggle by id prefix set
+    const ids=[...bar.querySelectorAll('.n3tab')].map(x=>x.dataset.np);
+    ids.forEach(id=>{const p=document.getElementById('np-'+id); if(p)p.classList.remove('on');});
+    const p=document.getElementById('np-'+t.dataset.np); if(p)p.classList.add('on');
+  });
 });
 
-/* ---- pile capacity rows ---- */
+/* ========== popups ========== */
+function openPop(id){ document.getElementById('ov').classList.add('on');
+  document.querySelectorAll('.pop').forEach(p=>p.style.display='none');
+  document.getElementById('pop-'+id).style.display='block'; }
+function closePop(){ document.getElementById('ov').classList.remove('on'); }
+document.getElementById('ov').addEventListener('click',e=>{ if(e.target.id==='ov')closePop(); });
+document.getElementById('specList').addEventListener('click',e=>{
+  const i=e.target.closest('.si2'); if(!i)return;
+  document.querySelectorAll('#specList .si2').forEach(x=>x.classList.remove('on')); i.classList.add('on');
+});
+function applyRebarSpec(){
+  const sel=document.querySelector('#specList .si2.on'); if(sel)document.getElementById('rebarCodeLbl').textContent=sel.dataset.v;
+  closePop(); toast('Rebar Specification: '+(sel?sel.dataset.v:''));
+}
+
+/* ========== pile capacity rows ========== */
 let pileN=0;
 function addPileRow(type,c,t,l){
   pileN++; const tb=document.getElementById('pileBody');
   const tr=document.createElement('tr');
-  tr.innerHTML=`<td>${pileN}</td>
-   <td><input type="text" value="${type||('PHC-'+(400+pileN*100))}"></td>
-   <td><input type="number" value="${c??1500}"></td>
-   <td><input type="number" value="${t??500}"></td>
-   <td><input type="number" value="${l??150}"></td>
-   <td><button class="btn sm" onclick="this.closest('tr').remove()">×</button></td>`;
+  tr.innerHTML='<td>'+pileN+'</td>'
+   +'<td><input type="text" value="'+(type||('PHC-'+(400+pileN*100)))+'"></td>'
+   +'<td><input type="number" value="'+(c!=null?c:1500)+'"></td>'
+   +'<td><input type="number" value="'+(t!=null?t:500)+'"></td>'
+   +'<td><input type="number" value="'+(l!=null?l:150)+'"></td>'
+   +'<td><button class="btn sm" onclick="this.closest(\'tr\').remove()">×</button></td>';
   tb.appendChild(tr);
 }
 
-/* ---- collect / apply ---- */
+/* ========== collect / apply (data bus) ========== */
 function collect(){
   const o={};
   document.querySelectorAll('input,select').forEach(el=>{
     if(el.type==='file')return;
-    const k=el.id||el.name;
-    if(!k)return;
+    const k=el.id||el.name; if(!k)return;
     if(el.type==='radio'){ if(el.checked)o[el.name]=el.value; }
-    else if(el.type==='checkbox')o[k]=el.checked;
+    else if(el.type==='checkbox'){ if(el.id)o[el.id]=el.checked; }
     else o[k]=el.value;
   });
-  // pile table
+  o.rebarCode=document.getElementById('rebarCodeLbl').textContent;
   o._piles=[...document.querySelectorAll('#pileBody tr')].map(tr=>{
     const i=[...tr.querySelectorAll('input')].map(x=>x.value); return {type:i[0],comp:i[1],ten:i[2],lat:i[3]};
   });
+  /* ---- aliases so downstream modules read a single key ---- */
+  o.mu   = o.mu   ?? o.friction;      // CalcSheet reads dc.mu ; Stability reads dc.friction
+  o.qa   = o.qa   ?? o.qa_sls;        // CalcSheet reads dc.qa
+  o.sfSL = o.sfSL ?? o.sfSlide;       // CalcSheet reads dc.sfSL ; Stability reads dc.sfSlide
   return o;
 }
 function applyValues(close){
-  const o=collect();
-  localStorage.setItem('pedas_design_criteria',JSON.stringify(o));
-  toast((close?'OK — ':'')+ '설계기준이 저장되었습니다 (localStorage)');
+  localStorage.setItem('pedas_design_criteria',JSON.stringify(collect()));
+  toast((close?'OK — ':'')+'설계기준이 저장되었습니다 (전 모듈 연동)');
 }
-function initValues(){
-  if(!confirm('모든 값을 기본값으로 되돌릴까요?'))return;
-  localStorage.removeItem('pedas_design_criteria'); location.reload();
-}
-function restore(){
-  const s=localStorage.getItem('pedas_design_criteria'); if(!s)return;
-  try{ fill(JSON.parse(s)); }catch(e){}
-}
+function initValues(){ if(!confirm('모든 값을 기본값으로 되돌릴까요?'))return;
+  localStorage.removeItem('pedas_design_criteria'); location.reload(); }
 function fill(o){
   document.querySelectorAll('input,select').forEach(el=>{
     if(el.type==='file')return;
     if(el.type==='radio'){ if(o[el.name]!==undefined)el.checked=(el.value===o[el.name]); }
-    else if(el.type==='checkbox'){ if(o[el.id]!==undefined)el.checked=!!o[el.id]; }
+    else if(el.type==='checkbox'){ if(el.id&&o[el.id]!==undefined)el.checked=!!o[el.id]; }
     else { const k=el.id||el.name; if(o[k]!==undefined)el.value=o[k]; }
   });
-  if(Array.isArray(o._piles)){ document.getElementById('pileBody').innerHTML=''; pileN=0;
+  if(o.rebarCode)document.getElementById('rebarCodeLbl').textContent=o.rebarCode;
+  if(Array.isArray(o._piles)&&o._piles.length){ document.getElementById('pileBody').innerHTML=''; pileN=0;
     o._piles.forEach(p=>addPileRow(p.type,p.comp,p.ten,p.lat)); }
 }
-/* ---- JSON import / export (= OSSF Import/Export Design Value) ---- */
+function restore(){ const s=localStorage.getItem('pedas_design_criteria'); if(!s)return;
+  try{ fill(JSON.parse(s)); }catch(e){} }
+
+/* ---- Import/Export Design Value (JSON) ---- */
 function exportJSON(){
   const o=collect(); const blob=new Blob([JSON.stringify(o,null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='PEDAS_DesignValue.json'; a.click(); URL.revokeObjectURL(a.href);
+  a.download='OSSF_DesignValue.json'; a.click(); URL.revokeObjectURL(a.href);
   toast('Design Value 내보내기 완료');
 }
-function importJSON(ev){
-  const f=ev.target.files[0]; if(!f)return;
+function importJSON(ev){ const f=ev.target.files[0]; if(!f)return;
   const rd=new FileReader(); rd.onload=()=>{ try{ fill(JSON.parse(rd.result)); toast('Design Value 불러오기 완료'); }
-    catch(e){ toast('JSON 형식 오류'); } }; rd.readAsText(f); ev.target.value='';
-}
-/* ---- toast ---- */
-function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}} try{window.close();}catch(e){} setTimeout(()=>{if(!window.closed)toast('✓ 입력이 반영되었습니다. 단독 실행 중이라 창은 자동으로 닫히지 않습니다 — 탭을 닫거나 통합 MAIN 셸에서 사용하세요.');},60); }
+    catch(e){ toast('JSON 형식 오류'); } }; rd.readAsText(f); ev.target.value=''; }
+
+/* ---- close / toast ---- */
+function closeDlg(){ if(window.parent&&window.parent!==window){try{window.parent.postMessage({pedas:'close'},'*');return;}catch(e){}}
+  try{window.close();}catch(e){}
+  setTimeout(()=>{if(!window.closed)toast('✓ 입력이 반영되었습니다. 단독 실행 중에는 창이 자동으로 닫히지 않습니다 — 통합 MAIN 셸에서 사용하세요.');},60); }
 let tmr; function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
   clearTimeout(tmr); tmr=setTimeout(()=>t.classList.remove('show'),1900); }
 
-/* ---- init ---- */
+/* ========== init ========== */
+buildRebarTable(); buildShapes();
 addPileRow('PHC-500',1500,500,150);
 restore();
 </script>
