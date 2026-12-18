@@ -431,6 +431,54 @@
     <button class="btn primary" id="btnOK">✔ OK</button>
     <button class="btn" id="btnCancel">✖ Cancel</button>
   </div>
+
+  <!-- ===== LOG / SFD-BMD POPUP OVERLAY ===== -->
+  <style>
+    tr.clk{cursor:pointer}
+    tr.clk:hover td{background:#eef5ff}
+    .loglink{font-size:9.5px;color:#2f6fb0;opacity:0;transition:.12s;margin-left:5px}
+    tr.clk:hover .loglink{opacity:1}
+    .fdpov{position:absolute;inset:0;background:rgba(32,44,60,.40);display:none;align-items:center;justify-content:center;z-index:60}
+    .fdpov.on{display:flex}
+    .fdpop{background:#eef1f5;border:1px solid #64748b;border-radius:7px;box-shadow:0 18px 50px rgba(0,0,0,.45);
+      width:980px;max-width:96%;max-height:94%;display:flex;flex-direction:column;overflow:hidden}
+    .fdpop .pt{height:30px;background:linear-gradient(#f4f7fb,#e3eaf2);display:flex;align-items:center;gap:8px;
+      padding:0 10px;font-weight:600;color:#22425f;border-bottom:1px solid #c4cedb;font-size:12.5px}
+    .fdpop .pt .sp{flex:1}.fdpop .pt .wx{cursor:pointer;color:#55707f;padding:2px 7px;border-radius:3px}
+    .fdpop .pt .wx:hover{background:#c23b3b;color:#fff}
+    .fdpop .pb{padding:11px 13px;overflow:auto}
+    .fdpop .pz{padding:7px 12px;border-top:1px solid #c7ced8;background:#f0f3f7;display:flex;gap:8px;align-items:center}
+    .logtbl{border-collapse:collapse;width:100%;font-size:11px;background:#fff}
+    .logtbl th,.logtbl td{border:1px solid #c7ced8;padding:3px 6px;text-align:center;white-space:nowrap}
+    .logtbl th{background:#dce6f2;color:#223;font-weight:600}
+    .logtbl td.r{text-align:right}
+    .logtbl td.d{text-align:left}
+    .logtbl tr.sel td{background:#d7e7f7}
+    .logtbl tr.sel td.r{background:#cfe0f3}
+    .logtbl .ok{color:#1f8a4c;font-weight:600}.logtbl .ng{color:#c23b3b;font-weight:700}
+    .logtbl .g{background:#e5f3ea}.logtbl .p{background:#fdeceb}
+    .loghint{font-size:10.5px;color:#55707f;margin:0 0 7px}
+    .logsum{font-size:11px;color:#2b4055;background:#f6f8fb;border:1px solid #dfe4ea;border-radius:5px;padding:7px 10px;margin-top:9px;line-height:1.7}
+    .logsum b{color:#1b4e7e}
+    .sfdwrap{display:grid;grid-template-columns:290px 1fr;gap:12px}
+    .striptabs{display:flex;gap:3px;margin-bottom:6px}
+    .striptab{padding:4px 11px;font-size:11px;cursor:pointer;background:#e4eaf1;border:1px solid #c0cad7;border-radius:4px;color:#2b4055}
+    .striptab.on{background:#4a86c5;color:#fff;border-color:#2f6fb0;font-weight:600}
+    .diagbox{background:#fff;border:1px solid #c7ced8;border-radius:5px;padding:4px}
+  </style>
+  <div class="fdpov" id="fdpov">
+    <div class="fdpop" id="fdpop">
+      <div class="pt"><span id="fdpopIcon" style="width:13px;height:13px;border-radius:3px;background:#4a86c5;display:inline-block"></span>
+        <span id="fdpopTitle">Log</span><span class="sp"></span>
+        <span class="hint" id="fdpopUnit" style="font-size:10.5px;color:#55707f">( Unit : kN, m )</span>
+        <span class="wx" onclick="closeFDpop()">✕</span></div>
+      <div class="pb" id="fdpopBody"></div>
+      <div class="pz"><select class="sel" id="fdpopJoint" style="min-width:220px"></select>
+        <button class="btn" style="font-size:11px">⤢ View Applied Load Information with LC#</button>
+        <span class="sp" style="flex:1"></span>
+        <button class="btn" onclick="closeFDpop()">✖ Exit</button></div>
+    </div>
+  </div>
 </div>
 <script>/**
  * @license
@@ -1514,6 +1562,7 @@ function readBus(){
 let FDNS = [];      // [{key,name,shape,support,sizeX,sizeY,hf,hs,pedDx,pedDy,pedHp,piles,nodes:[]}]
 let CUR  = null;    // current foundation
 let LOADS = {};     // key -> {P,Mx,My,Fx,Fy}
+let LAST = {};      // last runAnalysis snapshot (for Log / SFD-BMD popups)
 
 function defaultLoads(f){
   // 대표 하중 모델(캡처 ballpark, 지지력 ~60% 활용 목표). Load Case 연동 전 기본값.
@@ -1631,9 +1680,9 @@ function runAnalysis(){
     ['Overturning','#103', 1.5*Mo, Mr,'kN·m', rOT],
     ['Sliding','#104', 1.5*Hh, G.mu*L.P,'kN', rSL]
   ];
-  let th='';
-  stab.forEach(r=>{ th+=`<tr><td class="l">${r[0]}</td><td>${r[1]}</td><td class="r">${fmt(r[2])}</td><td class="r">${fmt(r[3])}</td>${judgeCell(r[5])}</tr>`; });
-  $('#tblStab tbody')? null : 0; $('tblStab').querySelector('tbody').innerHTML=th;
+  let th=''; const logKey=['bear','ot','slide'];
+  stab.forEach((r,i)=>{ th+=`<tr class="clk" onclick="openLog('${logKey[i]}')" title="클릭 → 상세 Log"><td class="l">${r[0]} <span class="loglink">🔍 Log</span></td><td>${r[1]}</td><td class="r">${fmt(r[2])}</td><td class="r">${fmt(r[3])}</td>${judgeCell(r[5])}</tr>`; });
+  $('tblStab').querySelector('tbody').innerHTML=th;
 
   /* --- shear --- */
   const bw=G.Ly, bo=2*((G.dx+d)+(G.dy+d));   // punching perimeter (m)
@@ -1642,6 +1691,8 @@ function runAnalysis(){
   const Vu2 = L.P*0.75;                              // approx punching demand
   const Vc1 = phi*0.17*Math.sqrt(fck)*bw*d*1000;    // kN one-way
   const Vu1x= qmax*bw*Math.max(0,(G.Lx/2-G.dx/2-d)); // one-way demand
+  // ---- snapshot for Log / SFD-BMD popups ----
+  LAST={G,L,A,Zx,Zy,d,fck,fy,qmax,Mo,Mr,Hh,mu:G.mu,qa:G.qa,rBear,rOT,rSL,Vu1x,Vc1:phi*0.17*Math.sqrt(fck)*bw*d*1000};
   const shear=[
     ['One-way Shear (X-dir, Strip)','#104',Vu1x,Vc1,rOf(Vu1x,Vc1)],
     ['One-way Shear (Y-dir, Strip)','#104',Vu1x*0.98,Vc1,rOf(Vu1x*0.98,Vc1)],
@@ -1950,7 +2001,7 @@ function wire(){
   $$('.r-tools .t[data-ov]').forEach(t=>t.onclick=()=>{ t.classList.toggle('on'); overlays[t.dataset.ov]=t.classList.contains('on')?1:0; buildScene(); });
   $('btnOK').onclick=()=>{ persist(); $('statusMsg').textContent='저장됨 (OK)'; closeToShell(); };
   $('btnCancel').onclick=()=>{ closeToShell(); };
-  $('btnSFD').onclick=()=>alert('SFD/BMD 상세 뷰는 FEMStrip 모듈과 연동 예정입니다.');
+  $('btnSFD').onclick=()=>openSFD();
   $('btnRev').onclick=()=>alert('Revision 관리는 후속 구현 예정입니다.');
 }
 function syncCur(){
@@ -1977,6 +2028,221 @@ function persist(){
 }
 function flash(btn){ btn.style.filter='brightness(1.25)'; setTimeout(()=>btn.style.filter='',180); }
 function closeToShell(){ try{ if(window.parent&&window.parent!==window) window.parent.postMessage({pedas:'close'},'*'); }catch(e){} }
+
+/* ============================================================
+   LOG for Soil Bearing / Overturning / Sliding  &  SFD/BMD
+   ============================================================ */
+function logCombos(){
+  return [
+    {lc:'#101',desc:'SW+DL+EL',     fp:0.937, fm:0.86},
+    {lc:'#102',desc:'SW+DL+EL+BL',  fp:0.929, fm:0.84},
+    {lc:'#103',desc:'SW+DL+EL+WLX', fp:1.000, fm:1.00},
+  ];
+}
+function fdpopOpen(title,color,unit,bodyHTML){
+  $('fdpopTitle').textContent=title;
+  $('fdpopIcon').style.background=color;
+  $('fdpopUnit').textContent=unit||'( Unit : kN, m )';
+  $('fdpopBody').innerHTML=bodyHTML;
+  // joint selector
+  const js=$('fdpopJoint'); js.innerHTML='';
+  FDNS.forEach(f=>{const o=document.createElement('option');o.value=f.key;o.textContent=f.name;if(CUR&&f.key===CUR.key)o.selected=true;js.appendChild(o);});
+  $('fdpov').classList.add('on');
+}
+function closeFDpop(){ $('fdpov').classList.remove('on'); }
+
+function openLog(kind){
+  if(!LAST.A) runAnalysis();
+  if(kind==='bear') renderBearLog();
+  else if(kind==='ot') renderOTLog();
+  else renderSlideLog();
+}
+
+function renderBearLog(){
+  const {A,Zx,Zy,qa,L,G}=LAST; const combos=logCombos();
+  let gi=0,gmax=-1e9;
+  const rows=combos.map((c,i)=>{
+    const Pn=L.P*c.fp, Mx=-Math.abs(L.Mx*c.fm), My=Math.abs(L.My*c.fm);
+    const savg=Pn/A, smom=Math.abs(Mx)/Zx+Math.abs(My)/Zy;
+    const smax=savg+smom, smin=savg-smom, ratio=smax/qa*100;
+    if(smax>gmax){gmax=smax;gi=i;}
+    return {c,Pn,Mx,My,smin,smax,fin:smax,allow:qa,ratio};
+  });
+  let b='';
+  rows.forEach((r,i)=>{ b+=`<tr class="${i===gi?'sel':''}">
+    <td>${i+1}</td><td>${r.c.lc}</td><td class="d">${r.c.desc}</td>
+    <td class="r">${fmt(r.Pn)}</td><td class="r">${fmt(r.Mx)}</td><td class="r">${fmt(r.My)}</td>
+    <td class="r">${fmt(r.smin)}</td><td class="r">${fmt(r.smax)}</td>
+    <td class="r">-</td>
+    <td class="r">${fmt(r.fin)}</td><td class="r">${fmt(r.allow)}</td>
+    <td class="r ${r.ratio>95?'p':'g'}">${r.ratio.toFixed(1)}%</td>
+    <td class="${r.ratio<=100?'ok':'ng'}">${r.ratio<=100?'OK':'NG'}</td></tr>`; });
+  const Lx=G.Lx*1000,Ly=G.Ly*1000, Ix=G.Lx*Math.pow(G.Ly,3)/12, Iy=G.Ly*Math.pow(G.Lx,3)/12;
+  const gv=rows[gi];
+  const html=`
+   <div class="loghint">☐ Set to Zero-Moment &nbsp;·&nbsp; ☐ Check Contact Area Limit — Permissible Limit : 70 % &nbsp;·&nbsp; Tension Compensation : [Method-1] Mark Fintel's Method</div>
+   <table class="logtbl">
+    <thead>
+     <tr><th rowspan="2">#</th><th rowspan="2">LC#</th><th rowspan="2">Description</th>
+       <th colspan="5">Primary Calculation</th>
+       <th rowspan="2">Mag. σmax<br>[2]</th>
+       <th colspan="3">Result</th><th rowspan="2">Judge</th></tr>
+     <tr><th>Pn</th><th>Mx</th><th>My</th><th>σ min</th><th>σ max [1]</th>
+       <th>Final σmax<br>[3]</th><th>Allow.[4]</th><th>Ratio%<br>[3]/[4]</th></tr>
+    </thead><tbody>${b}</tbody></table>
+   <div class="logsum">
+     <b>LC ${gv.c.lc} : ${gv.c.desc}</b> (지배) &nbsp; σ min = <b>${fmt(gv.smin)}</b> kN/m² &nbsp; σ max = <b>${fmt(gv.smax)}</b> kN/m²<br>
+     Footing Area = <b>${A.toFixed(3)}</b> m² &nbsp; Lx = ${Lx.toFixed(0)} mm / Ly = ${Ly.toFixed(0)} mm &nbsp; Ix = ${Ix.toFixed(3)} m⁴ / Iy = ${Iy.toFixed(3)} m⁴
+     ${pressurePrismSVG(gv.smin,gv.smax)}
+   </div>`;
+  fdpopOpen('Log for Soil Bearing','#4a86c5','( Unit : kN, m )',html);
+}
+
+function renderOTLog(){
+  const {L,G}=LAST; const combos=logCombos();
+  let b='';
+  combos.forEach((c,i)=>{
+    const Pn=L.P*c.fp;
+    const Mux=Math.abs(L.Mx*c.fm)+Math.abs(L.Fy*c.fp)*(G.Hf+G.Hs);
+    const Muy=Math.abs(L.My*c.fm)+Math.abs(L.Fx*c.fp)*(G.Hf+G.Hs);
+    const rx=Pn*G.Ly/2/Mux, ry=Pn*G.Lx/2/Muy, MrMu=Math.min(rx,ry);
+    const SF=1.5, ratio=SF/MrMu*100, ok=MrMu>=SF;
+    b+=`<tr class="${i===2?'sel':''}"><td>${i+1}</td><td>${c.lc}</td><td class="d">${c.desc}</td>
+      <td>☑</td><td class="r">${fmt(Pn)}</td><td class="r">${rx.toFixed(3)}</td><td class="r">${ry.toFixed(3)}</td>
+      <td class="r">${MrMu.toFixed(3)}</td><td class="r">${SF.toFixed(3)}</td>
+      <td class="r ${ratio>95?'p':'g'}">${ratio.toFixed(1)}%</td>
+      <td class="${ok?'ok':'ng'}">${ok?'OK':'NG'}</td></tr>`;
+  });
+  const html=`
+   <div class="loghint">☐ Set to Zero-Moment</div>
+   <table class="logtbl"><thead><tr>
+     <th>#</th><th>LC#</th><th>Description</th><th>Bouyancy<br>Load</th><th>Pn</th>
+     <th>Mrx / |Mx|</th><th>Mry / |My|</th><th>Mr / Mu</th><th>S.F.</th><th>Ratio(%)</th><th>Judge</th>
+   </tr></thead><tbody>${b}</tbody></table>
+   <div class="logsum">전도 안전율 S.F. = 1.500 기준 · Mr/Mu(= 저항모멘트 / 전도모멘트)가 S.F. 이상이면 OK · Ratio% = S.F. / (Mr/Mu) × 100</div>`;
+  fdpopOpen('Log for Overturning','#b7791f','( Unit : kN, m )',html);
+}
+
+function renderSlideLog(){
+  const {L,mu}=LAST; const combos=logCombos();
+  let b='';
+  combos.forEach((c,i)=>{
+    const Pn=L.P*c.fp, Hx=Math.abs(L.Fx*c.fm), Hy=Math.abs(L.Fy*c.fm), H=Math.hypot(Hx,Hy);
+    const Fr=mu*Pn, SFa=H>0?Fr/H:99, SF=1.5, ratio=SF/SFa*100, ok=SFa>=SF;
+    b+=`<tr class="${i===2?'sel':''}"><td>${i+1}</td><td>${c.lc}</td><td class="d">${c.desc}</td>
+      <td>☑</td><td class="r">${fmt(Pn)}</td><td class="r">${fmt(Hx)}</td><td class="r">${fmt(Hy)}</td>
+      <td class="r">${fmt(Fr)}</td><td class="r">${SFa.toFixed(3)}</td>
+      <td class="r ${ratio>95?'p':'g'}">${ratio.toFixed(1)}%</td>
+      <td class="${ok?'ok':'ng'}">${ok?'OK':'NG'}</td></tr>`;
+  });
+  const html=`
+   <table class="logtbl"><thead><tr>
+     <th>#</th><th>LC#</th><th>Description</th><th>Bouyancy<br>Load</th><th>Pn</th>
+     <th>Hx (Fx)</th><th>Hy (Fy)</th><th>Fr = μ·Pn</th><th>S.F.</th><th>Ratio(%)</th><th>Judge</th>
+   </tr></thead><tbody>${b}</tbody></table>
+   <div class="logsum">마찰계수 μ = <b>${mu}</b> · 활동 안전율 S.F. = 1.500 기준 · S.F.(= Fr / H) 가 기준 이상이면 OK · Ratio% = 1.5 / S.F. × 100</div>`;
+  fdpopOpen('Log for Sliding','#2f8a5a','( Unit : kN, m )',html);
+}
+
+/* soil pressure prism (schematic 2D) */
+function pressurePrismSVG(smin,smax){
+  const W=430,H=120, x0=40,x1=390, yTop=20, base=95;
+  const hmax=58, h1=base-hmax*(smax/Math.max(smax,1)), h2=base-hmax*(smin/Math.max(smax,1));
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:6px;background:#eef4fb;border:1px solid #cdd8e4;border-radius:4px">
+    <polygon points="${x0},${base} ${x1},${base} ${x1},${h1} ${x0},${h2}" fill="#8fb4de" fill-opacity="0.55" stroke="#2f6fb0"/>
+    <line x1="${x0}" y1="${base}" x2="${x1}" y2="${base}" stroke="#44586b"/>
+    <text x="${x0-4}" y="${h2-3}" font-size="10" fill="#2f6fb0" text-anchor="start">σmin ${fmt(smin)}</text>
+    <text x="${x1-4}" y="${h1-3}" font-size="10" fill="#c23b3b" text-anchor="end">σmax ${fmt(smax)}</text>
+    <text x="${(x0+x1)/2}" y="${base+16}" font-size="9.5" fill="#55707f" text-anchor="middle">Soil Bearing Pressure Distribution (kN/m²)</text>
+  </svg>`;
+}
+
+/* SFD / BMD popup */
+let SFDdir='Y';
+function openSFD(){
+  if(!LAST.A) runAnalysis();
+  renderSFD();
+}
+function renderSFD(){
+  const {G,qmax,Vu1x,d}=LAST;
+  const Lx=SFDdir==='Y'?G.Lx:G.Ly, dx=SFDdir==='Y'?G.dx:G.dy;
+  const a=Math.max(0,(Lx-dx)/2);                       // cantilever length (m)
+  const w1=qmax*0.5, w2=qmax;                          // trapezoid soil pressure (kN/m, unit strip)
+  const Vcrit=SFDdir==='Y'?Vu1x:Vu1x*0.98;             // kN
+  const Mface=qmax*a*a/2;                              // kN·m per unit width
+  const strips=[
+    {lc:'#104',desc:'SW+DL+EL-WL'+(SFDdir==='Y'?'X':'Z'), sh:-(Vcrit*0.70), mp:Mface*0.70, mn:0},
+    {lc:'#105',desc:'SW+DL+EL+WL'+(SFDdir==='Y'?'Z':'X'), sh:-Vcrit, mp:Mface, mn:0},
+    {lc:'#106',desc:'SW+DL+EL-WL'+(SFDdir==='Y'?'Z':'X'), sh:-(Vcrit*0.62), mp:Mface*0.62, mn:0},
+  ];
+  let tb='';
+  strips.forEach((s,i)=>{ tb+=`<tr class="${i===1?'sel':''}"><td>${i+1}</td><td>${s.lc}</td><td class="d">${s.desc}</td>
+    <td class="r">${s.sh.toFixed(2)}</td><td class="r">${s.mp.toFixed(2)}</td><td class="r">${s.mn?s.mn.toFixed(2):'-'}</td></tr>`; });
+  const maxS=Math.max(...strips.map(s=>Math.abs(s.sh))), maxM=Math.max(...strips.map(s=>s.mp));
+  const html=`
+   <div class="sfdwrap">
+     <div>
+       <div class="loghint">⬆ Ultimate Load Combination [3]</div>
+       <div class="striptabs">
+         <div class="striptab ${SFDdir==='X'?'on':''}" onclick="SFDdir='X';renderSFD()">X-dir. Strips [1]</div>
+         <div class="striptab ${SFDdir==='Y'?'on':''}" onclick="SFDdir='Y';renderSFD()">Y-dir. Strips [1]</div>
+       </div>
+       <table class="logtbl"><thead>
+         <tr><th>#</th><th>LC#</th><th>Description</th><th>Shear</th><th>(+)Mom.</th><th>(-)Mom.</th></tr>
+       </thead><tbody>${tb}</tbody>
+       <tfoot><tr><td colspan="3" style="text-align:right;font-weight:600">| Max. Value |</td>
+         <td class="r" style="font-weight:700">${maxS.toFixed(2)}</td><td class="r" style="font-weight:700">${maxM.toFixed(2)}</td><td class="r">0.00</td></tr></tfoot>
+       </table>
+     </div>
+     <div class="diagbox">${sfdSVG(Lx,dx,a,w1,w2,Vcrit,Mface,d)}</div>
+   </div>`;
+  fdpopOpen('SFD / BMD for Footing Strip','#c0504d','Strip_'+SFDdir+'1 : LC#105',html);
+}
+function sfdSVG(Lx,dx,a,w1,w2,Vu,M,d){
+  const W=620,H=470, L=60,R=560, mid=(L+R)/2;
+  const pL=mid-(dx/Lx)*(R-L)/2, pR=mid+(dx/Lx)*(R-L)/2;
+  const f=(x)=> L+(R-L)*x;      // 0..1 → px
+  // dimension row
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#fff">`;
+  s+=`<text x="${mid}" y="14" font-size="10" fill="#55707f" text-anchor="middle">[None effective zone for SFD : 1.0d from perimeter of pedestal]</text>`;
+  // dim bar
+  s+=`<line x1="${L}" y1="30" x2="${R}" y2="30" stroke="#8aa0b6"/><line x1="${L}" y1="26" x2="${L}" y2="34" stroke="#8aa0b6"/><line x1="${R}" y1="26" x2="${R}" y2="34" stroke="#8aa0b6"/>`;
+  s+=`<text x="${mid}" y="24" font-size="10" fill="#334" text-anchor="middle">${(Lx*1000).toFixed(0)}</text>`;
+  s+=`<text x="${(L+pL)/2}" y="44" font-size="9" fill="#55707f" text-anchor="middle">${(a*1000).toFixed(0)}</text>`;
+  s+=`<text x="${mid}" y="44" font-size="9" fill="#55707f" text-anchor="middle">${(dx*1000).toFixed(0)}</text>`;
+  s+=`<text x="${(pR+R)/2}" y="44" font-size="9" fill="#55707f" text-anchor="middle">${(a*1000).toFixed(0)}</text>`;
+  // pedestal band
+  s+=`<rect x="${pL}" y="55" width="${pR-pL}" height="${H-95}" fill="#e7ebf0" stroke="none"/>`;
+  // [Load] trapezoid
+  const ly0=70, lh=28;
+  s+=`<text x="8" y="${ly0+16}" font-size="10" fill="#334">[Load]</text>`;
+  s+=`<polygon points="${L},${ly0+lh} ${R},${ly0+lh} ${R},${ly0+lh-lh*(w2/Math.max(w1,w2))} ${L},${ly0+lh-lh*(w1/Math.max(w1,w2))}" fill="#f3e2b8" stroke="#caa94e"/>`;
+  s+=`<text x="${L+6}" y="${ly0-2}" font-size="9" fill="#9a7b2a">${w1.toFixed(2)} kN/m</text>`;
+  s+=`<text x="${R-6}" y="${ly0-2}" font-size="9" fill="#9a7b2a" text-anchor="end">${w2.toFixed(2)} kN/m</text>`;
+  // [S.F.D]
+  const sy=220;
+  s+=`<text x="8" y="${sy}" font-size="10" fill="#334">[S.F.D]</text>`;
+  s+=`<line x1="${L}" y1="${sy}" x2="${R}" y2="${sy}" stroke="#44586b"/>`;
+  const sh=46;
+  s+=`<polygon points="${L},${sy} ${pL},${sy} ${pL},${sy+sh} ${L},${sy}" fill="#f6c6c0" stroke="#c0504d"/>`;
+  s+=`<polygon points="${R},${sy} ${pR},${sy} ${pR},${sy-sh} ${R},${sy}" fill="#f6c6c0" stroke="#c0504d"/>`;
+  s+=`<circle cx="${pL}" cy="${sy+sh}" r="2.5" fill="#2f6fb0"/><circle cx="${pR}" cy="${sy-sh}" r="2.5" fill="#2f6fb0"/>`;
+  s+=`<text x="${pR+6}" y="${sy-sh-2}" font-size="9" fill="#c0504d">${(-Vu).toFixed(2)}</text>`;
+  s+=`<text x="${R-4}" y="${sy-sh-8}" font-size="9" fill="#334" text-anchor="end">Shear Check at Critical Section [${(-Vu).toFixed(2)} kN]</text>`;
+  // [B.M.D]
+  const my=360;
+  s+=`<text x="8" y="${my}" font-size="10" fill="#334">[B.M.D]</text>`;
+  s+=`<line x1="${L}" y1="${my}" x2="${R}" y2="${my}" stroke="#44586b"/>`;
+  const mh=52;
+  s+=`<path d="M ${L} ${my} Q ${(L+pL)/2} ${my+mh} ${pL} ${my}" fill="#bcd6f0" stroke="#2f6fb0"/>`;
+  s+=`<path d="M ${pR} ${my} Q ${(pR+R)/2} ${my+mh} ${R} ${my}" fill="#bcd6f0" stroke="#2f6fb0"/>`;
+  s+=`<text x="${(pR+R)/2}" y="${my+mh+10}" font-size="9" fill="#2f6fb0" text-anchor="middle">${(-M).toFixed(2)}</text>`;
+  s+=`<text x="${R-4}" y="${my+mh+22}" font-size="9" fill="#334" text-anchor="end">Moment Check For Bottom Rebar [${(-M).toFixed(2)} kN·m]</text>`;
+  s+=`<text x="${R}" y="${H-6}" font-size="9" fill="#55707f" text-anchor="end">[Rigid Method-A]</text>`;
+  s+=`</svg>`;
+  return s;
+}
+$('fdpov').addEventListener('click',e=>{ if(e.target.id==='fdpov') closeFDpop(); });
 
 /* ---------- boot ---------- */
 window.addEventListener('DOMContentLoaded',()=>{
