@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSSF 전체 프로그램 화면 지도 (Program Map) · 캡처 92장 기반</title>
+<style>
+ :root{--ink:#1d2733;--mut:#5c6b7a;--acc:#2f6fb0;--line:#d4dae2;--hd:#e8f0f8;--bg:#f4f7fb;--ok:#1d7a44;--part:#b5820f;--miss:#c0392b;--new:#6a3fb0}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:"Segoe UI","Malgun Gothic",Tahoma,system-ui,sans-serif;font-size:12.8px;color:var(--ink);background:var(--bg);line-height:1.5}
+ .wrap{max-width:1140px;margin:0 auto;padding:24px 28px 70px}
+ header.cover{background:linear-gradient(135deg,#1f3a2e,#2f6b53);color:#fff;border-radius:12px;padding:24px 28px;margin-bottom:20px}
+ header.cover h1{margin:0 0 6px;font-size:23px}
+ header.cover .sub{opacity:.93;font-size:13px}
+ header.cover .meta{margin-top:12px;font-size:11.5px;opacity:.85;border-top:1px solid rgba(255,255,255,.25);padding-top:9px}
+ h2{font-size:17px;margin:30px 0 10px;padding:7px 12px;background:#20486f;color:#fff;border-radius:7px}
+ h3{font-size:14.5px;margin:18px 0 7px;color:#20486f;border-bottom:1.5px solid var(--acc);padding-bottom:4px}
+ h4{font-size:13px;margin:13px 0 5px;color:#2a4c6e}
+ .card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 7px rgba(40,60,90,.05)}
+ table{width:100%;border-collapse:collapse;font-size:11.6px;margin:9px 0;background:#fff;border-radius:7px;overflow:hidden}
+ th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+ th{background:var(--hd);color:#20486f;font-weight:700}
+ tr:nth-child(even) td{background:#fafcfe}
+ .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9px;white-space:nowrap}
+ .t-ok{background:#e4f5ea;color:var(--ok);border:1px solid #abdcbd}
+ .t-part{background:#fdf3df;color:var(--part);border:1px solid #ecd49a}
+ .t-miss{background:#fde8e5;color:var(--miss);border:1px solid #f1b7ae}
+ .t-new{background:#efe8fb;color:var(--new);border:1px solid #cdbaf0}
+ .pill{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:#eef2f7;color:#415468;border:1px solid #dde4ec;margin:1px 2px 1px 0}
+ ul{margin:5px 0;padding-left:18px}li{margin:2px 0}
+ code{background:#eef2f7;padding:1px 4px;border-radius:3px;font-size:11.3px}
+ .tree{font-size:12px;line-height:1.75;font-family:"Consolas","Malgun Gothic",monospace}
+ .tree .l1{font-weight:700;color:#20486f}
+ .tree .l2{margin-left:16px}
+ .tree .l3{margin-left:34px;color:#44576a}
+ .tree .l4{margin-left:52px;color:#6a7c8c}
+ .note{background:#fff8e6;border:1px solid #f0dca0;border-radius:7px;padding:10px 13px;font-size:12px;color:#6b541a;margin:8px 0}
+ .ok{background:#eaf6ee;border:1px solid #b2ddc1;border-radius:7px;padding:10px 13px;font-size:12px;color:#1b5e34;margin:8px 0}
+ .src{font-size:10.5px;color:#8a99a8;font-style:italic}
+ .legend span{margin-right:12px}
+ .gui{display:grid;grid-template-columns:150px 1fr 150px;gap:6px;margin:10px 0}
+ .gui .box{border:1.5px solid #b9c6d6;border-radius:6px;padding:8px;background:#fbfdff;font-size:11px}
+ .gui .box b{display:block;color:#20486f;margin-bottom:3px;font-size:11.5px}
+ .gui .full{grid-column:1/4}
+ .gui .ribbon{grid-column:1/4;background:#eef4fb}
+ @media print{body{background:#fff}.wrap{max-width:none;padding:0}.card,table{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <h1>OSSF 전체 프로그램 화면 지도 (Program Map)</h1>
+  <div class="sub">PEDAS-Foundation 전체 화면 캡처 <b>92장</b>(Auto Calculation 59 · Foundation Detail Window 20 · New Equipment 4 · Screen Layout 9)을 실제 메뉴 구조대로 정리한 복원 마스터 로드맵</div>
+  <div class="meta">이 문서 = 프로그램 전경을 "추측 없이" 한눈에 — 모든 화면을 실제 메뉴 트리에 배치하고, 각 화면을 OSSF 복원 모듈·상태와 1:1 매핑.<br>
+  복원 우선순위와 "어느 화면부터" 결정을 이 지도 위에서 진행합니다.</div>
+</header>
+
+<div class="card legend">
+  <b>상태 범례:</b>
+  <span class="tag t-ok">✓ 복원완료</span> 해당 OSSF 모듈 존재·동작
+  <span class="tag t-part">△ 부분</span> 일부만 복원·보강 필요
+  <span class="tag t-miss">✗ 미복원</span> 신규 제작 필요
+  <span class="tag t-new">◎ 신설대상</span> 이번 자료로 새로 설계
+</div>
+
+<!-- ============ 0. 전체 구조 한눈에 ============ -->
+<h2>0. 프로그램 전체 구조 (한눈에)</h2>
+<div class="card">
+  <p><b>타이틀:</b> PEDAS-Foundation [Foundation_20250727.pfn] → OSSF 리브랜딩 · 메뉴바 <span class="pill">Main Menu</span> <span class="pill">Options</span> <span class="pill">Help</span></p>
+  <div class="gui">
+    <div class="box ribbon"><b>리본 (Main Menu)</b>File: New·Open·Save &nbsp;|&nbsp; General: Grid Setting · Load Case &amp; Combination &nbsp;|&nbsp; New Equipment &amp; Structure: New Equipment by User Input · New Equipment from PEDAS-Cloud · New Structure &nbsp;|&nbsp; Analysis: <b>Auto Calculation</b> · Optimize · Reanalysis · Design Column Base &nbsp;|&nbsp; Output: Calc Report · CAD DWG · BOM Report · Export Fdn List to xls</div>
+    <div class="box"><b>Object Explorer (좌)</b>탭: By Equipment / By Foundation<br>· Structures 트리(External Structure · EQ Structure A · 멤버 300~309 &lt;H350X350X12&gt;)<br>· Equipments: Vertical/Horizontal Vessel · Heat Exchanger · Tank · Vibrating Machine · Package · Multi Point Loading · Pipe Sleeper · Pit<hr style="border:none;border-top:1px dashed #ccd;margin:6px 0">· 하단 <b>Equip. Stock / Move Equip.</b> 휠(+X −X +Y −Y +Z −Z, Move Step 1000mm)</div>
+    <div class="box"><b>Global View (중앙)</b>3D 뷰(Three.js) · 툴바 Combine / Isolate / Move · 우상단 Excavation · Clash Check 토글 · 뷰 기즈모<br>오버레이 탭: Item Tag · Dim · Soil · Equip · Column Base · Grid<hr style="border:none;border-top:1px dashed #ccd;margin:6px 0"><b>Foundation Data List (하단)</b>탭 Foundation / Pedestal / Tie-Girder · 열: Name·Analysis·Stability·Shear·Rebar·Shape·LC Set·Ped.Q'ty·Pile Q'ty·Connect·Lx·Ly·Hf·Hs·T.O.F · Type Grouping/Expand · AVG·SUM 집계</div>
+    <div class="box"><b>Detail View (우)</b>Selected Foundation Menu<br>미니 3D 뷰<br>탭: Detail View / Data View</div>
+  </div>
+  <p class="src">출처: Screen Layout and Main Menu-1 · <span class="tag t-ok">✓ 셸 복원됨(PEDAS_Main)</span> — 리본/트리/데이터리스트 레이아웃 대조·보강</p>
+</div>
+
+<!-- ============ 1. MAIN WINDOW ============ -->
+<h2>1. Main Window · 화면 레이아웃 (9장)</h2>
+<div class="card">
+  <table>
+   <tr><th>화면</th><th>내용</th><th>OSSF 매핑</th><th>상태</th></tr>
+   <tr><td>Screen Layout -1</td><td>프로그램 전경: 리본 5그룹 · Object Explorer · Global View 3D · Foundation Data List · Detail View</td><td>PEDAS_Main (셸)</td><td><span class="tag t-ok">✓</span> 레이아웃 보강</td></tr>
+   <tr><td>Load Case -1 / Load Case</td><td>Load Case 정의 화면(장비·구조물 공통)</td><td>PEDAS_LoadCase</td><td><span class="tag t-ok">✓</span></td></tr>
+   <tr><td>LC Selection</td><td>해석에 사용할 LC 선택 창</td><td>PEDAS_LoadCase 내 탭</td><td><span class="tag t-part">△</span> 선택 UI 보강</td></tr>
+   <tr><td>Load Case and Combination for Equipment (LC·LC-2)</td><td>장비용 하중조합 편집</td><td>PEDAS_EditLoadCombination</td><td><span class="tag t-ok">✓</span></td></tr>
+   <tr><td>Load Case and Combination for Structure</td><td>구조물용 하중조합 편집</td><td>PEDAS_EditLoadCombination (모드)</td><td><span class="tag t-part">△</span> 구조물 모드 추가</td></tr>
+   <tr><td>LC Mapping for fdn and combining (STAAD→PEDAS -1·-2)</td><td>외부 구조해석(ANL) LC ↔ PEDAS LC 매핑: [External Str.(ANL)+PEDAS Str/Equipment] / [PEDAS Str.+Equipment]</td><td>PEDAS_LoadCase + staad_import 버스</td><td><span class="tag t-miss">✗</span> 매핑 그리드 신설</td></tr>
+  </table>
+  <h4>Load Case &amp; Combination 메뉴 트리 (확정)</h4>
+  <div class="tree">
+    <div class="l1">Load Case &amp; Combination ▾</div>
+    <div class="l2">├ for Equipment…</div>
+    <div class="l2">├ for Structure…</div>
+    <div class="l2">├ LC Selection…</div>
+    <div class="l2">└ LC Mapping for fdn. combining ▸</div>
+    <div class="l3">├ [External Str.(ANL) + PEDAS Str/Equipment]…</div>
+    <div class="l3">└ [PEDAS Str. + Equipment]…</div>
+  </div>
+</div>
+
+<!-- ============ 2. NEW EQUIPMENT / AUTO CALCULATION ============ -->
+<h2>2. New Equipment &amp; Auto Calculation · 장비 입력 (63장)</h2>
+<div class="card">
+  <p><b>New Equipment by User Input ▾ — 8개 장비 유형(확정):</b></p>
+  <div class="tree">
+    <div class="l1">New Equipment by User Input ▾</div>
+    <div class="l2">① Vertical Vessel… &nbsp; ② Horizontal Vessel… &nbsp; ③ Heat Exchanger… &nbsp; ④ Tank…</div>
+    <div class="l2">⑤ Vibrating Machine… &nbsp; ⑥ Package… &nbsp; ⑦ Multi Point Loading… &nbsp; ⑧ Pipe Sleeper with New Pipe Loading Type…</div>
+  </div>
+  <p>그 외: <span class="pill">New Equipment from PEDAS-Cloud</span> <span class="pill">New Structure (User Defined Structure / Import STAAD ANL)</span> <span class="pill">Pit</span></p>
+
+  <h4>공통 장비 다이얼로그 구조 (확정 — Vertical Vessel 기준)</h4>
+  <table>
+   <tr><th>영역</th><th>구성</th></tr>
+   <tr><td>좌: Equipment 3D</td><td>장비 형상 3D(원통/수평원통/옥타곤 받침/앵커볼트) · 뷰 툴바 · Item Tag·Soil 토글 (Three.js 복원 대상)</td></tr>
+   <tr><td colspan="2"><b>우 탭 ①: Equipment Basic</b></td></tr>
+   <tr><td>1. Basic Property</td><td>Equipment Name(예 VV_003_F) · Equipment Description</td></tr>
+   <tr><td>2. Location</td><td>X / Y / Setting EL (m) · Global X / Global Y · Setting EL ⇒ M.S.L(+)</td></tr>
+   <tr><td>4. Anchor Bolt</td><td>Diameter(mm) · Quantity · Projection Length(m) · Total Length(m)</td></tr>
+   <tr><td>5. Anchor Bolt Array</td><td>Start Angle(deg) · BCD(m) · 하단 "Soil exclusion area over pedestal = 90% of B.C.D Area" · 버튼 <code>Anchor Bolt Details…</code></td></tr>
+   <tr><td colspan="2"><b>우 탭 ②: Loading &amp; Load Combination</b></td></tr>
+   <tr><td>상단</td><td>LC Set 드롭다운 + <code>View…</code> · Loading Input Type(Basic Load Value / Load Combination Value) · Input Unit(kN, kN·m)</td></tr>
+   <tr><td>하위탭 Basic Load</td><td>1.Equipment Weight(Empty/Operating/Test) · 2.Wind Load(Shear/Moment) · 3.Seismic Load(Empty)(Shear/Moment) · 3.Seismic Load(Operating)(Shear/Moment)</td></tr>
+   <tr><td>하위탭 Load Case</td><td>생성된 개별 Load Case 값 표</td></tr>
+  </table>
+  <p class="src">출처: Auto Calculation-Vertical Vessel-(Equipment Basic / Loading and Load Combination / Load Case / Anchor Bolt Details / Basic Load)</p>
+
+  <h4>장비별 특이 화면 (59장 Auto Calculation 분해)</h4>
+  <table>
+   <tr><th>장비</th><th>캡처 구성</th><th>특이점</th></tr>
+   <tr><td>Vertical Vessel</td><td>Equipment Basic · Load Case · Loading&amp;LC · Anchor Bolt Details · Basic Load</td><td>옥타곤 받침 · 앵커볼트 원형 배열 · Empty/Operating/Test</td></tr>
+   <tr><td>Horizontal Vessel</td><td>Equipment Basic · Loading&amp;LC(+Load Case) · Anchor Bolt and Plate Detail</td><td>수평 원통 · 2개 받침(saddle) · Plate Detail</td></tr>
+   <tr><td>Heat Exchanger</td><td>Equipment Basic · Load Case · Loading&amp;LC</td><td>고정단/활동단 받침</td></tr>
+   <tr><td>Tank</td><td>Equipment Basic(2·3) · Tank · Footing · Loading&amp;LC(+Load Case) · <b>Ring-Footing Type Analysis Options(Rigid Tank / Flexible Tank)</b></td><td>링월 기초 · Rigid/Flexible 선택</td></tr>
+   <tr><td>Vibrating Machine</td><td>Equipment Basic · <b>Foundation Information</b> · Load Case</td><td>동적하중 · 블록기초</td></tr>
+   <tr><td>Package</td><td>Equipment Basic · <b>Design Information_Footing</b> · Loading&amp;LC</td><td>다점 지지 패키지</td></tr>
+   <tr><td>Multi Point Loading</td><td>Equipment Basic · Loading&amp;LC(+Load Case, -2) </td><td>다수 하중점 입력 그리드</td></tr>
+   <tr><td>Pipe Sleeper</td><td>New Pipe Loading Data Type(+Equipment Basic) · Loading&amp;LC(-2·-3) · <b>Pipe Sleeper Menu</b>(New by Clone / Edit Location / Define Anchor Point / Add Multi Location)</td><td>파이프 슬리퍼 복제·위치편집·앵커점</td></tr>
+   <tr><td>Pit</td><td>Geometry · Loading · Staad Structure(-2) · Setting for BM</td><td>피트(지하 구조) · STAAD 연동</td></tr>
+   <tr><td>User Defined Structure</td><td>User Defined Structure(-2)</td><td>사용자 정의 구조</td></tr>
+   <tr><td>Import STAAD ANL</td><td>Import Staad ANL File · Import and Export · View Staad Joint Reaction(Read Only)</td><td>외부 구조해석 반력 import</td></tr>
+  </table>
+  <p><b>OSSF 매핑:</b> PEDAS_EquipmentEdit(현 △ 기본틀만) · PEDAS_SeismicLoad · PEDAS_WindLoad · PEDAS_AnchorBoltVV · PEDAS_BasePlate_Calculator · PEDAS_LoadCase<br>
+  <span class="tag t-part">△ 부분</span> → 8개 장비별 입력 다이얼로그 + 3D를 공통 컴포넌트로 신설 필요. <span class="tag t-new">◎ 신설대상</span></p>
+</div>
+
+<!-- ============ 3. FOUNDATION DETAIL WINDOW ============ -->
+<h2>3. Foundation Detail Window · 기초 상세/출력 (20장) — 복원 핵심</h2>
+<div class="card">
+  <p>Global View에서 기초 <b>더블클릭</b> 또는 우클릭 <code>Design Foundation…</code> → 상세 창. 프로그램의 <b>출력·검토 핵심</b>.</p>
+  <h4>우클릭 컨텍스트 메뉴 (확정)</h4>
+  <div class="tree">
+    <div class="l1">[기초 우클릭]</div>
+    <div class="l2">├ Design Foundation…</div>
+    <div class="l2">├ Edit Equipment Loading Data ▸ · View Load Combination Value ▸ · View Loading Data Graphically ▸</div>
+    <div class="l2">├ Pipe Sleeper Menu ▸</div>
+    <div class="l2">├ Set to Pile Fdn. with ▸ · Set to Shallow Fdn.</div>
+    <div class="l2">├ Optimize for Selected Foundation(s) · Change Property… · New Revision…</div>
+    <div class="l2">├ Property Copy ▸ · Property Paste ▸</div>
+    <div class="l2">├ Calculation Report ▸ · Fdn. Detail DWG… · Rebar 3D(Beta Test)… · BOM Report for Selected Foundation(s)…</div>
+    <div class="l2">└ Send to Equip. Stock · Refresh Graphic</div>
+  </div>
+
+  <h4>Foundation Information 창 구조 (확정)</h4>
+  <p>제목: <code>Foundation Information : Joint 307 of [EQ Structure A]</code> · 상단 <span class="pill">Run Analysis</span> <span class="pill">Run STAAD FEM</span> <span class="pill">LC# Filter</span> <span class="pill">Optimize Footing</span> · 우측 <b>Edit Foundation 3D</b>(파일/푸팅/받침/기둥, Move Footing)</p>
+  <div class="tree">
+    <div class="l1">탭: Analysis Criteria · Footing Design · Pedestal Design · Setting for BM · Document</div>
+  </div>
+
+  <table>
+   <tr><th>탭 / 하위</th><th>구성 (확정)</th><th>OSSF 매핑</th><th>상태</th></tr>
+   <tr><td><b>Analysis Criteria</b></td><td>이 기초에 적용할 해석 기준(Design Criteria 발췌)</td><td>PEDAS_DesignCriteria 연동</td><td><span class="tag t-part">△</span></td></tr>
+   <tr><td rowspan="3"><b>Footing Design</b></td><td>Footing Shape(Rec…) · H.W.L · Finishing EL · Shift Only Soil EL · <b>Dimension</b>(Lx·Ly·Hs·Hf mm)</td><td>PEDAS_Foundation_Calculator</td><td><span class="tag t-part">△</span></td></tr>
+   <tr><td><b>Stability &amp; Serviceability</b> 표: Lateral Capa / Vertical Capa(Comp) / Vertical Capa(Tension) — LC# · 값 ≤ 허용 · 판정 · Ratio%</td><td>PEDAS_Stability_Calculator</td><td><span class="tag t-ok">✓</span> 표형식 통합</td></tr>
+   <tr><td><b>Strength</b> Shear(One-way X/Y Strip · Two-way by Pedestal · Two-way by Pile) + <b>Rebar</b> 표(Part·Critical LC#·Moment·Required As·Bundle·Provided Dia·@·As·Judge·Ratio%) · <code>View SFD/BMD</code> · Rebar Order · Optimize Rebar</td><td>PEDAS_Rebar_Calculator + FEMStrip</td><td><span class="tag t-ok">✓</span> 통합·표형식</td></tr>
+   <tr><td rowspan="4"><b>Pedestal Design</b></td><td>제목 Pedestal Information · Select Pedestal · Run Analysis · Fixed Rebar Size / Fixed dx,dy · Optimize Pedestal · Grout Name</td><td rowspan="4">신규 — PEDAS_PedestalDesign</td><td rowspan="4"><span class="tag t-new">◎</span> 신설</td></tr>
+   <tr><td>하위탭 Pedestal Design: 단면 배근(7 Spaces@73 · D13 Ties@200 · 28-D16 · H350X350X12[FIXED] 매입)</td></tr>
+   <tr><td>하위탭 <b>Biaxial P-M Diagram</b>: Section View / Top View / 3D P-M Diagram / Plot P-M Value · Nominal/Design Strength 곡선 · Pu·Mur · governing LC# · Angle</td></tr>
+   <tr><td>하위탭 Anchor Bolt · Analysis Log (Edit Pedestal 포함)</td></tr>
+   <tr><td><b>Setting for BM</b></td><td>물량(BM) 산출 설정 · General Info_Cal Report</td><td>신규 — Quantity/BM</td><td><span class="tag t-miss">✗</span></td></tr>
+   <tr><td rowspan="2"><b>Document</b></td><td>DWG_Foundation(-2) · Engineer's Memo · Pedas-Converter</td><td rowspan="2">신규 — 문서/도면 출력</td><td rowspan="2"><span class="tag t-miss">✗</span></td></tr>
+   <tr><td>로그: Log for Overturning · Log for Soil Bearing · SFD_BMD for Footing Strip</td></tr>
+  </table>
+  <p class="src">출처: Foundation Detail Window 20장 (Footing Design · Foundation Information · Pedestal Design · Biaxial P-M · Anchor Bolt · SFD/BMD · Logs · Document · Setting for BM)</p>
+  <div class="ok"><b>복원 전략:</b> 현재 분리된 계산기(Foundation/Stability/Rebar/FEM)를 <b>하나의 Foundation Detail Window</b>로 통합 — 좌측 결과 탭 + 우측 3D(Three.js). 오늘 이 창의 골격부터 착수.</div>
+</div>
+
+<!-- ============ 4. OUTPUT ============ -->
+<h2>4. Output · 출력 (Calc Report / CAD DWG / BOM Report)</h2>
+<div class="card">
+  <table>
+   <tr><th>출력</th><th>내용</th><th>OSSF 매핑</th><th>상태</th></tr>
+   <tr><td>Calc Report</td><td>계산서(81p 구조: 1 Modeling ~ 6 Sketch of Reinforcement)</td><td>PEDAS_CalcSheet</td><td><span class="tag t-ok">✓</span></td></tr>
+   <tr><td>CAD DWG / Fdn. Detail DWG</td><td>기초 상세 도면 출력(DWG)</td><td>신규</td><td><span class="tag t-miss">✗</span></td></tr>
+   <tr><td><b>BOM Report</b></td><td>물량·단가 집계(아래 표 구조)</td><td>신규 — Quantity/BOM</td><td><span class="tag t-new">◎</span></td></tr>
+   <tr><td>Export Fdn. List to xls</td><td>기초 목록 엑셀 내보내기</td><td>Data List → CSV</td><td><span class="tag t-part">△</span></td></tr>
+  </table>
+  <h4>BOM Report 구조 (확정)</h4>
+  <p>메인 GUI → "Re-calculate Global Excavation before making BOM-Report?"(예/아니오) → BOM Report 창(Export to Excel · PrintView · Save Unit Price).<br>
+  하단 시트 탭: <span class="pill">BOM Total</span> <span class="pill">FDN_Summary</span> <span class="pill">FDN_Detail</span> <span class="pill">FDN_Rebar_Detail</span></p>
+  <table>
+   <tr><th>대분류</th><th>항목(No·Work·Description·Unit·Q'ty·Unit Price·Total Price)</th></tr>
+   <tr><td>1. EARTH WORKS</td><td>Excavation · Backfill · Disposal (M3)</td></tr>
+   <tr><td>2. CONCRETE WORKS</td><td>Concrete(f'c=25) · Lean Concrete(f'c=15) · Crushed Stone · Form Works · Reinforcement(ADDED 3%) TON · Grouting · Pile(Dia 350, Total Length) EA · Protection A/G · U/G</td></tr>
+   <tr><td>3. STRUCTURE WORKS</td><td>Steel(Extra Heavy/Heavy/Medium/Light) TON · Steel Total · Concrete M3 (* Steel Density 7.85 ton/M3)</td></tr>
+   <tr><td>4. FIREPROOFING &amp; PAINTING WORKS</td><td>Fireproofing(Volume/Wire Mesh/Form Surface) · Painting(Sand Blasting/Primer/Intermediate…)</td></tr>
+  </table>
+  <p class="src">출처: BOM Report 3장(Main GUI-1·2·BOM Table)</p>
+</div>
+
+<!-- ============ 5. DESIGN CRITERIA (참조) ============ -->
+<h2>5. Design Criteria · Optimizing (별도 상세 명세서 참조)</h2>
+<div class="card">
+  <p>Design Criteria(6탭: Design Code·Support Type·Rebar·Rebar Arrangement·STAAD FEM·Eq. Design Spec.) 및 Optimizing Parameters는 <b>OSSF_Spec_Detail.html</b>에 필드 단위로 전사 완료. 이번 2차 캡처(Rebar 표·Rebar Arrangement·Analysis Option·Soil Bearing Setup·Size Matrix)로 다음 항목 추가 확정:</p>
+  <ul>
+    <li><b>Rebar 탭</b>: Rebar Code(KS D 3504:2021 등) · Increasing Ratio 3% · Length of Rebar Production 8000mm · D10~D51 표(Dia·Area·Unit Wt·K-value A/AA/B/N/Q/QQ/SD/ST/TA…) · Bar-bending Shape 11종(A·AA·B·N·Q·QQ·SD·ST·TA·TC·SP1) · Rebar Spec 7종(KS D 3504·KS G 3112·ASTM·BS 4449·SSA-Saudi·SNP·IS)</li>
+    <li><b>Rebar Arrangement 탭</b>: Con'c Cover / Vertical Rebar / Octagon / Block / Tie-bar — Footing·Pedestal&amp;Column·Tie-Girder 피복(Rebar Dia Condition ≤25mm 기준, Shallow/Pile 구분)</li>
+    <li><b>Analysis Option 2-Way/Block</b>: Critical Section Distance av (Shallow 1.0 / Pile 1.0)</li>
+    <li><b>Soil Bearing Setup Equation</b>: BS8004:2015 / AASHTO / Terzaghi / Meyerhof / Hansen · Settlement(Se,t=50mm) · Result Minimum · Weighted Average · SF=3</li>
+    <li><b>Size Matrix</b>: Rectangular(B·L/B·Df) / Strip(L/B&gt;10) / Circular·Octagon·Ring</li>
+  </ul>
+  <p class="src">상세 → OSSF_Spec_Detail.html (해당 섹션 확장 예정)</p>
+</div>
+
+<!-- ============ 6. 복원 로드맵 ============ -->
+<h2>6. 권장 복원 순서 (로드맵)</h2>
+<div class="card">
+  <table>
+   <tr><th>#</th><th>작업</th><th>근거</th><th>상태</th></tr>
+   <tr><td>1</td><td><b>Foundation Detail Window 통합 창</b> 골격 — 좌 결과탭(Footing/Pedestal) + 우 3D</td><td>프로그램 출력 핵심 · 분산 계산기 통합</td><td><span class="tag t-new">◎ 오늘 착수</span></td></tr>
+   <tr><td>2</td><td>Pedestal Design + Biaxial P-M Diagram</td><td>미복원 핵심 기능</td><td><span class="tag t-new">◎</span></td></tr>
+   <tr><td>3</td><td>8개 장비 입력 다이얼로그(공통 컴포넌트 + 3D)</td><td>입력 핵심 · EquipmentEdit 보강</td><td><span class="tag t-part">△</span></td></tr>
+   <tr><td>4</td><td>BOM Report (Quantity 신설)</td><td>유일 완전 미복원 모듈</td><td><span class="tag t-miss">✗</span></td></tr>
+   <tr><td>5</td><td>LC Mapping(STAAD↔PEDAS) · Document(DWG/Memo)</td><td>연동·출력 보강</td><td><span class="tag t-miss">✗</span></td></tr>
+   <tr><td>6</td><td>Design Criteria 2차 확장(Rebar/Arrangement 표)</td><td>Spec 반영</td><td><span class="tag t-part">△</span></td></tr>
+  </table>
+  <div class="note"><b>오늘 진행:</b> ① 이 지도 확정 → ② <b>#1 Foundation Detail Window</b> 통합 창 골격 복원 착수(좌 탭 + 우 Three.js 3D, 기존 Stability·Rebar·FEM 결과를 표 형식으로 통합).</div>
+</div>
+
+<p class="src" style="text-align:center;margin-top:26px">OSSF Program Map · 캡처 92장(Auto Calc 59 · Foundation Detail 20 · New Equipment 4 · Screen Layout 9) 기반 · 2026-12-18</p>
+
+</div>
+</body>
+</html>
