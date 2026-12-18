@@ -294,11 +294,18 @@ function draw(){
      else { gg.appendChild(el('rect',{x:x-hx,y:y-hy,width:2*hx,height:2*hy,fill,stroke,'stroke-width':sw,rx:2})); }
      const pm=Math.min(hx,hy)*0.34; gg.appendChild(el('rect',{x:x-pm,y:y-pm,width:2*pm,height:2*pm,fill:'none',stroke:'#4a5a6a','stroke-width':1}));
      if(grp.pile){ [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>gg.appendChild(el('circle',{cx:x+a*hx*0.62,cy:y+b*hy*0.62,r:3,fill:'#f4c542',stroke:'#7a5a10','stroke-width':.8}))); }
+   } else if(footing){
+     // 미지정 노드도 기본 기초 형상으로 표시 (원본 Foundation Location Plan 대응 — F1·F2…)
+     const DB=2400, hx=Math.max(8,(DB/2)*sc), hy=hx; off=hx;
+     const fill=sel?'#ffe9e0':'#eef2f6';
+     gg.appendChild(el('rect',{x:x-hx,y:y-hy,width:2*hx,height:2*hy,fill,stroke,'stroke-width':sw,rx:2}));
+     const pm=Math.min(hx,hy)*0.34; gg.appendChild(el('rect',{x:x-pm,y:y-pm,width:2*pm,height:2*pm,fill:'none',stroke:'#4a5a6a','stroke-width':1}));
    }
    gg.appendChild(el('circle',{cx:x,cy:y,r:sel?5:4,fill:sel?'#e67e22':'#f4c542',stroke:'#7a5a10','stroke-width':1}));
    gg.appendChild(txt(x+off+4,y+3,n.no,{fill:'#333','font-size':10,'text-anchor':'start'}));
    gg.appendChild(txt(x+off+4,y+14,(grp&&!matNode)?grp.name:(matNode?'':(n.name||'')),{fill:grp?'#1d6f3a':'#1d4e89','font-size':10,'font-weight':700,'text-anchor':'start'}));
    if(assigned&&!matNode){ const sz=parseSize(grp.size); gg.appendChild(txt(x+off+4,y+25,sz.B+'×'+sz.L,{fill:'#6b7a88','font-size':9,'text-anchor':'start'})); }
+   else if(footing&&!grp){ gg.appendChild(txt(x+off+4,y+25,'2400×2400',{fill:'#9aa8b6','font-size':9,'text-anchor':'start'})); }
    svg.appendChild(gg);
  });
  drawAxis(svg,W,H);
