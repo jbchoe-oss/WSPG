@@ -45,6 +45,9 @@
  .ic.g{background:linear-gradient(#4f9d69,#2f8a5a)}.ic.o{background:linear-gradient(#e2a43c,#cf8a1e)}
  .ic.p{background:linear-gradient(#8a6fc0,#6f55a8)}.ic.t{background:linear-gradient(#5aa0b0,#2f7f93)}
  .ic.gray{background:linear-gradient(#9aa6b2,#79879a)}
+ .ic .gl{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ .rbtn.sm .ic .gl{width:12px;height:12px;stroke-width:2.1}
+ .ic .gl.fill{fill:#fff;stroke:#fff;stroke-width:1}
  .rbtn.hot .ic{background:radial-gradient(circle at 40% 32%,#ffc24d,#f08a16);box-shadow:0 0 0 2px #ffe0a0,inset 0 -2px 4px rgba(0,0,0,.18)}
  /* ---- main grid ---- */
  .main{flex:1;display:grid;grid-template-columns:236px 1fr 236px;min-height:0}
@@ -175,47 +178,66 @@
    <span class="mi on">Main Menu</span><span class="mi">Options</span><span class="mi">Help</span>
  </div>
 
+ <!-- ============ SVG ICON SPRITE ============ -->
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+   <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></symbol>
+   <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/><path d="M3 10h18"/></symbol>
+   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></symbol>
+   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M4 15h16M9.3 4v16M14.6 4v16"/></symbol>
+   <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+   <symbol id="i-plus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></symbol>
+   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a3.5 3.5 0 0 0 .4-6.98 5 5 0 0 0-9.65-1.2A3.9 3.9 0 0 0 7 18z"/></symbol>
+   <symbol id="i-frame" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9.3 4v16M14.6 4v16"/></symbol>
+   <symbol id="i-play" viewBox="0 0 24 24"><path class="pp" d="M8 5l11 7-11 7z"/></symbol>
+   <symbol id="i-opt" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="1" stroke-dasharray="3 2.4"/><path d="M12 9v6M9 12h6"/></symbol>
+   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M18 4v4h-4"/></symbol>
+   <symbol id="i-base" viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="10" rx="1"/><path d="M9 9V5h6v4"/></symbol>
+   <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/></symbol>
+   <symbol id="i-dwg" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 16l2.2-4 2 3 1.5-2.2 1.3 3.2z"/></symbol>
+   <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path d="M9 13h0M12 13h0M15 13h0M9 17h0M12 17h0M15 17h0"/></symbol>
+   <symbol id="i-xls" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M4 14h16M10 4v16"/><path d="M13.5 11.5l3 3M16.5 11.5l-3 3"/></symbol>
+ </defs></svg>
  <!-- ============ RIBBON ============ -->
  <div class="ribbon" id="ribbon">
    <!-- File -->
    <div class="rgrp">
      <div class="items">
-       <div class="rbtn sm" onclick="newProject()"><span class="ic gray">🗋</span><span class="cap">New</span></div>
-       <div class="rbtn sm" onclick="openProject()"><span class="ic o">📂</span><span class="cap">Open…</span></div>
-       <div class="rbtn sm" onclick="saveProject()"><span class="ic b">💾</span><span class="cap">Save</span></div>
+       <div class="rbtn sm" onclick="newProject()"><span class="ic gray"><svg class="gl"><use href="#i-new"/></svg></span><span class="cap">New</span></div>
+       <div class="rbtn sm" onclick="openProject()"><span class="ic o"><svg class="gl"><use href="#i-open"/></svg></span><span class="cap">Open…</span></div>
+       <div class="rbtn sm" onclick="saveProject()"><span class="ic b"><svg class="gl"><use href="#i-save"/></svg></span><span class="cap">Save</span></div>
      </div><div class="gl">File<span class="exp">◹</span></div>
    </div>
    <!-- General -->
    <div class="rgrp">
      <div class="items">
-       <div class="rbtn" onclick="openDlg('geometry')"><span class="ic g">▦</span><span class="cap">Grid<br>Setting…</span></div>
-       <div class="rbtn" onclick="openDlg('loadcase')"><span class="ic o">☰</span><span class="cap">Load Case &amp;<br>Combination <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="openDlg('geometry')"><span class="ic g"><svg class="gl"><use href="#i-grid"/></svg></span><span class="cap">Grid<br>Setting…</span></div>
+       <div class="rbtn" onclick="openDlg('loadcase')"><span class="ic o"><svg class="gl"><use href="#i-list"/></svg></span><span class="cap">Load Case &amp;<br>Combination <span class="dd">▾</span></span></div>
      </div><div class="gl">General<span class="exp">◹</span></div>
    </div>
    <!-- New Equipment & Structure -->
    <div class="rgrp">
      <div class="items">
-       <div class="rbtn big" onclick="menuNewEquip(event)"><span class="ic g">⊕</span><span class="cap">New Equipment<br>by User Input <span class="dd">▾</span></span></div>
-       <div class="rbtn big" onclick="openDlg('equip')"><span class="ic t">☁</span><span class="cap">New Equipment from<br>PEDAS-Cloud…</span></div>
-       <div class="rbtn" onclick="openDlg('structgrp')"><span class="ic b">▥</span><span class="cap">New<br>Structure <span class="dd">▾</span></span></div>
+       <div class="rbtn big" onclick="menuNewEquip(event)"><span class="ic g"><svg class="gl"><use href="#i-plus"/></svg></span><span class="cap">New Equipment<br>by User Input <span class="dd">▾</span></span></div>
+       <div class="rbtn big" onclick="openDlg('equip')"><span class="ic t"><svg class="gl"><use href="#i-cloud"/></svg></span><span class="cap">New Equipment from<br>PEDAS-Cloud…</span></div>
+       <div class="rbtn" onclick="openDlg('structgrp')"><span class="ic b"><svg class="gl"><use href="#i-frame"/></svg></span><span class="cap">New<br>Structure <span class="dd">▾</span></span></div>
      </div><div class="gl">New Equipment &amp; Structure<span class="exp">◹</span></div>
    </div>
    <!-- Analysis -->
    <div class="rgrp">
      <div class="items">
-       <div class="rbtn big hot" onclick="autoCalc()"><span class="ic">▶</span><span class="cap">Auto<br>Calculation</span></div>
-       <div class="rbtn" onclick="openDlg('fdndetail')"><span class="ic gray">⬚</span><span class="cap">Optimize…</span></div>
-       <div class="rbtn" onclick="autoCalc()"><span class="ic b">⟳</span><span class="cap">Reanalysis…</span></div>
-       <div class="rbtn" onclick="openDlg('baseplate')"><span class="ic gray">⬛</span><span class="cap">Design<br>Column Base…</span></div>
+       <div class="rbtn big hot" onclick="autoCalc()"><span class="ic"><svg class="gl fill"><use href="#i-play"/></svg></span><span class="cap">Auto<br>Calculation</span></div>
+       <div class="rbtn" onclick="openDlg('fdndetail')"><span class="ic gray"><svg class="gl"><use href="#i-opt"/></svg></span><span class="cap">Optimize…</span></div>
+       <div class="rbtn" onclick="autoCalc()"><span class="ic b"><svg class="gl"><use href="#i-refresh"/></svg></span><span class="cap">Reanalysis…</span></div>
+       <div class="rbtn" onclick="openDlg('baseplate')"><span class="ic gray"><svg class="gl"><use href="#i-base"/></svg></span><span class="cap">Design<br>Column Base…</span></div>
      </div><div class="gl">Analysis<span class="exp">◹</span></div>
    </div>
    <!-- Output -->
    <div class="rgrp">
      <div class="items">
-       <div class="rbtn" onclick="openDlg('report')"><span class="ic b">🖹</span><span class="cap">Calc.<br>Report <span class="dd">▾</span></span></div>
-       <div class="rbtn" onclick="alert('CAD DWG 출력은 후속 모듈에서 구현 예정입니다.')"><span class="ic b">🗎</span><span class="cap">CAD DWG. <span class="dd">▾</span></span></div>
-       <div class="rbtn" onclick="openDlg('quantity')"><span class="ic g">🖩</span><span class="cap">BOM Report <span class="dd">▾</span></span></div>
-       <div class="rbtn" onclick="exportXls()"><span class="ic g">🗒</span><span class="cap">Export Fdn.<br>List to xls</span></div>
+       <div class="rbtn" onclick="openDlg('report')"><span class="ic b"><svg class="gl"><use href="#i-report"/></svg></span><span class="cap">Calc.<br>Report <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="alert('CAD DWG 출력은 후속 모듈에서 구현 예정입니다.')"><span class="ic b"><svg class="gl"><use href="#i-dwg"/></svg></span><span class="cap">CAD DWG. <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="openDlg('quantity')"><span class="ic g"><svg class="gl"><use href="#i-calc"/></svg></span><span class="cap">BOM Report <span class="dd">▾</span></span></div>
+       <div class="rbtn" onclick="exportXls()"><span class="ic g"><svg class="gl"><use href="#i-xls"/></svg></span><span class="cap">Export Fdn.<br>List to xls</span></div>
      </div><div class="gl">Output<span class="exp">◹</span></div>
    </div>
  </div>
@@ -238,9 +260,9 @@
        <div class="movebox">
          <div class="movestep"><span>Move Step :</span><input id="moveStep" value="1000"><span>mm</span></div>
          <div class="wheel">
-           <span class="seg pY">▲<br>+Y</span><span class="seg mY">-Y<br>▼</span>
-           <span class="seg mX">◀ -X</span><span class="seg pX">+X ▶</span>
-           <span class="ctr"><span>▲ +Z</span><span>-Z ▼</span></span>
+           <span class="seg pY" style="cursor:pointer" onclick="nudgeSel(0,1)">▲<br>+Y</span><span class="seg mY" style="cursor:pointer" onclick="nudgeSel(0,-1)">-Y<br>▼</span>
+           <span class="seg mX" style="cursor:pointer" onclick="nudgeSel(-1,0)">◀ -X</span><span class="seg pX" style="cursor:pointer" onclick="nudgeSel(1,0)">+X ▶</span>
+           <span class="ctr"><span style="cursor:pointer" onclick="nudgeZ(1)">▲ +Z</span><span style="cursor:pointer" onclick="nudgeZ(-1)">-Z ▼</span></span>
          </div>
        </div>
      </div>
@@ -1518,6 +1540,7 @@ function addFoundation(g,f){
  const ped=setShadow(new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pw),MAT3D.pedestal()));
  ped.position.set(f.x,ph/2,f.z); g.add(ped);
  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(ped.geometry),new THREE.LineBasicMaterial({color:EDGE})).translateX(f.x).translateY(ph/2).translateZ(f.z));
+ addAnchorBolts(g,f.x,f.z,ph,pw);
  if(f.pile){const len=Math.max(3,f.H*4);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{
    const c=setShadow(new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,len,12),MAT3D.pile()));
    c.position.set(f.x+a*f.B*0.32,-f.H-len/2,f.z+b*f.L*0.32); g.add(c);});}
@@ -1538,6 +1561,20 @@ function addPedestal(g,f){
  const ped=setShadow(new THREE.Mesh(new THREE.BoxGeometry(f.ped.B,ph,f.ped.L),MAT3D.pedestal()));
  ped.position.set(f.x,ph/2,f.z); g.add(ped);
  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(ped.geometry),new THREE.LineBasicMaterial({color:EDGE})).translateX(f.x).translateY(ph/2).translateZ(f.z));
+ addAnchorBolts(g,f.x,f.z,ph,f.ped.B);
+}
+/* 앵커볼트 — 받침 상단에 금색 볼트 원형 배열(원본 Equipment 앵커 표현) */
+function addAnchorBolts(g,x,z,topY,pw){
+ const grp=new THREE.Group(); grp.name='bolt';
+ const n=8, r=Math.max(0.12,Math.min(pw,1.2)*0.32), proj=Math.max(0.3,pw*0.5);
+ const mat=new THREE.MeshStandardMaterial({color:0xe3a73a,roughness:.38,metalness:.6,envMapIntensity:.9});
+ for(let i=0;i<n;i++){ const a=i/n*2*Math.PI;
+   const b=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,proj,10),mat);
+   b.position.set(x+r*Math.cos(a),topY+proj/2,z+r*Math.sin(a)); b.castShadow=true; grp.add(b);
+   const nut=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.05,6),mat);
+   nut.position.set(x+r*Math.cos(a),topY+proj-0.03,z+r*Math.sin(a)); grp.add(nut);
+ }
+ g.add(grp);
 }
 /* 미지정 노드 → 기초 없이 node(점) 마커로만 표시 */
 function addNodeMarker(g,f){
@@ -1554,6 +1591,38 @@ function addTieGirder(g,t){
  m.position.set(t.cx,cy,t.cz); m.rotation.y=t.ang; g.add(m);
  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:EDGE}));
  ed.position.set(t.cx,cy,t.cz); ed.rotation.y=t.ang; g.add(ed);
+}
+/* 치수 라벨 스프라이트 */
+function makeDimLabel(txt){
+ const c=document.createElement('canvas'); c.width=160;c.height=40; const x=c.getContext('2d');
+ x.font='bold 24px Segoe UI'; x.textAlign='center'; x.textBaseline='middle';
+ x.lineWidth=4; x.strokeStyle='rgba(255,255,255,.85)'; x.strokeText(txt,80,20);
+ x.fillStyle='#283b4c'; x.fillText(txt,80,20);
+ const t=new THREE.CanvasTexture(c); t.minFilter=THREE.LinearFilter;
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
+ s.scale.set(2.4,0.6,1); return s;
+}
+/* 치수선 1구간: 선 + 양끝 틱 + 중앙 라벨(mm) */
+function dimSeg(grp,x1,z1,x2,z2,y,txt){
+ const mat=new THREE.LineBasicMaterial({color:0x56697b});
+ const line=p=>grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),mat));
+ line([new THREE.Vector3(x1,y,z1),new THREE.Vector3(x2,y,z2)]);
+ const horiz=Math.abs(x2-x1)>Math.abs(z2-z1), tk=0.28;
+ if(horiz){ line([new THREE.Vector3(x1,y,z1-tk),new THREE.Vector3(x1,y,z1+tk)]); line([new THREE.Vector3(x2,y,z2-tk),new THREE.Vector3(x2,y,z2+tk)]); }
+ else { line([new THREE.Vector3(x1-tk,y,z1),new THREE.Vector3(x1+tk,y,z1)]); line([new THREE.Vector3(x2-tk,y,z2),new THREE.Vector3(x2+tk,y,z2)]); }
+ const s=makeDimLabel(txt); s.position.set((x1+x2)/2,y+0.35,(z1+z2)/2); grp.add(s);
+}
+/* 전체 기초 배치 치수선(X·Y 열 간격) */
+function addDimensions(g,FS,y){
+ const grp=new THREE.Group(); grp.name='dim';
+ const xs=[...new Set(FS.items.map(i=>+(+i.x).toFixed(2)))].sort((a,b)=>a-b);
+ const zs=[...new Set(FS.items.map(i=>+(+i.z).toFixed(2)))].sort((a,b)=>a-b);
+ const zEdge=Math.max(...zs)+1.8, xEdge=Math.min(...xs)-1.8;
+ for(let i=0;i<xs.length-1;i++){ const d=Math.round((xs[i+1]-xs[i])*1000); if(d>50) dimSeg(grp,xs[i],zEdge,xs[i+1],zEdge,y,String(d)); }
+ for(let i=0;i<zs.length-1;i++){ const d=Math.round((zs[i+1]-zs[i])*1000); if(d>50) dimSeg(grp,xEdge,zs[i],xEdge,zs[i+1],y,String(d)); }
+ if(xs.length>1){ const d=Math.round((xs[xs.length-1]-xs[0])*1000); dimSeg(grp,xs[0],zEdge+1.4,xs[xs.length-1],zEdge+1.4,y,String(d)); }
+ if(zs.length>1){ const d=Math.round((zs[zs.length-1]-zs[0])*1000); dimSeg(grp,xEdge-1.4,zs[0],xEdge-1.4,zs[zs.length-1],y,String(d)); }
+ g.add(grp);
 }
 function home3D(){
  const host=document.getElementById('homeGL'); if(!host||!window.THREE) return;
@@ -1597,6 +1666,7 @@ function home3D(){
    const gr=new THREE.Mesh(new THREE.PlaneGeometry(gsz,gsz),new THREE.MeshStandardMaterial({color:0xbcc5d0,roughness:1,metalness:0,envMapIntensity:.3}));
    gr.rotation.x=-Math.PI/2; gr.position.y=groundY-0.01; gr.receiveShadow=true; g.add(gr);
    const gh=new THREE.GridHelper(gsz,24,0x90a2b4,0xaab8c6); gh.position.y=groundY+0.003; gh.material.opacity=.5; gh.material.transparent=true; g.add(gh);
+   addDimensions(g,FS,0.02);   // 기초 간 치수선(상면 레벨)
    const R=Math.max(FS.span,4); cam.position.set(R*0.8,R*0.95,R*1.1); ctr.target.set(0,groundY*0.3,0); ctr.update();
    if(note) note.textContent=(FS.structure?('Structure '+FS.structure+' · '):'')+'기초 '+FS.count+'개'
      +(FS.assignedCount?(' (그룹지정 '+FS.assignedCount+')'):' (미지정)')+((FS.ties&&FS.ties.length)?(' · Tie-girder '+FS.ties.length):'')+' · Geometry/Structure Group 연동 · 드래그 회전 / 휠 확대';
@@ -1828,15 +1898,43 @@ function toast(msg){ let t=$('_toast'); if(!t){t=document.createElement('div');t
 /* ---------- overlay toggles (Global View) ---------- */
 function applyOverlay(){
   if(!H3D||!H3D.grp)return;
-  const grid=document.querySelector('.ov[data-ov="grid"]').classList.contains('on');
-  const soil=document.querySelector('.ov[data-ov="soil"]').classList.contains('on');
+  const on=k=>document.querySelector('.ov[data-ov="'+k+'"]').classList.contains('on');
+  const grid=on('grid'), soil=on('soil'), dim=on('dim'), equip=on('equip');
   H3D.grp.traverse(o=>{
     if(o.type==='GridHelper') o.visible=grid;
     if(o.type==='Mesh'&&o.geometry&&o.geometry.type==='PlaneGeometry') o.visible=soil;
+    if(o.name==='dim') o.visible=dim;
+    if(o.name==='bolt') o.visible=equip;
   });
 }
 document.querySelectorAll('.ovbar .ov[data-ov]').forEach(el=>el.onclick=()=>{ el.classList.toggle('on'); applyOverlay(); });
 document.querySelectorAll('.gvtool .b.tg').forEach(el=>el.onclick=()=>el.classList.toggle('tg'));
+
+/* ---------- 선택 기초 이동 (Move Equip. 휠) : bus의 node 좌표를 Move Step 만큼 이동 ---------- */
+function selNodes(){
+  if(!CURKEY) return null;
+  const g=JSON.parse(localStorage.getItem('pedas_geometry')||'null'); if(!g||!g.nodes) return null;
+  let nos=[];
+  if(CURKEY[0]==='G'){ const sg=JSON.parse(localStorage.getItem('pedas_struct_groups')||'null'); const gp=sg&&sg.groups&&sg.groups[+CURKEY.slice(1)]; nos=(gp&&gp.nodes)||[]; }
+  else if(CURKEY[0]==='N'){ nos=[+CURKEY.slice(1)]; }
+  return {g,nos};
+}
+function nudgeSel(dx,dy){
+  const s=selNodes(); if(!s||!s.nos.length){ toast('이동할 기초/조인트를 먼저 선택하세요'); return; }
+  const step=numv($('moveStep').value)||1000;
+  s.g.nodes.forEach(n=>{ if(s.nos.includes(n.no)){ n.x=numv(n.x)+dx*step; n.y=numv(n.y)+dy*step; } });
+  localStorage.setItem('pedas_geometry',JSON.stringify(s.g)); refreshAll();
+  toast('이동 '+(dx?('X'+(dx>0?'+':'-')):('Y'+(dy>0?'+':'-')))+step+'mm');
+}
+function nudgeZ(dz){
+  const s=selNodes(); if(!s||!s.nos.length){ toast('이동할 기초/조인트를 먼저 선택하세요'); return; }
+  const step=numv($('moveStep').value)||1000;
+  s.g.nodes.forEach(n=>{ if(s.nos.includes(n.no)){ n.z=numv(n.z)+dz*step; } });
+  localStorage.setItem('pedas_geometry',JSON.stringify(s.g)); refreshAll();
+  toast('이동 Z'+(dz>0?'+':'-')+step+'mm');
+}
+/* ---------- 뷰큐브: 클릭 → 등각 뷰 리셋 ---------- */
+(function(){ const gz=document.querySelector('.gizmo'); if(gz){ gz.style.cursor='pointer'; gz.title='등각 뷰로 리셋'; gz.onclick=()=>{ if(window.home3D){ home3D(); setTimeout(applyOverlay,60); toast('등각 뷰 리셋'); } }; } })();
 
 /* ---------- explorer / data list tabs ---------- */
 document.querySelectorAll('.extab').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.extab').forEach(x=>x.classList.remove('on')); t.classList.add('on'); EXMODE=t.dataset.t; buildExplorer(); });
